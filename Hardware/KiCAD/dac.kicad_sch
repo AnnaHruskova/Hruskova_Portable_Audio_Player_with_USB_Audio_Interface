@@ -1295,66 +1295,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "proto mají pouzdro 0805"
-		(exclude_from_sim no)
-		(at 82.042 146.812 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "0aa72ea1-05ca-4f22-b110-31ae73c2a09f")
-	)
-	(text "velmi blízko k U5"
-		(exclude_from_sim no)
-		(at 85.344 114.554 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "5d435d80-c5b8-43e7-b777-a4db837bee6e")
-	)
-	(text "doporučneí Texas instruments = jednoduchý RC nízkopropustný filtr, omezující vf složky"
-		(exclude_from_sim no)
-		(at 214.122 52.832 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "d59ad5ff-82d9-4344-a322-6496781a73a4")
-	)
-	(text "c22 velmi blízko u5\n"
-		(exclude_from_sim no)
-		(at 176.022 91.948 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "f3cbdb48-e405-46ae-bb12-c0950cf77865")
-	)
-	(text "X5R, X7R ztrácejí až 40% kapacity se ss napětím"
-		(exclude_from_sim no)
-		(at 90.17 144.526 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "fa3f06c4-758a-45d7-a1a2-a0a017b64daf")
-	)
-	(text "firmware, pro soft-mute pro omezení prask/lup"
-		(exclude_from_sim no)
-		(at 85.344 97.028 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "ff78517b-daa2-44f2-b7c9-fff8089a173a")
-	)
 	(junction
 		(at 129.54 96.52)
 		(diameter 0)

@@ -229,48 +229,87 @@ Kondenzátor C14 na vstupu VIN je blokovací, potlačuje vf rušení a omezuje k
 
 \section{Audio řetězec}
 \subsection{D/A převodník PCM5102A}
-typické zapojení podle datasheetu .
+\label{dac_pcm5102a}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{obrazky/PCM5102A_typical_application.png}
-    \caption{Typické zapojení PCM510x}
-    \label{fig:PCM5102A_typical_application}
-\end{figure}
+Stereofonní digitálně analogový převodník PCM5102A, ve schématu a návrhu označován jako U5, je architektury delta-sigma s integorvaným linkovým budičem (výstupní zesilovač posilující signál na linkovou úroveň). 
 
-Obsahuje integrovanou nábojovou pumpu - vytváří záporné napájecí napětí přestože je čip krmen 3,3 V. DAC má pak soustředěný výstup kolem 0V.
-Ale je zapotřebí přidat kondenzátor mezi CAPP a CAPM piny (2 a 4, používá se pro přenos náboje), a potom ještě jeden mezi VNEG a CPGND piny (5 a 3, filtruje vztvořené záporné napětí).
+Převodník je schopen přijímat 16bitová, 24bitová i 32bitová data ve formátu I\textsuperscript{2}S nebo left-justified (oproti I\textsuperscript{2}S u left-justified začíná MSB hned prvním taktem po hraně).
+PCM5102A pracuje se vzorkovacími frekvencemi od 8\,kHz až do 384\,kHz, výrobce uvádí odstup signálu od šumu a~dynamický rozsah 112\,dB (A-vážené, metodika EIAJ) a činitel harmonického zkreslení včetně šumu $-93$\,dB při úrovni $-1$\,dBFS \cite[kap.~6 a~7.5]{datasheet_pcm5102a}.
 
-PIN 10 DEMP na GND, vypne se tam de-emphasis.
+Převodník je hardwarově řízený, neobsahuje vnitřní konfigurační registry ani řídicí sběrnici I\textsuperscript{2}C nebo SPI, po které by zmíněné registry nastavovaly \cite[kap.~9.4]{datasheet_pcm5102a}. Konfigurace se tedy provádí úrovněmi na vývodech FMT, FLT, a DEMP pevně dány už během návrhu DPS. Mikrokontrolér nemusí tak inicializovat převodník po zapnutí, stačí jediné jednosměrné datové rozhraní. Protože neobsauje registry, nedokáže digitálně regulovat hlasitost; regulace hlasitosti bude zajištěna ve firmware mikrokontroléru pomocí útlumu PCM vzorků.
 
-PIN 11 FLT na GND, takže je použít normální FIR filtr.
+\subsubsection{Řízení ztišení výstupu - vývod XSMT}
+Vývod XSMT řídí postupné ztišení a obnovení výstupu. Jakmile mikrokontrolér přepne signál \texttt{DAC\_XSMT} z vysoké úrovně, odpovídající běžnému stavu, do úrovně nízké, tedy do ztišeného stavu, převodník začne výstupní signál utlumovat, a to o 1\,dB na každý vzorek během 104 vzorků. Při opačném přechodu se úroveň zrcadlově obnovuje \cite[kap.~9.3.3]{datasheet_pcm5102a}. Jestliže se uvažuje vzorkovací frekvence 48\,kHz, přechod do ztišeného stavu trvá
+\begin{equation}
+    t_{\mathrm{mute}} = \frac{104}{f_s} = \frac{104}{48\,000}
+    \approx 2{,}2\,\mathrm{ms}.
+    \label{eq:dac_doba_ztiseni}
+\end{equation}
+Po dokončení postupného útlumu podle \eqref{eq:dac_doba_ztiseni} následuje tvrdé analogové odpojení výstupu, nastávající přibližně $150\,t_S + 0{,}2$\,ms po přepnutí signálu \texttt{DAC\_XSMT} do nízké úrovně. Protože $t_S = 1/f_s$ je perioda vzorkování, je pro vzorkovací frekvenci 48\,kHz $t_S \approx 20{,}8\,\mathrm{\mu s}$, a tedy
+\begin{equation}
+\begin{split}
+    t_{\mathrm{amute}} &= 150\,t_S + 0{,}2\,\mathrm{ms}
+    = \frac{150}{f_s} + 0{,}2\,\mathrm{ms} \\
+    &= \frac{150}{48\,000} + 0{,}2\,\mathrm{ms}
+    \approx 3{,}125\,\mathrm{ms} + 0{,}2\,\mathrm{ms}
+    \approx 3{,}3\,\mathrm{ms}.
+\end{split}
+\label{eq:dac_doba_analog_mute}
+\end{equation}
+Tvrdé odpojení výstupu nastává přibližně 1,1\,ms po skončení postupného útlumu. Oba časy jsou měřeny od stejného okamžiku. Postupné ztišení je nutné pro potlačení přechodných jevů při zapnutí a vypnutí přehrávání i při změně vzorkovací frekvence mezi skladbami, které by se jinak projevily jako slyšitelné lupnutí.
 
-PIN 12 SCK na GND, takže je použít interní PLL bez externího MCLK
+Jak už z textu vyplývá, mikrokontrolér ovládá vývod XSMT signálem \texttt{DAC\_XSMT}. Současně je vývod rezistorem R35 o hodnotě 100\,k$\Omega$ připojen k zemi. Po resetu nejsou vývody GPIO nakonfigurovány jako výstupy, nacházejí se ve stavu vysoké impedance. Bez rezistoru by signál \texttt{DAC\_XSMT} plaval a převodník by mohl náhodnou úroveň vyhodnotit jako pokyn k obnovení výstupu, aniž by jej mikrokontrolér vydal. Rezistor R35 proto udržuje převodník ve ztišeném stavu do té doby, dokud mikrokontrolér signál aktivně nenastaví. 
 
-PIN 16 FMT na GND, jde o standardní I2S formát.
+\subsubsection{Volba provozního režimu - vývody FMT, FLT, DEMP, SCK}
 
-PIN 17 XSMT, připojen na 3,3V.
+V navrženém zapojení jsou trvale k zemi připojeny čtyři vývody: FMT, FLT, DEMP a SCK. První tři určují provozní reži převodníku, význam uzemnění vývodu vstupu sériových hodin SCK je popsán v následující podkapitole. 
+
+Čtyři vývody, SCK, FLT, DEMP a FMT, určující provozní režim převodníku jsou v navrženém zapojení trvale připojeny k zemi. Jejich významy jsou podle \cite[kap.~7 a~9.3.2.2]{datasheet_pcm5102a} následující. 
+
+Vývod FMT (16) volí formát datového rozhraní. Nízká úroveň odpovídá dormátu I\textsuperscript{2}S, vysoká úroveň formátu left-justified. Komunikace mezi převodníkem PCM5102A a mikrokontrolérem je realizována pomocí periferie SAI, která formát I\textsuperscript{2}S podporuje, a proto bylo zvoleno trvalé připojení na zem.
+
+Vývod FLT (11) volí typ interpolačního filtru osminásobného převzorkování. Vysoká úroveň odpovídá filtru IIR s nízkou latencí 3,5\,$t_S$, nízká úroveň filtru FIR s normální latencí. Latence není při přehrávání zvukových souborů  kritická, proto byl zvolen filtr
+FIR s~normální latencí. Oba filtry mají shodné hranice propustného
+i nepropustného pásma, filtr FIR však dosahuje o~8\,dB vyššího potlačení
+v nepropustném pásmu, a to $-60$\,dB proti $-52$\,dB u filtru IIR
+\cite[tab.~4 a 7]{datasheet_pcm5102a}. V nepropustném pásmu leží obrazy
+signálu vzniklé převzorkováním, takže jejich hlubší potlačení snižuje
+množství energie mimo audio pásmo, které se dostane na analogový výstup
+a dále do sluchátkového zesilovače. Filtr IIR má naproti tomu výrazně nižší
+zvlnění v propustném pásmu, ±0,0001\,dB proti ±0,02\,dB, tato hodnota je však
+u filtru FIR hluboko pod hranicí slyšitelnosti, a proto nebyla pro volbu
+rozhodující.
+
+Vývod DEMP (10) dovoluje zapnutí korekce de-emphasis. Ta je inverzní k~pre-emphasis, tedy ke~zdůraznění vyšších kmitočtů, které se u~části raných digitálních záznamů uplatňovalo před A/D převodem s~cílem zlepšit odstup signálu od~šumu v~oblasti výšek. U~převodníku PCM5102A se korekce vztahuje pouze na vzorkovací frekvenci 44,1\,kHz. Běžné zvukové soubory WAV a~MP3 informaci o~použití pre-emphasis nenesou, a~nesprávné zapnutí korekce by se projevilo utlumením vyšších kmitočtů. Vývod je proto připojen k~zemi a~korekce je trvale vypnuta.
 
 
-- Čip využívá Direct Path, nepotřebuje na audio výstupu oddělovací kondenzátory, protože výstup už kmitá kolem nuly (GND). Ale aby toho byl schopen dosáhnout pomocí napětí +3,3 V, musí si vytvořit i záporné napětí -3,3 V (VNEG větev). C22 mezi piny CAPP a CAPM (flying capacitor), má dvě fáze. V první fázi se nabije na 3,3 V, ve druhé fázi se přepne mezi GND a pin VNEG (přelije náboj do záporné větve). - Hodnota převzaná od Texas Instruments.
+\subsubsection{Datové rozhraní}
+Datové rozhraní tvoří tři signály vedené z periferie SAI mikrokontroléru. Jde o signál bitových hodin \texttt{DAC\_BCLK} na vývodu BCK převodníku (13), signál volby kanálů \texttt{DAC\_LRCK} na vývodu LRCK (15) a sériová data \texttt{DAC\_DIN} na vývodu DIN (14). Ve specifikaci rozhraní I\textsuperscript{2}S se tyto tři signály označují jako spojité bitové hodiny, volba slova a sériová data \cite[s.~2]{i2s_spec}. 
 
-- C23 mezi VNEG a CPGND je vyhlazovací kondenzátor záporného napětí, udržuje stabilních -3,3 V vůči zemi. 
+Kmitočet bitových hodin je dán vztahem
+\begin{equation}
+    f_{\mathrm{BCK}} = f_s \cdot N_{\mathrm{slot}} \cdot C,
+    \label{eq:dac_bck}
+\end{equation}
+kde $f_s$ je vzorkovací frekvence, $N_{\mathrm{slot}}$ počet bitů jednoho časového úseku a~$C$ počet kanálů. Pro stereofonní signál, tedy $C = 2$, při vzorkovací frekvenci 48\,kHz a~32bitových úsecích vychází podle~\eqref{eq:dac_bck}
+\begin{equation}
+    f_{\mathrm{BCK}} = 48\,000 \cdot 32 \cdot 2
+    = 3\,072\,000\,\mathrm{Hz} = 3{,}072\,\mathrm{MHz},
+    \label{eq:dac_bck_vypocet}
+\end{equation}
+což odpovídá hodnotě uvedené výrobcem \cite[tab.~11]{datasheet_pcm5102a}. Součin $N_{\mathrm{slot}} \cdot C$ je v~tomto případě rovný 64, a~proto výrobce tento režim označuje jako 64\,$f_s$.
 
-- C24 - analogový výstupní filtr RC
+Dalším signálem běžného zapojení je signál systémových hodin SCK. Ten není v návrhu využit, a vývod SCK je proto napevno připojen k zemi. Převodník proto postupuje následovně: nejprve očekává vnější hodiny, a pokud jsou signály BCK a LRCK platné a vývod SCK zůstává po 16 period signálu LRCK na úrovni země (nízká úroveň), uvede převodník do činnosti vnitřní fázový závěs a systémové hodiny si odvodí ze signálu BCK \cite[kap.~9.3.5.3 a~11.5.2]{datasheet_pcm5102a}. Toto řešení uvolňuje jeden vývod mikrokontroléru, odstraňuje potřebu vést po desce další signál o~kmitočtu v~jednotkách až desítkách MHz, a~především zbavuje návrh druhé hodinové domény, protože všechna časování vznikají z~téhož zdroje v~periferii SAI.
 
-- C25 - analogový výstupní filtr RC
+\subsubsection{Nábojová pumpa}
+Převodník obsahuje nábojovou pumpu, vytvářející z napájecího napětí 3,3\,V pomocné napětí přibližně $-3{,}3$\,V na vývodu VNEG (5). Výstupní budič je tak napájen symetricky a signál na výstupech OUTL (6) a OUTR (7) kmitá symetricky kolem země, tedy bez stejnosměrné složky.
 
-- C26 - nízká parazitní indukčnost, odvádí ryché proudové špičky - doporučeno TI
+Činnost nábojové pumpy vyžaduje dva externí kondenzátory: kondenzátor C22 o hodnotě 2,2\,\textmu F, připojený mezi vývody CAPP (2) a CAPM (4), a C23 o téže hodnotě připojený mezi vývod VNEG (5) a zem nábojové pumpy CPGND (3). Kondenzátor C22 pracuje jako přenosový. V první fázi se C22 nabije z napájecí větve CPVDD, ve druhé fázi předává svůj náboj do záporné větve. Kondenzátor C23 vyhlazuje vytvořené záporné napětí. Obě hodnoty odpovídají typickému zapojení podle výrobce \cite[obr.~33]{datasheet_pcm5102a}. Oba kondenzátory C22 a C23 musí být umístěny v těsné blízkosti převodníku. Delší přívody by zvětšily parazitní indukčnost smyčky, kterou se proudové impulzy uzavírají.
+Náboj se v nábojové pumpě přenáší po dávkách, a proto vývod CPVDD (1) odebírá proud také v impulzech. Tyto rychlé proudové odběry pokrývají dva blokovací kondenzátory v napájecí větvi vývodu CPVDD: kondenzátor C28 o hodnotě 100\,nF je umístěn na DPS co nejblíže vývodu CPVDD, a kondenzátor C29 o hodnotě 10\,\textmu F sloužící jako místní zásobník náboje.
 
-- C27 - dobrý na pomalejší změny odběru proudu - doporučeno TI
+\subsubsection{Napájecí větve převodníku}
 
-- C28 (100 nF, potlačuje rychlé rušení vznikající při spínání nábojové pumpy) a C29 (10 uF, stabilizuje 3,3 V napájení) - protože pin CPVDD odebírá proud v pulzech, pulzy mohou vytvoři rušení - hodnoty převzaté z doporučení Texas Instruments.
-
-- C30 a C 31 - stejně jako u C26 a C27.
-
-- C32 - filtrace a stabilizace interního LDO (interního napěťového regulátoru, vytářející cca 1,8 V z 3,3 V pro )
-
-- C33 - filtrace vf 
+Analogová část převodníku a jeho vnitřní nábojová pumpa jsou napájeny z větve \texttt{+3,3VA}, která je od digitální větve \texttt{+3,3V} oddělena feritovým korálkem FB1 s~impedancí 220\,$\Omega$ na kmitočtu 100\,MHz. Měnič TPS63070 pracuje v režimu PWM s typickou spínací frekvencí 2,4\,MHz \cite{datasheet_tps63070}, a na napájecí větvi vzniká zvlnění na tomto kmitočtu a na jeho vyšších harmonických. Feritový korálek spolu s blokovacími kondenzátory tvoří filtr typu dolní propust, který zvlnění potlačí a zabraňuje jeho průniku do analogové části převodníku. Digitální část převodníku může být napájena z větve \texttt{+3,3V} bez nutnosti filtrace, protože zvlnění napájecího napětí má na digitální část podstatně menší vliv. 
 
 \subsubsection{Výstupní analogový filtr RC}
 
@@ -280,7 +319,53 @@ PIN 17 XSMT, připojen na 3,3V.
 
 $ f_c = \frac{1}{2\pi R C} = \frac{1}{2\pi \cdot 470 \cdot 2{,}2 \cdot 10^{-9}} \approx 154 kHz$
 
-\subsubsection{Sluchátkový zesilovač TPA6111A2D}
+
+% typické zapojení podle datasheetu .
+
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{obrazky/PCM5102A_typical_application.png}
+%     \caption{Typické zapojení PCM510x}
+%     \label{fig:PCM5102A_typical_application}
+% \end{figure}
+
+% Obsahuje integrovanou nábojovou pumpu - vytváří záporné napájecí napětí přestože je čip krmen 3,3 V. DAC má pak soustředěný výstup kolem 0V.
+% Ale je zapotřebí přidat kondenzátor mezi CAPP a CAPM piny (2 a 4, používá se pro přenos náboje), a potom ještě jeden mezi VNEG a CPGND piny (5 a 3, filtruje vztvořené záporné napětí).
+
+% PIN 10 DEMP na GND, vypne se tam de-emphasis.
+
+% PIN 11 FLT na GND, takže je použít normální FIR filtr.
+
+% PIN 12 SCK na GND, takže je použít interní PLL bez externího MCLK
+
+% PIN 16 FMT na GND, jde o standardní I2S formát.
+
+% PIN 17 XSMT, připojen na 3,3V.
+
+
+% - Čip využívá Direct Path, nepotřebuje na audio výstupu oddělovací kondenzátory, protože výstup už kmitá kolem nuly (GND). Ale aby toho byl schopen dosáhnout pomocí napětí +3,3 V, musí si vytvořit i záporné napětí -3,3 V (VNEG větev). C22 mezi piny CAPP a CAPM (flying capacitor), má dvě fáze. V první fázi se nabije na 3,3 V, ve druhé fázi se přepne mezi GND a pin VNEG (přelije náboj do záporné větve). - Hodnota převzaná od Texas Instruments.
+
+% - C23 mezi VNEG a CPGND je vyhlazovací kondenzátor záporného napětí, udržuje stabilních -3,3 V vůči zemi. 
+
+% - C24 - analogový výstupní filtr RC
+
+% - C25 - analogový výstupní filtr RC
+
+% - C26 - nízká parazitní indukčnost, odvádí ryché proudové špičky - doporučeno TI
+
+% - C27 - dobrý na pomalejší změny odběru proudu - doporučeno TI
+
+% - C28 (100 nF, potlačuje rychlé rušení vznikající při spínání nábojové pumpy) a C29 (10 uF, stabilizuje 3,3 V napájení) - protože pin CPVDD odebírá proud v pulzech, pulzy mohou vytvoři rušení - hodnoty převzaté z doporučení Texas Instruments.
+
+% - C30 a C 31 - stejně jako u C26 a C27.
+
+% - C32 - filtrace a stabilizace interního LDO (interního napěťového regulátoru, vytářející cca 1,8 V z 3,3 V pro )
+
+% - C33 - filtrace vf 
+
+
+
+\subsection{Sluchátkový zesilovač TPA6111A2D}
 Zesílení analogového stereofonního signálu z D/A převodníku PCM5102A je docíleno pomocí integrovaného sluchátkového zesilovače TPA6111A2D od Texas Instruments. Obvod obsahuje dva nezávislé zesilovací kanály v invertujícím zapojení, umožňuje provoz při 3,3 V. 
 
 Zesílení jednotlivých kanálů je určeno poměrem zpětnovazebního rezistoru $R_F$ a vstupního rezistoru $R_I$, platí vztah 
@@ -358,7 +443,9 @@ Slot microSD karty je uživatelsky přístupný konektor, jde tedy o typické vs
 
 \section{Část uživatelského rozhraní}
 Tlačítka pro spuštění a zastavení přehrávání, přesun na další a předchozí skladbu a tlačítka pro ovládání hlasitosti nejsou zapojena s externími pull-up rezistory, klidovou úroveň zajišťují vnitřní pull-up rezistory mikrokontroléru. Na rozdíl od sběrnice paměťové karty zde krátkodobé odpojení vnitřního pull-up rezistoru v mikrokontroléru při změně konfigurace nemůže narušit komunikaci, vodič spojuje pouze jeden vstup mikrokontroléru a jeden spínač. Zákmity kontaktů budou řešeny softwarově v navazující práci, stejně jako v kapitole~\ref{section_pametova_cast}.
-
+z
 Signál \texttt{OLED\_CS} je rezistorem R32 o hodnotě 10\,k$\Omega$ připojen k napájecímu napětí 3,3\,V. Po resetu mikrokontroléru nejsou vývody GPIO nakonfigurovány jako výstupy a nacházejí se ve stavu vysoké impedance, signál \texttt{OLED\_CS} by plaval. Řadič displeje by mohl náhodnou úroveň na sběrnici vyhodnotit jako platný přenos. Rezistor R32 udržuje tento signál v neaktivní vysoké úrovni, dokud jej firmware nepřevezme. Napájení displeje blokují kondenzátory C62 o hodnotě 100\,nF a C63 o hodnotě 4,7\,\textmu F. Kondenzátor C62 je umístěn co nejblíže k napájecímu vývodu modulu a pokrývá rychlé změny odebíraného proudu, C63 slouží jako místní zásobník náboje
 
 Výrobce displeje nezveřejňuje rozměrovou dokumentaci, rozteč vývodů, poloha montážních otvorů a obrysové rozměry byly proto odměřeny na zakoupeném vzorku a podle nich bylo vytvořeno vlastní pouzdro \texttt{OLED\_SPI\_7pin\_P2.54mm}.
+
+
