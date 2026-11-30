@@ -245,7 +245,7 @@ Vývod XSMT řídí postupné ztišení a obnovení výstupu. Jakmile mikrokontr
     \approx 2{,}2\,\mathrm{ms}.
     \label{eq:dac_doba_ztiseni}
 \end{equation}
-Po dokončení postupného útlumu podle \eqref{eq:dac_doba_ztiseni} následuje tvrdé analogové odpojení výstupu, nastávající přibližně $150\,t_S + 0{,}2$\,ms po přepnutí signálu \texttt{DAC\_XSMT} do nízké úrovně. Protože $t_S = 1/f_s$ je perioda vzorkování, je pro vzorkovací frekvenci 48\,kHz $t_S \approx 20{,}8\,\mathrm{\mu s}$, a tedy
+Po dokončení postupného útlumu podle \eqref{eq:dac_doba_ztiseni} následuje aktivace analogového ztišení výstupu, výrobcem označovaného jako hard analog mute, nastávající přibližně $150\,t_S + 0{,}2$\,ms po přepnutí signálu \texttt{DAC\_XSMT} do nízké úrovně. Protože $t_S = 1/f_s$ je perioda vzorkování, je pro vzorkovací frekvenci 48\,kHz $t_S \approx 20{,}8\,\mathrm{\mu s}$, a tedy
 \begin{equation}
 \begin{split}
     t_{\mathrm{amute}} &= 150\,t_S + 0{,}2\,\mathrm{ms}
@@ -280,7 +280,7 @@ zvlnění v propustném pásmu, ±0,0001\,dB proti ±0,02\,dB, tato hodnota je v
 u filtru FIR hluboko pod hranicí slyšitelnosti, a proto nebyla pro volbu
 rozhodující.
 
-Vývod DEMP (10) dovoluje zapnutí korekce de-emphasis. Ta je inverzní k~pre-emphasis, tedy ke~zdůraznění vyšších kmitočtů, které se u~části raných digitálních záznamů uplatňovalo před A/D převodem s~cílem zlepšit odstup signálu od~šumu v~oblasti výšek. U~převodníku PCM5102A se korekce vztahuje pouze na vzorkovací frekvenci 44,1\,kHz. Běžné zvukové soubory WAV a~MP3 informaci o~použití pre-emphasis nenesou, a~nesprávné zapnutí korekce by se projevilo utlumením vyšších kmitočtů. Vývod je proto připojen k~zemi a~korekce je trvale vypnuta.
+Vývod DEMP (10) dovoluje zapnutí korekce de-emphasis. Ta je inverzní k~pre-emphasis, tedy ke~zdůraznění vyšších kmitočtů, které se u~části raných digitálních záznamů uplatňovalo před A/D převodem s~cílem zlepšit odstup signálu od~šumu v~oblasti výšek. U~převodníku PCM5102A se korekce vztahuje pouze na vzorkovací frekvenci 44,1\,kHz. V navrženém zapojení je de-emphasis trvale vypnuta. Správné přehrávání předpokládá signál bez pre-emphasis nebo signál, u něhož již byla odpovídající korekce provedena před předáním vzorků D/A převodníku.
 
 
 \subsubsection{Datové rozhraní}
@@ -299,7 +299,7 @@ kde $f_s$ je vzorkovací frekvence, $N_{\mathrm{slot}}$ počet bitů jednoho ča
 \end{equation}
 což odpovídá hodnotě uvedené výrobcem \cite[tab.~11]{datasheet_pcm5102a}. Součin $N_{\mathrm{slot}} \cdot C$ je v~tomto případě rovný 64, a~proto výrobce tento režim označuje jako 64\,$f_s$.
 
-Dalším signálem běžného zapojení je signál systémových hodin SCK. Ten není v návrhu využit, a vývod SCK je proto napevno připojen k zemi. Převodník proto postupuje následovně: nejprve očekává vnější hodiny, a pokud jsou signály BCK a LRCK platné a vývod SCK zůstává po 16 period signálu LRCK na úrovni země (nízká úroveň), uvede převodník do činnosti vnitřní fázový závěs a systémové hodiny si odvodí ze signálu BCK \cite[kap.~9.3.5.3 a~11.5.2]{datasheet_pcm5102a}. Toto řešení uvolňuje jeden vývod mikrokontroléru, odstraňuje potřebu vést po desce další signál o~kmitočtu v~jednotkách až desítkách MHz, a~především zbavuje návrh druhé hodinové domény, protože všechna časování vznikají z~téhož zdroje v~periferii SAI.
+Dalším signálem běžného zapojení je signál systémových hodin SCK. Ten není v návrhu využit, a vývod SCK je proto napevno připojen k zemi. Převodník proto postupuje následovně: nejprve očekává vnější hodiny, a pokud jsou signály BCK a LRCK platné a vývod SCK zůstává po 16 period signálu LRCK na úrovni země (nízká úroveň), uvede převodník do činnosti vnitřní fázový závěs a systémové hodiny si odvodí ze signálu BCK \cite[kap.~9.3.5.3 a~11.5.2]{datasheet_pcm5102a}. Řešení uvolňuje jeden vývod mikrokontroléru, zjednodušuje propojení a omezuje vedení dalšího vysokofrekvenčního hodinového signálu po desce.
 
 \subsubsection{Nábojová pumpa}
 Převodník obsahuje nábojovou pumpu, vytvářející z napájecího napětí 3,3\,V pomocné napětí přibližně $-3{,}3$\,V na vývodu VNEG (5). Výstupní budič je tak napájen symetricky a signál na výstupech OUTL (6) a OUTR (7) kmitá symetricky kolem země, tedy bez stejnosměrné složky.
@@ -313,11 +313,25 @@ Analogová část převodníku a jeho vnitřní nábojová pumpa jsou napájeny 
 
 \subsubsection{Výstupní analogový filtr RC}
 
-- kondenzátory C24, C25 filtrují vf složky pro každý kanál do země -> filtr dolní propust
-- aby filtr neovlivnil amplitudu/fázi slyšitelných vyšších tónů, volí se mezní frekvence 7 krát až 10 krát vyšší než 20 kHz. Hlavně je zapotřebí vyfiltrovat frekvence v MHz
-- hodnoty rezistory C22 a C23 jsou natolik nízké, že neovlivní úbytek sigálu na vstupní impedanci běžného koncového zesilovače.
+Na levém i pravém výstupu převodníku jsou zařazeny stejné články RC prvního řádu, tvořeny sériovým rezistorem a kondenzátorem proti zemi. V levém kanálu je článek tvořen rezistorem R22 a kondenzátorem C24, v pravém kanálu rezistorem R23 a kondenzátorem C25. Hodnoty 470\,$\Omega$ a~2,2\,nF odpovídají typickému zapojení uvedenému výrobcem \cite[obr.~33]{datasheet_pcm5102a}.
 
-$ f_c = \frac{1}{2\pi R C} = \frac{1}{2\pi \cdot 470 \cdot 2{,}2 \cdot 10^{-9}} \approx 154 kHz$
+Výstupní RC článek má za úkol omezovat zbytkové vysokofrekvenční složky na analogovém výstupu převodníku. Mezi nežádoucí složky patří kvantizační šum, jehož značnou část delta-sigma modulátor posouvá mimo užitečné pásmo, a zbytkové spektrální obrazy.
+Omezení vysokofrekvenčních složek snižuje jejich pronikání do navazujícího analogového zesilovače.
+Jestliže se uvažuje nezatížený RC článek a zanedbá se výstupní odpor převodníku, je mezní kmitočet článku 
+\begin{equation}
+    f_c = \frac{1}{2\pi R C}
+    = \frac{1}{2\pi \cdot 470 \cdot 2{,}2 \cdot 10^{-9}}
+    \approx 154\,\mathrm{kHz}.
+    \label{eq:dac_rc_filtr}
+\end{equation}
+
+Na horní hranici slyšitelného pásma, 20\,kHz, činí útlum článku podle \eqref{eq:dac_rc_filtr} pouze 
+\begin{equation}
+    a_{20} = -20\log_{10}\sqrt{1 + \left(\frac{20}{154}\right)^{2}}
+    \approx -0{,}07\,\mathrm{dB}.
+    \label{eq:dac_rc_utlum20k}
+\end{equation}
+Článek tak způsobuje na kmitočtu 20\,kHz pokles přenosu přibližně 0,07 dB, amplitudová charakteristika tedy zůstává takřka nedotčena. Nad mezním kmitočtem jeho přenos klesá se strmostí 20\,dB na dekádu. 
 
 
 % typické zapojení podle datasheetu .
@@ -366,43 +380,45 @@ $ f_c = \frac{1}{2\pi R C} = \frac{1}{2\pi \cdot 470 \cdot 2{,}2 \cdot 10^{-9}} 
 
 
 \subsection{Sluchátkový zesilovač TPA6111A2D}
-Zesílení analogového stereofonního signálu z D/A převodníku PCM5102A je docíleno pomocí integrovaného sluchátkového zesilovače TPA6111A2D od Texas Instruments. Obvod obsahuje dva nezávislé zesilovací kanály v invertujícím zapojení, umožňuje provoz při 3,3 V. 
+Zpracování analogového stereofonního signálu z D/A převodníku PCM5102A je docíleno pomocí integrovaného sluchátkového zesilovače TPA6111A2D od Texas Instruments. Obvod obsahuje dva nezávislé zesilovací kanály v invertujícím zapojení, umožňující provoz při 3,3 V. 
 
-Zesílení jednotlivých kanálů je určeno poměrem zpětnovazebního rezistoru $R_F$ a vstupního rezistoru $R_I$, platí vztah 
-$A_v=-\frac{R_F}{R_I}$, kde pro $R_F$ i $R_I$ jsou zvoleny hodnoty 20 kohm, tedy $A_v=-\frac{20 komh}{20 kohm}=-1$. Napěťové zesílení se tedy rovná jedné, rovno zesílení 0 dB, nedochází k změně amplitudy. Záporné znaménko zde vyjadřuje fázovou inverzi o 180 stupňů. Zvolená konfigurace odpovídá doporučenému zapojení uvedené v technické dokumentaci dané součástky.
 
-Ekvivalentní odpor působící na invertující vstup zesilovače je dán paralelní kombinací $R_F$ a $R_I$, $R_{\mathrm{eq}}=\frac{R_F R_I}{R_F+R_I}
-=10,\mathrm{k}\Omega$, tato hodnota je v rámci doporučení výrobcem, tedy od 5 kOhm do 20 kOhm.
 
-Při návrhu bylo zohledněno rozdílné napěťové rozmezí výstupních signálů D/A převodníku a sluchátkového zesilovače. Převodník PCM5102A při plném vybuzení dosahuje výstupní úrovně 2,1 V RMS (5,94 V špička špička, mnohem více, než zesilovač dokáže reprodukovat bez zkreslení). Regulace hlasitosti bude proto řícena digitálním útlumem PCM vzorků v mikrokontroléru STM32. Maximální úroveň bude stanovena s ohledem na výstupní napěťový rozkmit zesilovače, s ohledem na impedanci připojených sluchátek\dots
+% Zesílení jednotlivých kanálů je určeno poměrem zpětnovazebního rezistoru $R_F$ a vstupního rezistoru $R_I$, platí vztah 
+% $A_v=-\frac{R_F}{R_I}$, kde pro $R_F$ i $R_I$ jsou zvoleny hodnoty 20 kohm, tedy $A_v=-\frac{20 komh}{20 kohm}=-1$. Napěťové zesílení se tedy rovná jedné, rovno zesílení 0 dB, nedochází k změně amplitudy. Záporné znaménko zde vyjadřuje fázovou inverzi o 180 stupňů. Zvolená konfigurace odpovídá doporučenému zapojení uvedené v technické dokumentaci dané součástky.
 
-Ostatní komponenty ve schématu okolo TPA6111A2D
+% Ekvivalentní odpor působící na invertující vstup zesilovače je dán paralelní kombinací $R_F$ a $R_I$, $R_{\mathrm{eq}}=\frac{R_F R_I}{R_F+R_I}
+% =10,\mathrm{k}\Omega$, tato hodnota je v rámci doporučení výrobcem, tedy od 5 kOhm do 20 kOhm.
 
-Vstupní vazební kondenzátory C38 a C39 (1 µF), sériově zapojeny mezi výstupy D/A převodníku a vstupy zesilovače, oddělující stejnosměrné složky signálu. Společně se vstupními rezistory R24 a R26 vytváření RC filtr horní propusti, určující dolní mezní kmitočet přenosové charakteristiky = 8 Hz.
+% Při návrhu bylo zohledněno rozdílné napěťové rozmezí výstupních signálů D/A převodníku a sluchátkového zesilovače. Převodník PCM5102A při plném vybuzení dosahuje výstupní úrovně 2,1 V RMS (5,94 V špička špička, mnohem více, než zesilovač dokáže reprodukovat bez zkreslení). Regulace hlasitosti bude proto řícena digitálním útlumem PCM vzorků v mikrokontroléru STM32. Maximální úroveň bude stanovena s ohledem na výstupní napěťový rozkmit zesilovače, s ohledem na impedanci připojených sluchátek\dots
 
-\begin{equation}
-    f_c = \frac{1}{2\pi R_I C_I}
-    = \frac{1}{2\pi \cdot 20 \times 10^3 \cdot 1 \times 10^{-6}}
-    \approx 7{,}96\,\mathrm{Hz}
-    \label{eq:mezni_frekvence_vstup}
-\end{equation}
+% Ostatní komponenty ve schématu okolo TPA6111A2D
 
-Kondenzátor C34 o kapacitě 1 uF, ovlivňuje časový průběh náběhu interního předpětí, čímž omezuje vznik nechtěných impulzů při zapnutí zesilovače.
+% Vstupní vazební kondenzátory C38 a C39 (1 µF), sériově zapojeny mezi výstupy D/A převodníku a vstupy zesilovače, oddělující stejnosměrné složky signálu. Společně se vstupními rezistory R24 a R26 vytváření RC filtr horní propusti, určující dolní mezní kmitočet přenosové charakteristiky = 8 Hz.
 
-Blokovací kondenzátory C37 (potlačující vysokofrekvenční rušení a rychlé napěťové přechody), C40, zlepšují stabilitu napájení a omezují nežádoucí vlivy napájecího rušení na výstupní audio signál.
-\begin{equation}
-    X_C = \frac{1}{2\pi f C}
-    \label{eq:kapacitni_reaktance}
-\end{equation}
-S rostoucí frekvencí klesá kapacitní reaktance, kondenzátor představuje pro vf složky nízkoimpedanční cestu ke GND. 
+% \begin{equation}
+%     f_c = \frac{1}{2\pi R_I C_I}
+%     = \frac{1}{2\pi \cdot 20 \times 10^3 \cdot 1 \times 10^{-6}}
+%     \approx 7{,}96\,\mathrm{Hz}
+%     \label{eq:mezni_frekvence_vstup}
+% \end{equation}
 
-Výstupní vazební kondenzátory C17, C18 polarizované elektrolytické, zabraňují průchodu stejnosměrné složky do připojených sluchátek. Zvolená kapacita 470 µF pro sluchátka o impedanci 32 Ohm odpovídá dolní mezní frekvenci 10,58 Hz, podle 
-\begin{equation}
-    f_c = \frac{1}{2\pi R_L C_{\mathrm{out}}}
-    = \frac{1}{2\pi \cdot 32 \cdot 470 \times 10^{-6}}
-    \approx 10{,}58\,\mathrm{Hz}
-    \label{eq:mezni_frekvence_vystup}
-\end{equation}
+% Kondenzátor C34 o kapacitě 1 uF, ovlivňuje časový průběh náběhu interního předpětí, čímž omezuje vznik nechtěných impulzů při zapnutí zesilovače.
+
+% Blokovací kondenzátory C37 (potlačující vysokofrekvenční rušení a rychlé napěťové přechody), C40, zlepšují stabilitu napájení a omezují nežádoucí vlivy napájecího rušení na výstupní audio signál.
+% \begin{equation}
+%     X_C = \frac{1}{2\pi f C}
+%     \label{eq:kapacitni_reaktance}
+% \end{equation}
+% S rostoucí frekvencí klesá kapacitní reaktance, kondenzátor představuje pro vf složky nízkoimpedanční cestu ke GND. 
+
+% Výstupní vazební kondenzátory C17, C18 polarizované elektrolytické, zabraňují průchodu stejnosměrné složky do připojených sluchátek. Zvolená kapacita 470 µF pro sluchátka o impedanci 32 Ohm odpovídá dolní mezní frekvenci 10,58 Hz, podle 
+% \begin{equation}
+%     f_c = \frac{1}{2\pi R_L C_{\mathrm{out}}}
+%     = \frac{1}{2\pi \cdot 32 \cdot 470 \times 10^{-6}}
+%     \approx 10{,}58\,\mathrm{Hz}
+%     \label{eq:mezni_frekvence_vystup}
+% \end{equation}
 
 
 \section{Paměťová část}
