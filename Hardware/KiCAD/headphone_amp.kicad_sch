@@ -1698,26 +1698,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "potřeba obousměrné ESD ochrany, kmitá i pod 0V"
-		(exclude_from_sim no)
-		(at 74.168 27.432 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "1b8143a1-57a9-4522-8a49-ba7210c964db")
-	)
-	(text "tantal protože jsou nízké oproti elektolyt."
-		(exclude_from_sim no)
-		(at 254 102.87 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "5c3abbaf-1134-4b7d-a997-07a8042ecd7e")
-	)
 	(text "velikost výstupních kondenzátorů závisí na impedanci slcuhátek\n"
 		(exclude_from_sim no)
 		(at 193.548 144.018 0)
@@ -2941,7 +2921,7 @@
 				)
 			)
 		)
-		(property "Value" "SJ-3523-SMT-TR"
+		(property "Value" "SJ1-3523N"
 			(at 131.445 31.75 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3990,6 +3970,17 @@
 			)
 		)
 		(property "MPN" ""
+			(at 160.02 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
 			(at 160.02 59.69 0)
 			(hide yes)
 			(show_name no)

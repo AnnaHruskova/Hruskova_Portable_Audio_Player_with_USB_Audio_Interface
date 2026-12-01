@@ -4497,16 +4497,6 @@
 		)
 		(uuid "02fcdfbf-f9b8-415d-816d-55a387bec814")
 	)
-	(text "input"
-		(exclude_from_sim no)
-		(at 41.656 147.32 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "0f853edd-193f-4cc2-b6f6-3495bcadb668")
-	)
 	(text "L2 co neblíže MCU, krátký spínací spoj do VLXSMPS"
 		(exclude_from_sim no)
 		(at 94.488 5.588 0)
@@ -4556,16 +4546,6 @@
 			)
 		)
 		(uuid "788f04c6-2413-4cc9-8b0d-6656ef58358e")
-	)
-	(text "input"
-		(exclude_from_sim no)
-		(at 41.656 149.606 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "ab1967ac-e7ff-4d0a-8d4b-4136ca2d0fb2")
 	)
 	(text "VDD11 kondenzatory blizko (C57, C58)"
 		(exclude_from_sim no)
@@ -4838,6 +4818,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f4ed2096-5235-4973-9370-0faf00ce625c")
+	)
+	(junction
+		(at 33.02 144.78)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f5b7bff4-fb30-4ad6-a30c-f19bdfc7453d")
 	)
 	(junction
 		(at 241.3 25.4)
@@ -5466,6 +5452,16 @@
 			(type default)
 		)
 		(uuid "3f915b0e-1639-4585-bd11-78f23b33d04d")
+	)
+	(wire
+		(pts
+			(xy 33.02 144.78) (xy 33.02 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3fd9fbda-8f88-4eda-9250-3a983b5bdd2b")
 	)
 	(wire
 		(pts
@@ -6379,7 +6375,7 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 144.78) (xy 63.5 144.78)
+			(xy 26.67 144.78) (xy 33.02 144.78)
 		)
 		(stroke
 			(width 0)
@@ -6849,6 +6845,16 @@
 	)
 	(wire
 		(pts
+			(xy 33.02 144.78) (xy 63.5 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee798791-1b39-41f5-889e-ef7f2738792c")
+	)
+	(wire
+		(pts
 			(xy 205.74 110.49) (xy 205.74 106.68)
 		)
 		(stroke
@@ -6966,6 +6972,16 @@
 			(type default)
 		)
 		(uuid "ff8ee373-24eb-477c-94ee-1019c7fbbafa")
+	)
+	(label "LSE_IN"
+		(at 175.26 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "14715d17-0b80-4750-bd41-fcbd8c5f0e85")
 	)
 	(label "HSE_IN"
 		(at 176.53 106.68 180)
@@ -7137,6 +7153,16 @@
 		)
 		(uuid "d2793691-b733-4625-af8d-e712db0b82eb")
 	)
+	(label "LSE_OUT"
+		(at 209.55 137.16 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "db357435-b10a-4813-a54f-11f3cb7ce15b")
+	)
 	(label "VCP_TX"
 		(at 237.49 106.68 180)
 		(effects
@@ -7268,7 +7294,7 @@
 	)
 	(hierarchical_label "BAT_SENSE"
 		(shape output)
-		(at 55.88 144.78 180)
+		(at 26.67 144.78 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10677,6 +10703,109 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 33.02 151.13 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a4a56ad1-83c8-457e-8954-0f6b57b75436")
+		(property "Reference" "C70"
+			(at 25.4 149.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100n"
+			(at 25.4 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 32.0548 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 33.02 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0603KRX7R9BB104"
+			(at 33.02 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 33.02 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "9f1f6a5c-46d2-4216-a1d2-9fd29b090d05")
+		)
+		(pin "1"
+			(uuid "10ef4669-b948-49cd-93c4-8b37a7477ec2")
+		)
+		(instances
+			(project "bc_prace"
+				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/7e6655f2-2cf2-4ff4-894a-0a7b2398d4df"
+					(reference "C70")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+3.3V")
 		(at 208.28 24.13 0)
 		(unit 1)
@@ -11239,6 +11368,84 @@
 			(project "bc_prace"
 				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/7e6655f2-2cf2-4ff4-894a-0a7b2398d4df"
 					(reference "C59")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 33.02 154.94 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b7826f0b-d20c-4469-94e8-52b7a00287e1")
+		(property "Reference" "#PWR08"
+			(at 33.02 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 33.02 160.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 33.02 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 33.02 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bc184659-b5a3-4180-9592-1bb55f9ad2e5")
+		)
+		(instances
+			(project "bc_prace"
+				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/7e6655f2-2cf2-4ff4-894a-0a7b2398d4df"
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)

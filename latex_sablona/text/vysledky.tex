@@ -102,6 +102,7 @@ Při této fázi nabíječ přestane dodávat proud do baterie,na grafu se jedn�
 
 
 
+
 \newpage
 \subsection{Měnič TPS63070}
 \label{teorie_tps63070}
@@ -221,11 +222,36 @@ Skutečný čas zapnutí ovlivňují tolerance součástky.
 
 Pin 5 označený \texttt{INT} oznamuje mikrokontroléru stisk tlačítka prostřednictvím signálu \texttt{LTC\_INT}. Výstup INT je typu open drain, v neaktivním stavu je ve vysoké impedanci a rezistor R29 = 10 kOhm přitahuje signál \texttt{LTC\_INT} k 3,3\,V, STM32 vyhodnocuje tento stav jako logická 1. 
 
-Tlačítko je možné stisknout znovu při zapnutém stavu, avšak stisk je vyhodnocen přibližně po 32 ms. Poté obvod aktivuje výstup INT stažením signálu \texttt{LTC\_INT} k zemi, MCU rozpozná přechod z logické 1 do logické 0. Při tom ale výstup EN zůstává aktivní a měnič nadále zajišťuje napájení přehrávače \cite[s.~6 a~9]{datasheet_ltc2954}. Aby délka stisku 32 ms nezpůsobila nechtěné vypnutí celého přehrávače, může firmware STM32 vyhodnotit a upravit potřebnou délku stisku pro vypnutí, např. znovu na 2\,15 s, toto bude dále doplněno v navazující práci. Po přijetí signálu pro vypnutí MCU může například zastavit přehrávání a ztlumit sluchátkový výstup, až poté je signál \texttt{LTC\_KILL} stažen k zemi. Výstup EN je stažen do nízké úrovně, a je zakázána činnost měniče, dokud se znovu přehrávač nezapne. Pro vynucené vypnutí je zde vhodný kondenzátor C15 = 1uF vybraný podle vztahu uvedeného v datasheetu výrobce Linear Technology (dnes Analog Devices) \cite{datasheet_ltc2954}, který nastavuje dobu stisku pro vynucené vypnutí přibližně na 6,5 s. Po uplynutí této doby obvod LTC vypne měnič i bez reakce MCU.
+Tlačítko je možné stisknout znovu při zapnutém stavu, avšak stisk je vyhodnocen přibližně po 32 ms. Poté obvod aktivuje výstup INT stažením signálu \texttt{LTC\_INT} k zemi, MCU rozpozná přechod z logické 1 do logické 0. Při tom ale výstup EN zůstává aktivní a měnič nadále zajišťuje napájení přehrávače \cite[s.~6 a~9]{datasheet_ltc2954}. Aby délka stisku 32 ms nezpůsobila nechtěné vypnutí celého přehrávače, může firmware STM32 vyhodnotit a upravit potřebnou délku stisku pro vypnutí, např. znovu na 2,15 s, řešení ve firmware bude dále doplněno v navazující práci. Po přijetí signálu pro vypnutí MCU může například zastavit přehrávání a ztlumit sluchátkový výstup, až poté je signál \texttt{LTC\_KILL} stažen k zemi. Výstup EN je stažen do nízké úrovně, a je zakázána činnost měniče, dokud se znovu přehrávač nezapne. Pro vynucené vypnutí je zde vhodný kondenzátor C15 = 1uF vybraný podle vztahu uvedeného v datasheetu výrobce Linear Technology (dnes Analog Devices) \cite{datasheet_ltc2954}, který nastavuje dobu stisku pro vynucené vypnutí přibližně na 6,5 s. Po uplynutí této doby obvod LTC vypne měnič i bez reakce MCU.
 
 Kondenzátor C14 na vstupu VIN je blokovací, potlačuje vf rušení a omezuje krátké výkyvy napájecího napětí.
 % ------------------------------------------------
 % ------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------        blok oddělení:)          ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
 
 \section{Audio řetězec}
 \subsection{D/A převodník PCM5102A}
@@ -327,7 +353,7 @@ Jestliže se uvažuje nezatížený RC článek a zanedbá se výstupní odpor p
 
 Na horní hranici slyšitelného pásma, 20\,kHz, činí útlum článku podle \eqref{eq:dac_rc_filtr} pouze 
 \begin{equation}
-    a_{20} = -20\log_{10}\sqrt{1 + \left(\frac{20}{154}\right)^{2}}
+    A_{20} = -20\log_{10}\sqrt{1 + \left(\frac{20}{154}\right)^{2}}
     \approx -0{,}07\,\mathrm{dB}.
     \label{eq:dac_rc_utlum20k}
 \end{equation}
@@ -377,12 +403,107 @@ Na horní hranici slyšitelného pásma, 20\,kHz, činí útlum článku podle \
 
 % - C33 - filtrace vf 
 
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------        blok oddělení:)          ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
 
 
 \subsection{Sluchátkový zesilovač TPA6111A2D}
-Zpracování analogového stereofonního signálu z D/A převodníku PCM5102A je docíleno pomocí integrovaného sluchátkového zesilovače TPA6111A2D od Texas Instruments. Obvod obsahuje dva nezávislé zesilovací kanály v invertujícím zapojení, umožňující provoz při 3,3 V. 
+Zpracování analogového stereofonního signálu z D/A převodníku PCM5102A je docíleno pomocí integrovaného sluchátkového zesilovače TPA6111A2D od Texas Instrumentsve schématu označeného jako U6. Obvod obsahuje dva nezávislé zesilovací kanály v invertujícím zapojení, výrobcem je specifikován pro provoz při napájecím napětí 3,3 V i 5\,V. 
+
+\subsubsection{Nastavení zesílení}
+Zesílení každého kanálu je dáno poměrem zpětnovazebního rezistoru $R_F$ a vstupního rezistoru $R_I$. V levém kanálu je zpětná vazba tvořena rezistorem R25, vstupní rezistor je na levém kanálu R24. U pravého kanálu se jedná o rezistory R27 pro zpětnou vazbu a R26 pro vstup. Platí tedy
+\begin{equation}
+    A_{amp} = -\frac{R_F}{R_I}
+    = -\frac{9{,}1\,\mathrm{k}\Omega}{20\,\mathrm{k}\Omega}
+    = -0{,}455,
+    \label{eq:amp_zesileni}
+\end{equation}
+odpovídající napěťovému přenosu 
+\begin{equation}
+    A_{amp, dB} = 20\log_{10}\left|A_{amp}\right|
+    = 20\log_{10}0{,}455
+    \approx -6{,}8\,\mathrm{dB}.
+    \label{eq:amp_zesileni_db}
+\end{equation}
+Zesilovač signál nezesiluje, ale zeslabuje. Záporné znaménko ve vztahu \eqref{eq:amp_zesileni} vyjadřuje inverzi fáze, tedy posun o 180\,\textdegree, inverze je pro oba kanály shodná. Vzájemnný fázový posun mezi kanály zůstává zachován. %při potřebné změně fáze na neinvertovanou by se u PCM vzorků jdoucí z mikrokontroléru pouze obrátilo znaménko. 
+
+Volba napěťového zeslabení vychází z rozdílných výstupních rozsahů obvodů převodníku i zesilovače. Převodník PCM5102A poskytuje při plném vybuzení typickou výstupní úroveň 2,1\,$\mathrm{V}_{\mathrm{RMS}}$ \cite[kap.~8.5]{datasheet_pcm5102a}.
+Do celkového přenosu navíc vstupuje sériový rezistor výstupního filtru R22, respektive R23, o hodnotě $R_S = 470\,\Omega$. Přibližný přenos ve středním pásmu proto vychází
+\begin{equation}
+    A_{\mathrm{celk}} = -\frac{R_F}{R_I + R_S}
+    = -\frac{9\,100}{20\,000 + 470}
+    \approx -0{,}445.
+    \label{eq:amp_zesileni_celk}
+\end{equation}
+
+Při plném vybuzení převodníku harmonickým signálem odpovídá tomuto přenosu výstupní úroveň přibližně 0,93\,$\mathrm{V}_{\mathrm{RMS}}$, tedy výkon přibližně 27\,mW do zátěže 32\,$\Omega$ na kanál. Pro tuto zátěž při napájení 3,3\,V výrobce uvádí typický výstupní výkon 35\,mW při kmitočtu 1\,kHz a $\mathrm{THD} \leq 0{,}1\,\%$ \cite[kap.~7.9]{datasheet_tpa6111a2}. Regulace hlasitosti bude zajištěna digitálním útlumem PCM vzorků v mikrokontroléru. Maximální úroveň je nutné nastavit s rezervou vůči limitaci a ověřit měřením pro uvažovanou zátěž.
+
+Výrobce dále doporučuje, aby paralelní kombinace $R_F$ a $R_I$ ležela v rozmezí 5\,k$\Omega$ až 20\,k$\Omega$ \cite[kap.~10.2.2.1]{datasheet_tpa6111a2}. Pro zvolené hodnoty vychází 
+\begin{equation}
+    R_{\mathrm{eq}} = R_F \parallel R_I
+    = \frac{R_F \cdot R_I}{R_F + R_I}
+    = \frac{9{,}1 \cdot 20}{9{,}1 + 20}\,\mathrm{k}\Omega
+    \approx 6{,}25\,\mathrm{k}\Omega.
+    \label{eq:amp_odpor_paralelni}
+\end{equation}
+Uvedené doporučení proto splňuje.
+
+\subsubsection{Vstupní vazební kondenzátory}
+Sériově před vstupní rezistory R24 zleva a R26 zprava jsou zapojeny vstupní kondenzátory C38 a C39 o kapacitě 2,2\,\textmu F. Při ustáleném provozu udržuje záporná zpětná vazba stejnosměrné napětí invertujícího vstupu přibližně na polovině napájecího napětí $U_{\mathrm{DD}}/2 \approx 1{,}65$\,V. Bez vstupních vazebních kondenzátorů by proto rezistory R24 a R26 tekl do výstupu
+převodníku stejnosměrný proud
+\begin{equation}
+    I_{\mathrm{DC}} = \frac{U_{\mathrm{DD}}/2}{R_I + R_S}
+    = \frac{1{,}65}{20\,000 + 470}
+    \approx 81\,\mathrm{\mu A},
+    \label{eq:amp_vstupni_proud}
+\end{equation}
+který by musel být dodán výstupem zesilovače přes zpětnovazební rezistor $R_F$. Stejnosměrná úroveň výstupu
+by se tím posunula na
+\begin{equation}
+    U_{\mathrm{O,DC}} = \frac{U_{\mathrm{DD}}}{2} + I_{\mathrm{DC}} R_F
+    = 1{,}65 + 81 \cdot 10^{-6} \cdot 9\,100
+    \approx 2{,}38\,\mathrm{V},
+    \label{eq:amp_vystupni_offset}
+\end{equation}
+rozkmit výstupu by se tak stal nesouměrným. Posun stejnosměrné úrovně změnšuje rezervu pro kladnou půlvlnu signálu, omezoval by využitelný souměrný rozkmit signálu.
+
+Spolu se sériovými rezistory R24 a R26 tvoří kondenzátory C38 a C39 filtr typu horní propust s mezním kmitočtem 
+\begin{equation}
+    f_{c,\mathrm{in}} = \frac{1}{2\pi R_I C_I}
+    = \frac{1}{2\pi \cdot 20 \cdot 10^{3} \cdot 2{,}2 \cdot 10^{-6}}
+    \approx 3{,}6\,\mathrm{Hz}.
+    \label{eq:amp_mezni_kmitocet_vstup_horni_propust}
+\end{equation}
+
+Výrobce v návrhovém příkladu pro $R_I = 20\,\mathrm{k}\Omega$ a mezní kmitočet 20 Hz vypočítává kapacitu přibližně 0,4 µF a doporučuje osadit 0,47 µF až 1 µF. Zvolená hodnota 2,2\,\textmu F snižuje dolní mezní kmitočet přibližně na 3,6\,Hz a omezuje pokles přenosu na dolním okraji audio pásma.
 
 
+
+\subsubsection{Ovládání vypínání zesilovače}
+Vývod SHUTDOWN (5) je ovládán mikrokontrolérem skrze signál \texttt{AMP\_SHDW} a současně je připojen rezistorem R42 o hodnotě 100\,k$\Omega$ k~napájecímu napětí 3,3\,V. Rezistor R42 udržuje zesilovač ve vypnutém stavu během resetu mikrokontroléru a umožňuje jeho řízené zapnutí firmwarem. Tím lze omezit přechodové jevy při spouštění přehrávače \cite[kap.~9.4]{datasheet_tpa6111a2}.
 
 % Zesílení jednotlivých kanálů je určeno poměrem zpětnovazebního rezistoru $R_F$ a vstupního rezistoru $R_I$, platí vztah 
 % $A_v=-\frac{R_F}{R_I}$, kde pro $R_F$ i $R_I$ jsou zvoleny hodnoty 20 kohm, tedy $A_v=-\frac{20 komh}{20 kohm}=-1$. Napěťové zesílení se tedy rovná jedné, rovno zesílení 0 dB, nedochází k změně amplitudy. Záporné znaménko zde vyjadřuje fázovou inverzi o 180 stupňů. Zvolená konfigurace odpovídá doporučenému zapojení uvedené v technické dokumentaci dané součástky.
@@ -420,6 +541,32 @@ Zpracování analogového stereofonního signálu z D/A převodníku PCM5102A je
 %     \label{eq:mezni_frekvence_vystup}
 % \end{equation}
 
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------        blok oddělení:)          ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+
 
 \section{Paměťová část}
 \label{section_pametova_cast}
@@ -434,7 +581,7 @@ Piny \texttt{DET\_B}  a \texttt{DET\_A} nejsou elektricky spojeny s kartou, pouz
 \end{equation}
 Pull-up rezistor je zde nutný, protože spínač umí uzel pouze stáhnout k zemi, nikoliv jej vytáhnout nahoru. Detekce karty je také možná přes pin 1 \texttt{DAT3}, ale jeho funce může být uživatelem nastavena jinak než je jeho zamýšlená funkce; navíc koliduje s 4bitovým režimem. Mechanický spínač zde bude mít zákmity, signál \texttt{SD\_DET} by bylo potřeba filtrovat přes RC článek, avšak pro tuto práci byla zvolena softwarová filtrace, cca 10-50 ms debounce, bude doplněno v následující bakalářské práci. Jak bylo zmíněno, podle \ref{sd_karta_vypocet_proudu} teče zde neustálý proud, u bateriového zařízení je tato spotřeba nezanedbatelná. Sekce o spotřebě bude více rozebíraná v následující práci.
 
-Pull-up rezistory se podle \cite{manual_sandisk_microsd} musí umisťovat externě uživatelem, a to na všechny signály kromě hodinového signálu \texttt{SD\_CLK}. Je zde i možnost pro nterní pull-up rezistory v STM32, ale ty mohou být příliš slabé nebo mohou být krátkodobě odpojovány při změně konfigurace rozhraní, vedoucí k chybám komunikace mezi mikrokontrolérem a samotnou SD kartou. Hodnota pull-up rezistoru musí být podle \cite[s.~4]{an2111_swissbit} v  rozsahu od 10\,k$\Omega$ do 100\,k$\Omega$. V navrženém zapojení jsou osazeny rezistory R16 až R20 s hodnotou 47\,k$\Omega$, tedy hodnoty rezistoru splňují doporučení pro datové vodiče \cite[s.~4]{an2111_swissbit}, \cite[s.~3-8, tab.~3-5]{manual_sandisk_sd}. Vyšší hodnota snižuje klidový odběr zatímco rychlost sběrnice neomezuje, hrany signálů aktivně tvoří budiče typu push-pull \cite[s.~15]{manual_sandisk_microsd}. Stejnou hodnotu používá i referenční návrh vývojové desky výrobce mikrokontroléru \cite[s.~44, obr.~28]{um2411_st}.
+Pull-up rezistory se podle datasheetu od výrobce \cite{manual_sandisk_microsd} musí umisťovat externě uživatelem, a to na všechny signály kromě hodinového signálu \texttt{SD\_CLK}. Je zde i možnost pro nterní pull-up rezistory v STM32, ale ty mohou být příliš slabé nebo mohou být krátkodobě odpojovány při změně konfigurace rozhraní, vedoucí k chybám komunikace mezi mikrokontrolérem a samotnou SD kartou. Hodnota pull-up rezistoru musí být podle \cite[s.~4]{an2111_swissbit} v  rozsahu od 10\,k$\Omega$ do 100\,k$\Omega$. V navrženém zapojení jsou osazeny rezistory R16 až R20 s hodnotou 47\,k$\Omega$, tedy hodnoty rezistoru splňují doporučení pro datové vodiče \cite[s.~4]{an2111_swissbit}, \cite[s.~3-8, tab.~3-5]{manual_sandisk_sd}. Vyšší hodnota snižuje klidový odběr zatímco rychlost sběrnice neomezuje, hrany signálů aktivně tvoří budiče typu push-pull \cite[s.~15]{manual_sandisk_microsd}. Stejnou hodnotu používá i referenční návrh vývojové desky výrobce mikrokontroléru \cite[s.~44, obr.~28]{um2411_st}.
 
 Kondenzátor C20 s hodnotou 100\,nF je umístěn co nejblíže k vývodu VDD SD karty. Pokrývá rychlé proudové odběry, jelikož bulk kondenzátor C13 nemusí dostatečně rychle dodat náboj; indukčnost napájecího spoje mezi ním a vývodem karty zpomaluje rychlost změny proudu. C13 s hodnotou 22\,\textmu F slouží jako zásobník, výše zmíněný bulk.
 
@@ -465,3 +612,202 @@ Signál \texttt{OLED\_CS} je rezistorem R32 o hodnotě 10\,k$\Omega$ připojen k
 Výrobce displeje nezveřejňuje rozměrovou dokumentaci, rozteč vývodů, poloha montážních otvorů a obrysové rozměry byly proto odměřeny na zakoupeném vzorku a podle nich bylo vytvořeno vlastní pouzdro \texttt{OLED\_SPI\_7pin\_P2.54mm}.
 
 
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------        blok oddělení:)          ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+
+
+\chapter{Koncepční návrh architektury}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    x=1mm, y=1mm,
+    font=\sffamily\scriptsize,
+    vrstva/.style = {draw=black!55, fill=black!4, rounded corners=1.2mm,
+                     line width=0.4pt},
+    nazev/.style  = {draw=black!55, fill=black!12, rounded corners=1.2mm,
+                     line width=0.4pt, align=center, text width=17mm,
+                     inner sep=1mm},
+    modul/.style  = {draw=black!70, fill=white, rounded corners=0.8mm,
+                     line width=0.4pt, align=center, inner sep=0.7mm,
+                     minimum height=8mm},
+    m4/.style     = {modul, text width=22.5mm, minimum width=24mm},
+    m6/.style     = {modul, text width=15mm, minimum width=16mm},
+    vlastni/.style= {m6, fill=black!3},
+    hw/.style     = {m6, fill=black!9},
+    prurez/.style = {draw=black!60, fill=black!6, rounded corners=0.8mm,
+                     line width=0.4pt, align=center, inner sep=0.8mm},
+  ]
+
+  \draw[vrstva] (24,80) rectangle (126,92);
+  \draw[vrstva] (24,55) rectangle (126,78);
+  \draw[vrstva] (24,40) rectangle (126,52);
+  \draw[vrstva] (24,14) rectangle (126,38);
+  \draw[vrstva] (24, 0) rectangle (126,12);
+
+  \node[nazev] at (11,86) {Aplikace};
+  \node[nazev] at (11,66.5) {Služby};
+  \node[nazev] at (11,46) {Middleware};
+  \node[nazev] at (11,26) {Ovladače periferií};
+  \node[nazev] at (11, 6) {Hardware};
+
+  % ---------- Aplikace ----------
+  \node[m4] at ( 38.5,86) {Řízení provozních režimů};
+  \node[m4] at ( 63.5,86) {Správa seznamu skladeb};
+  \node[m4] at ( 88.5,86) {Logika přehrávání};
+  \node[m4] at (113.5,86) {Uživatelské rozhraní};
+
+  % ---------- Služby ----------
+  \node[m4] at ( 38.5,72) {Parser WAV};
+  \node[m4] at ( 63.5,72) {Dekodér MP3};
+  \node[m4] at ( 88.5,72) {Správa zvukového bufferu};
+  \node[m4] at (113.5,72) {Řízení hlasitosti};
+  \node[m4] at ( 38.5,61) {Obsluha tlačítek};
+  \node[m4] at ( 63.5,61) {Měření baterie};
+  \node[m4] at ( 88.5,61) {Řízení nabíjení};
+  \node[m4] at (113.5,61) {Vykreslování na displej};
+
+  % ---------- Middleware ----------
+  \node[m4] at ( 38.5,46) {FatFS};
+  \node[m4] at ( 63.5,46) {USB Device\\UAC 1.0};
+  \node[m4] at ( 88.5,46) {USB Device\\MSC};
+  \node[m4] at (113.5,46) {Composite builder};
+
+  % ---------- Ovladače: knihovna HAL ----------
+  \node[m6] at ( 34.33,32) {SDMMC1};
+  \node[m6] at ( 51.00,32) {SAI1};
+  \node[m6] at ( 67.67,32) {GPDMA1};
+  \node[m6] at ( 84.33,32) {SPI1};
+  \node[m6] at (101.00,32) {ADC4};
+  \node[m6] at (117.67,32) {RCC, GPIO, EXTI};
+
+  % ---------- Ovladače: vlastní ----------
+  \node[vlastni] at ( 34.33,20) {SH1106};
+  \node[vlastni] at ( 51.00,20) {PCM5102A XSMT};
+  \node[vlastni] at ( 67.67,20) {TPA6111A2 SHDW};
+  \node[vlastni] at ( 84.33,20) {BQ24074};
+  \node[vlastni] at (101.00,20) {LTC2954};
+  \node[vlastni] at (117.67,20) {TPS63070 PS};
+
+  % ---------- Hardware ----------
+  \node[hw] at ( 34.33,6) {microSD karta};
+  \node[hw] at ( 51.00,6) {PCM5102A};
+  \node[hw] at ( 67.67,6) {TPA6111A2D};
+  \node[hw] at ( 84.33,6) {OLED SH1106};
+  \node[hw] at (101.00,6) {tlačítka};
+  \node[hw] at (117.67,6) {napájecí obvody};
+
+  % ---------- průřezové mechanismy ----------
+  \node[prurez, rotate=90, minimum width=78mm, minimum height=7mm]
+       at (132,53) {Přerušení: SAI, EXTI, USB};
+  \node[prurez, rotate=90, minimum width=78mm, minimum height=7mm]
+       at (141,53) {Přenosy DMA: SDMMC1, SAI1};
+
+\end{tikzpicture}
+\caption[Vrstvová architektura programového vybavení]%
+        {Navržená vrstvová architektura programového vybavení. Volání
+         probíhají směrem dolů, odezva hardwaru směrem vzhůru
+         prostřednictvím přerušení. V horní řadě ovladačů jsou periferie
+         obsluhované knihovnou STM32 HAL, ve spodní řadě vlastní ovladače
+         součástek na desce. Obsluha přerušení a přenosy DMA procházejí
+         vrstvami napříč, a jsou proto zakresleny samostatně.}
+\label{fig:fw-architektura}
+\end{figure}
+
+- každá vrstva zyužívá váhradně vrstvy bezprostředně pod sebou
+
+- aplikační vrstva nemůže přistupovat k registům periferií, ovladače nemohou rozhodovat o tom, jak se zařízení bude chovat. 
+
+- omezení vzájemné provázanosti
+
+- umožnění samostatného testování/ověřování - dekodér lze otestovat nad daty načtenými z paměti bez přítomnosti SD karty, ovladač displeje lze oživit nezávisle na zbytku programu. 
+
+- jak pro přehrávání? - 2MB Flash pamět SMT32, krátký MP3 soubor se v C převede na pole, do programové paměti jde jako const uint8\_t ? 10 sekund skladby při 128 kbit/s = 160 kB, vejde se do 2 MB flash paměti. testovací main() bude volat dekodér s ukazatelem do flash paměti místo do bufferu (plněný z karty, obejde se tak karta).
+
+- ale zbytek je stejný, DMA, SAI, převodník i zesilovač jsou pořád v cestě. dekodér se dá vynechat pokud se nahraje čistý sinus a kontroluje se jestli vůbec tam zvuk je na výstupu
+
+- jak pro ukazování obrazu ? ovladač SH1106, obrazová paměť 1kB v RAM a nějaké funkce na odeslání (ne moc velké). testovací main() bude obsahovat jenom inicializaci hodin, SPI1 a inicializaci displeje, vyplnění displeje nápisem (např). ale žádné FatFs nebo usb nebo zvuk. obraz lze oživit rychleji než zbytek celého audiozařízení.
+-- podmíněný překlad \#ifdef TEST\_DISP v main()
+
+2 výjimky - obsluha přerušení a přenosy DMA - protože spojují hardware s datovými strukturami ve vrstě služby, jsou zakresleny samostatně
+
+---- ovladače periferií
+
+- ovladače se dělí na dvě skupiny, první jsou periferie mikrokontroléru ovládané/obsluhované knihovnou STM32 HAL, inicializační kód je pro ně generován pomocí SMT32CubeMx - takže řadič paměťové karty, SDMMC1 v 4-bit režimu, sériové audiorozhraní SAI1 pracující jaok řídící zařízení, řadič pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí akumulátoru, dále obnovy hodin, vstupně výstupní vývody...
+
+- druhou skupinou jsou vlastní ovladače součástek osazených na desce. Většina použitých obvodů nemá řídící sběrnice a řídí se pouze logickými úrovněmi na vývodech - high nebo low. úkoly? zapouzdření pořadí a časování operací na kterých závisí správná funkčnost především analogové časi
+
+- převodník PCM5102A je konfigurován statickými úrovněmi na FMT FLT a DEMP, programově se bude ovládat pouze vývod XSMT - tím se převodník utišuje, to už víme z textu
+
+- zesilovač TPA6111A2D se ovládá vývodem SHUTDOWN --> důležité bude pořadí těchto dvou signálů - 
+
+
+- ovladač dispeje = SH1106 adresuje zobrazovací paměť po stránkách o výšce 8 bodů - vnitřní paměť ješirší než pouřiyý panel - bude zapotřebí posunout počátek ve vodorovném směru - ale to je schováno do vresty služeb
+
+--- Middleware -------
+- přistup k souborovému systému bude zajišťovat knihovna FatFs - jako součást STM32Cube - pracuje nad blokovým rozhraním karty - vyšší vrstvy proto mohou používat běžné souborové operace
+
+- ROZHRANÍ USB poskytuje 2 třídy současně - zvuková třída a třída velkokapacitního úložiště --> composite Device
+- knihovna SMT32 USB Device obsahuje modul \texttt{CompositeBuilder}, CubeMx ale konfiguraci složeného zařízení nepodporuje a soubory daných tříd se budou muset do programu připojit ručně
+
+- USB device UAC 1.0 rozhraní mikrokontroléru pracuje v plné rychlosti --> je podporována operačními systémy bez nutnosti instalovat specifické ovladače.
+
+----- služby
+- pracují s daty, ale nerozhodují o chování zařízení jako celku
+
+- zpracování WAV souboru --> přečtení hlavičky RIFF, nalezení bloku fmt a odečtení vzorkovací frekvence, počtu kanálů a bitovou hloubku podle tabulky
+- u nekomprimovaného PCM se jedná o posloupnost vzorků - pouze se budou kopírovat do zvukového bufferu
+
+- MP3 dekódování vyžaduje samostatný dekodér, standardně se využívá dekodér HELIX, pracující v pevné řádové čásrce ----- nároky cca 20 kB RAM paměti pro vnitřní stavy, 8 kB pro výstupní buffer a 30 kB programovací paměti. výpočetní náročnost tedy 15 Mhz jádra cortex m4 pro stereofonní signál s datovým tokem 128 kbit/s. při zvoleném taktu 64 Mhz to tak zabíra více než 1/4 dostupného výkonu. 
+
+- správa zvukového bufferu - ten bude rozdělen na 2 poloviny - jednu vyřítá řadič DMA a druhou doplňuje dekodér. Velikost jedné poloviny bude volena tak, aby odpovídala jednomu kódovacímu rámci = 1152 vzorků na kanál. při 16 bit a 44,1 kHz vz f to odpovídá 26,1 ms pro jednu polovinu bufferu
+
+- obsluha tlačítek bue obsahovat softwarové odstranění zákmitů, tačítka nejsou vybavena obvodovým ošetřením. bude se rozlišovat krátký a dlouhý stisk. - jedno tlačítko tak bude moct mít dvě funkce\dots
+
+- měření napětí akumulátoru bude využívat převodník ADC4 s odporovým děličem. 
+
+
+
+--- aplikační vrstva
+- rozhoduje o chovní zařízení - správa provozních režimů - podle stavu signálu VBUS\_DET bude rozhodovat mezi samostatným přehrávačem nebo mezi zažízením připojeného k počítači. 
+
+- bude obsahovat správu seznamu skladeb, stavovou logiku prehravani a obsluhu uzivatel. rozhrani, ale ani jeden blokk sm o sobe nebude pristupovat k periferiim
+
+------obsluha preruseni a prenosy DMA
+
+- zukova data se mezi periferiemi a pameti přenáší výhradně řadičem DMA
+
+- řadič GPDMA1 bude pro výstup zvuku nakonfigurován v kruhovém režimu s vázaným seznamem - po dokončení jedné poloviny bufferu pokračuje bez zásahu programu na druhou polovinou bufferu a pak se vrací na začátek. 
+
+- přenos dat SAI1 probíhá nepřetržitě i v případě pokud je jádro zaměstnáno jinou činností. 
+
+- Přerušení od SAI pouze nastaví příznak že se uvolnila jedna polovina bufferu, dekódování probíhá v hlavní smyčce, ne v přerušení. 
+
+- další přerušení jsou stisky jednotlivých tlačítek
+
+- nebo změna stavu (detekce) paměťové karty, nebo událost na rozhraní USB - nebo ještě signál z obvodu vypínače
+
+- budou mít nižší prioritu - opoždění o jednotky milisekund nemá vliv na reprodukci.
