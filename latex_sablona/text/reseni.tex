@@ -338,7 +338,30 @@ https://www.phippselectronics.com/how-to-play-a-wav-file-on-stm32/
 % --------------------------------------------------
 % --------------------------------------------------
 
+\section{Rozhraní D/A převodníků}
+\label{rozhrani_da_prevodniku}
+Audio převodníky, ať už analogově-digitální nebo digitálně analogové, se k mikrokontroléru připojují sériovou synchronní sběrnicí. Nejrozšířenější je I\textsuperscript{2}S (\emph{Inter-IC Sound}), která byla definovaná firmou Philips v roce 1986 \cite{i2s_spec}. Sběrnice je jednosměrná. Řídící zařízení (master) generuje hodinové signály, v zapojení práce se jedná o mikrokontrolér. Převodník data přijímá bez potvrzování nazpět. Sběrnici tvoří tři vodiče:
 
+\begin{itemize}
+    \item \textbf{SCK} (\emph{bit clock}, též BCLK) --- hodinový signál odměřující jednotlivé bity; v~datasheetu převodníku PCM5102A je označován jako BCK, neboť název SCK je tam vyhrazen pro vstup systémových hodin,
+    \item \textbf{WS} (\emph{word select}, též LRCK) --- v převodníku označován jako LRCK, signál, jehož úroveň určuje, kterému kanálu náleží právě přenášený vzorek; jeho kmitočet je roven vzorkovacímu kmitočtu $f_s$,
+    \item \textbf{SD} (\emph{serial data}) --- vlastní datový signál, u použitého převodníku pak označován jako DIN.
+\end{itemize}
+
+Vzorky jsou přenášeny po jednotlivých bitech, nejvýznamnějším bitem (MSB) napřed, s posunem o jednu periodu hodin SCK za změnou úrovně signálu WS\cite{i2s_spec}. Kmitočet bitových hodin je dán vztahem  
+\begin{equation}
+    f_{\mathrm{SCK}} = 2 N f_s ,
+    \label{eq:bclk}
+\end{equation}
+kde $N$ je počet bitů pro jeden kanál a~činitel 2 vyjadřuje dva kanály stereofonního signálu. Pro $f_s = 44{,}1$~kHz a~32bitové časové úseky tak vychází $f_{\mathrm{SCK}} = 2{,}8224$~MHz.
+
+Některé D/A převodníky vyžadují čtvrtý signál MCLK, Master clock, z něhož odvozují hodiny pro vnitřní interpolační filtr a modulátor. V této práci obvod PCM5102A MCLK singál nepotřebuje, obsahuje vlastní fázový závěs, potřebné hodiny si tak odvodí ze signálu BCK (SCK) a LRCK (WS). Zapojení proto umožňuje třívodičové zapojení a snižuje tak možné rušení které by vznikalo na desce plošných spojů. 
+
+Varianty standardu I\textsuperscript{2}S se liší zarovnáním vzorku v rámci časového úseku a polaritou signálu WS. Patří k nim formáty zarovnané vlevo a vpravo, režim PCM/DSP a vícekanálový režim \ac{TDM}. V práci je použit převodník PCM5102A, nakonfigurovaný hardwarově a podporuje vedle základního standardu I\textsuperscript{2}S formát zarovnaný vlevo. Nastavení formátu je více rozepsáno v sekci \ref{pcm_volba_pracovniho_rezimu} .
+
+
+\subsection{Periferie SAI}
+Mikrokontrolér na svojí straně obsluhuje sběrnici I\textsuperscript{2}S periferií SAI (periferie podporuje i jiné, výše zmíněné formáty). SAI periferie je tvořena dvěma nezávislými podbloky A a B, každý z nich má vlastní generátor hodin, stejně tak jako každý z nich má vlastní vyrovnávací paměť typu FIFO, rozhraní DMA a přerušovací linku. Oba samostatné podbloky lze samostatně nakonfigurovat jako vysílač nebo přijímač \cite[kap.~69.1]{rm0456_st}.
 
 
 % \section{Koncepce návrhu}

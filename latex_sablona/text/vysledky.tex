@@ -287,6 +287,7 @@ Tvrdé odpojení výstupu nastává přibližně 1,1\,ms po skončení postupné
 Jak už z textu vyplývá, mikrokontrolér ovládá vývod XSMT signálem \texttt{DAC\_XSMT}. Současně je vývod rezistorem R35 o hodnotě 100\,k$\Omega$ připojen k zemi. Po resetu nejsou vývody GPIO nakonfigurovány jako výstupy, nacházejí se ve stavu vysoké impedance. Bez rezistoru by signál \texttt{DAC\_XSMT} plaval a převodník by mohl náhodnou úroveň vyhodnotit jako pokyn k obnovení výstupu, aniž by jej mikrokontrolér vydal. Rezistor R35 proto udržuje převodník ve ztišeném stavu do té doby, dokud mikrokontrolér signál aktivně nenastaví. 
 
 \subsubsection{Volba provozního režimu - vývody FMT, FLT, DEMP, SCK}
+\label{pcm_volba_pracovniho_rezimu}
 
 V navrženém zapojení jsou trvale k zemi připojeny čtyři vývody: FMT, FLT, DEMP a SCK. První tři určují provozní reži převodníku, význam uzemnění vývodu vstupu sériových hodin SCK je popsán v následující podkapitole. 
 
