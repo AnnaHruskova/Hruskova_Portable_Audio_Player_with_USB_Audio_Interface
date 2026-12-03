@@ -2,14 +2,18 @@
 
 \section{A/D a D/A převodníky}
 
-Jakmile je docíleno převodu zvukové energie na energii elektrickou, dalším krokem může být konverze z analogové roviny do digitální. Pro opačný přechod se využívá \ac{DAC}. Audio Codec je poté označení pro ADC a DAC hardwarové komponenty dostupné v jednom pouzdře. Při rekonstrukci signálu z digitální do analogové podoby je důležité, aby signál splňoval Nyquistovu-Shannonovu vzorkovací podmínku. Ta hovoří o tom, že nejvyšší obsažená frekvence v původním pásmově omezeném signálu vynásobená dvěma by měla být menší než vzorkovací frekvence, protože ve spektru navzorkovaného signálu se kromě původního spektra nacházejí i jeho kopie posunuté o celočíselné násobky vzorkovací frekvence.
-Lze vyjádřit vztahem
+Jakmile je docíleno převodu zvukové energie na energii elektrickou, dalším krokem může být převod z~analogové do digitální podoby, který zajišťuje \ac{ADC}. Opačný převod, tedy z~digitální podoby zpět do analogové, zajišťuje \ac{DAC}. Při rekonstrukci signálu z digitální do analogové podoby je důležité, aby signál splňoval Nyquistovu--Shannonovu vzorkovací podmínku. Ta hovoří o tom, že nejvyšší obsažená frekvence v původním pásmově omezeném signálu vynásobená dvěma by měla být menší než vzorkovací frekvence, protože ve spektru navzorkovaného signálu se kromě původního spektra nacházejí i jeho kopie posunuté o celočíselné násobky vzorkovací frekvence.
+Podmínku lze vyjádřit vztahem
 \begin{equation}
     f_s > 2f_{\max},
+    \label{nyquist}
 \end{equation}
 kde $f_s$ je vzorkovací frekvence a $f_{\max}$ je nejvyšší frekvence původního signálu.
-Při dodržení Nyquist-Shannonova teorému se kopie nepřekrývají, lze tak spektrum oddělit rekonstrukčním filtrem dolní propust a ze vzorků původní signál obnovit. Při nedodržení vzniká aliasing, jenž ani D/A převod ani rekonstrukční filtr nemohou odstranit \cite[s.~96--99]{smekal2023}. 
-Filtry dolní propusti nejsou ideální a takřka žádné praktické využití nebude vzorkovat přesně na dvojnásobku, proto je jedna z často využívaných vzorkovacích frekvencí pro reprodukci hudby 44,1 kHz a ne 40 kHz \cite{katz2005embedded}.
+Při dodržení Nyquistova–-Shannonova teorému se kopie nepřekrývají, lze tak spektrum oddělit rekonstrukčním filtrem dolní propust a ze vzorků původní signál obnovit. Při nedodržení vzniká aliasing, který ani D/A převod ani rekonstrukční filtr nemohou odstranit \cite[s.~96--99]{smekal2023}. 
+Filtry dolní propusti nejsou ideální, mají konečnou strmost, a takřka žádné praktické využití nebude vzorkovat přesně na dvojnásobku nejvyššího kmitočtu, ale s určitou rezervou. Pro reprodukci hudby s šířkou pásma 20\,kHz se tak běžně využívá vzorkovací kmitočet 44,1\,kHz, nikoliv teoretických 40\,kHz \cite{katz2005embedded}.
+
+
+Pojem kodek (\emph{codec}, zkratka z~\emph{coder--decoder}) se v~oblasti digitálního zvuku užívá ve dvou odlišných významech. V~programové rovině označuje algoritmus, převádějící posloupnost vzorků do komprimované reprezentace a~zpět. Takovým kodekem je například \ac{MP3}. V~rovině obvodové se jako audio kodek označuje integrovaný obvod obsahující  \ac{ADC} i~\ac{DAC} v~jediném hardwarovém pouzdře, tedy vstupní i~výstupní převodní cestu. \footnote{V~oborové praxi se jako \uv{kodek} ale nezřídka označuje jakýkoli převodní obvod připojený na sběrnici I\textsuperscript{2}S, obsahovat analogový vstup tak ani nemusí.}
 
 \section{Delta-sigma D/A převodníky}
 
@@ -21,7 +25,7 @@ Přivedením vstupního digitálního slova s bity $b_1$ až $b_N$ vede tedy na 
 kde $U_{\mathrm{ref}}$ je referenční napětí nezávislé na předchozím slově. Pro tento typ převodníků může být vzorkovací frekvence $f_{\mathrm{vz}}$ až na spodní hranici splnění Nyquistova kritéria. 
 Technologický rozptyl parametrů (souběh, anglicky \textit{component matching, match\-ing ac\-cu\-ra\-cy}, vyjadřující jak přesně jsou si podobné součástky stejného typu a jmenovité hodnoty) je v praxi omezen asi na cca 0,02 \%. Tím pádem je ovlivněn i \ac{ENOB} na přibližně 12, ale mnoho audio zařízení vyžadují až 18 či 20 bitů. Takové Nyquistovy převodníky vyžadují více času, jsou pro zpracování audio signálu příliš pomalé.
 
-Převzorkovací převodníky jsou schopny dosáhnout až 20 ENOB při vyšších rychlostech, využívají vzorkovací frekvenci 8krát až 512krát vyšší než je Nyquistova frekvence a výstup generují na základě předchozích hodnot (obsahují paměťové prvky). 
+Převzorkovací převodníky jsou schopny dosáhnout až 20 ENOB při vyšších rychlostech, využívají vzorkovací kmitočet 8krát až 512krát vyšší než je Nyquistův kmitočet a výstup generují na základě předchozích hodnot (obsahují paměťové prvky). 
 
 %----------------
 %----------------
@@ -181,11 +185,37 @@ Stereofonní zvukový záznam o vzorkovací frekvenci 44,1 kHz, bitové hloubce 
 \end{equation}
 
 
+\section{Rozhraní D/A převodníků}
+\label{rozhrani_da_prevodniku}
+Audio převodníky, ať už analogově-digitální nebo digitálně analogové, se k mikrokontroléru připojují sériovou synchronní sběrnicí. Nejrozšířenější je I\textsuperscript{2}S (\emph{Inter-IC Sound}), která byla definovaná firmou Philips v roce 1986 \cite{i2s_spec}. Sběrnice je jednosměrná. Řídící zařízení (master) generuje hodinové signály, v zapojení práce se jedná o mikrokontrolér. Převodník data přijímá bez potvrzování nazpět. Sběrnici tvoří tři vodiče:
+
+\begin{itemize}
+    \item \textbf{SCK} (\emph{bit clock}, též BCLK) --- hodinový signál odměřující jednotlivé bity; v~datasheetu převodníku PCM5102A je označován jako BCK, neboť název SCK je tam vyhrazen pro vstup systémových hodin,
+    \item \textbf{WS} (\emph{word select}, též LRCK) --- v převodníku označován jako LRCK, signál, jehož úroveň určuje, kterému kanálu náleží právě přenášený vzorek; jeho kmitočet je roven vzorkovacímu kmitočtu $f_s$,
+    \item \textbf{SD} (\emph{serial data}) --- vlastní datový signál, u použitého převodníku pak označován jako DIN.
+\end{itemize}
+
+Vzorky jsou přenášeny po jednotlivých bitech, nejvýznamnějším bitem (MSB) napřed, s posunem o jednu periodu hodin SCK za změnou úrovně signálu WS\cite{i2s_spec}. Kmitočet bitových hodin je dán vztahem  
+\begin{equation}
+    f_{\mathrm{SCK}} = 2 N f_s ,
+    \label{eq:bclk}
+\end{equation}
+kde $N$ je počet bitů pro jeden kanál a~činitel 2 vyjadřuje dva kanály stereofonního signálu. Pro $f_s = 44{,}1$~kHz a~32bitové časové úseky tak vychází $f_{\mathrm{SCK}} = 2{,}8224$~MHz.
+
+Některé D/A převodníky vyžadují čtvrtý signál MCLK, Master clock, z něhož odvozují hodiny pro vnitřní interpolační filtr a modulátor. V této práci obvod PCM5102A MCLK singál nepotřebuje, obsahuje vlastní fázový závěs, potřebné hodiny si tak odvodí ze signálu BCK (SCK) a LRCK (WS). Zapojení proto umožňuje třívodičové zapojení a snižuje tak možné rušení které by vznikalo na desce plošných spojů. 
+
+Varianty standardu I\textsuperscript{2}S se liší zarovnáním vzorku v rámci časového úseku a polaritou signálu WS. Patří k nim formáty zarovnané vlevo a vpravo, režim PCM/DSP a vícekanálový režim \ac{TDM}. V práci je použit převodník PCM5102A, nakonfigurovaný hardwarově a podporuje vedle základního standardu I\textsuperscript{2}S formát zarovnaný vlevo. Nastavení formátu je více rozepsáno v sekci \ref{pcm_volba_pracovniho_rezimu} .
+
+
+\subsection{Periferie SAI}
+Mikrokontrolér na svojí straně obsluhuje sběrnici I\textsuperscript{2}S periferií SAI (periferie podporuje i jiné, výše zmíněné formáty). SAI periferie je tvořena dvěma nezávislými podbloky A a B, každý z nich má vlastní generátor hodin, stejně tak jako každý z nich má vlastní vyrovnávací paměť typu FIFO, rozhraní DMA a přerušovací linku. Oba samostatné podbloky lze samostatně nakonfigurovat jako vysílač nebo přijímač \cite[kap.~69.1]{rm0456_st}.
+
+
 
 \section{Formáty audio souborů}
 Jesliže jsou zvukové soubory již k dispozici, je potřeba zajistit jejich správné načtení a interpretaci. Existují nekomprimované a komprimované zvukové soubory. U nekomprimovaného PCM jsou uloženy hodnoty jednotlivých vzorků bez jakékoliv komprese. Při jejich zpracování a následném přehrávání je zapotřebí získat informace o jejich formátu, vyhledat zvuková data a následně je zpracovat podle zjištěných parametrů. Komprimované audio záznamy vyžadují navíc dekódování, kdy se z komprimované reprezentace dat získá posloupnost jednotlivých zvukových vzorků. Komprese může být bezztrátová nebo ztrátová.
 
-\subsection{Formát souboru WAV}
+\subsection{Nekomprimovaný formát souboru WAV}
 
 Zvukový formát WAV běžně obsahuje nekomrpimované PCM, může obsahovat ale i jiné způsoby kódování. Popis zvukového formátu používaný ve struktuře \texttt{WAVEFORMATEX} zahrnuje identifikaci kódování (\texttt{wFormatTag}), počet kanálů (\texttt{nChannels}), vzorkovací frekvenci jednotlivých kanálů (\texttt{nSamplesPerSec}), průměrný bajtový tok (\texttt{nAvgBytesPerSec}), blokové zarovnání (\texttt{nBlockAlign}) a počet bitů na vzorek (\texttt{wBitsPerSample}). Pro celočíselné PCM označuje kódování konstanta \texttt{WAVE\_FORMAT\_PCM} s hodnotou \texttt{0x0001}; blokové zarovnání pak odpovídá velikosti vzorkovacího rámce \cite{microsoft_waveformatex}.
 
@@ -335,33 +365,91 @@ Vícebajtové číselné hodnoty jsou ve standardním WAV souboru ukládány v p
 
 \subsubsection{Načítání WAV do STM32}
 https://www.phippselectronics.com/how-to-play-a-wav-file-on-stm32/
+
+
+\subsection{Komprimovaný formát souboru MP3}
+
+Na rozdíl od formátu WAV neukládá soubor formátu MP3 jednotlivé vzorky, ale jejich komprimovanou spektrální reprezentaci. Významného zmenšení bitové rychlosti se dosahuje potlačením redundantních, tedy nadbytečných dat, a dat irelevantních, tedy zbytečných. Příkladem redundance může být stereofonní signál se shodnou informací v obou kanálech. Irelevance vychází z vlastností lidského vnímání zvuku, zejména z maskování slabších signálů silnějšími. Protože je kvantizační šum maskován vyšší úrovní užitečného signálu, je zbytečné přenášet i silné akustické signály stále stejným velkým počtem kvantizačních stupňů. V příslušných kmitočtových pásmech se proto počet kvantizačních stupňů zmenšuje \cite[sn.~3]{aud_prednaska9}. 
+
+Při běžném poslechu jakéhokoliv zvuku není lidským uchem vnímán jeden sinusový tón, ale směs různých kmitočtů, a to tónové i netónové. Jestliže zvuky znějí současně, může silnější zvuk potlačit slabší, přestože nemají stejný kmitočet Situace je znázorněna na obr.~\ref{fig:maskovani}. Křivky udávající hladinu akustického tlaku, od které je slyšitelný zvuk maskován silnějším úzkopásmovým šumem, se nazývaji křivky současné slyšitelnosti \cite[sn.~4]{aud_prednaska9}. Maskování se uplatňuje v rámci pásem, která se nazývají kritická. Šířka jednoho kritického pásma závisí na kmitočtu. Na nižších kmitočtech jsou pásma užší; tři čtvrtiny všech pásem se nacházejí do kmitočtu 5\,kHz. Podle Zwickera je definováno 24 pásem do 15\,kHz, a 25 pásem do 20\,kHz. Vzálenost mezi jednotlivými kritickými pásmy se označuje jako bark \cite[sn.~4]{aud_prednaska9}.
+
+Vedle maskování současně znějících tónů se uplatňuje i maskování temporální, které se dělí na premasking a postmasking. Při postmaskingu je maskován krátkodobý signál přicházející až po ukončení maskujícího zvuku; maskování je účinné přibližně do 10~ms, poté slábne a po 200~ms zcela zaniká. Při premaskingu je naopak maskován krátký zvukový impuls, po němž do 5~ms následuje déle trvající maskující signál. Základem temporálního maskování je předpoklad, že sluchový orgán vnímá zvuk jako jeho integraci v~čase \cite[sn.~6]{aud_prednaska9}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{semilogxaxis}[
+            width=0.92\textwidth,
+            height=0.55\textwidth,
+            xlabel={Kmitočet [kHz]},
+            ylabel={Hladina akustického tlaku [dB]},
+            xmin=0.02, xmax=20,
+            ymin=-10, ymax=80,
+            xtick={0.02,0.05,0.1,0.2,0.5,1,2,5,10,20},
+            xticklabels={0{,}02,0{,}05,0{,}1,0{,}2,0{,}5,1,2,5,10,20},
+            minor xtick={0.03,0.04,0.06,0.07,0.08,0.09,0.3,0.4,
+                         0.6,0.7,0.8,0.9,3,4,6,7,8,9},
+            ytick={0,20,40,60,80},
+            minor ytick={10,30,50,70},
+            grid=major,
+            major grid style={draw=gray!18},
+            tick align=outside,
+            clip=true,
+        ]
+
+        % --- křivky ---
+        \addplot[thick,black,samples=400,domain=0.025:16] {ath(x)};
+        \addplot[thick,densely dashed,black,samples=400,domain=0.09:4]
+            {max(ath(x),hump(x))};
+
+        % --- sloupce až nakonec, aby překryly křivky ---
+        \draw[fill=gray!45,draw=black,line width=0.3pt]
+            (axis cs:0.233,-10) rectangle (axis cs:0.268,60);
+        \draw[fill=black!88,draw=black,line width=0.3pt]
+            (axis cs:0.460,-10) rectangle (axis cs:0.525,35);
+
+        % --- šipky (kresleny před popisky, aby pod ně zajížděly) ---
+        \draw[->,>=latex,line width=0.4pt]
+            (axis cs:0.055,70) -- (axis cs:0.078,29);
+        \draw[->,>=latex,line width=0.4pt]
+            (axis cs:2.15,42) -- (axis cs:1.72,22);
+        \draw[->,>=latex,line width=0.4pt]
+            (axis cs:0.585,16) -- (axis cs:0.527,33);
+
+        % --- popisky ---
+        \node[anchor=west,font=\small,fill=white,inner sep=1.5pt]
+            at (axis cs:0.0335,74) {práh slyšitelnosti v~tichu};
+        \node[anchor=south,font=\small,fill=white,inner sep=1.5pt]
+            at (axis cs:0.25,61) {maskovací tón};
+        \node[anchor=west,font=\small,fill=white,inner sep=1.5pt]
+            at (axis cs:2.2,45) {maskovací práh};
+        \node[anchor=west,font=\small,fill=white,inner sep=1.5pt]
+            at (axis cs:0.60,14) {maskovaný tón};
+        \node[anchor=west,font=\small,align=left,fill=white,inner sep=1.5pt]
+            at (axis cs:0.022,9) {oblast neslyšitelných\\signálů};
+
+        \end{semilogxaxis}
+    \end{tikzpicture}
+    \caption[Maskování v~kritickém kmitočtovém pásmu]
+        {Maskovací tón zvyšuje práh slyšitelnosti ve svém okolí a~maskuje
+         sousední slabší zvuk, který tak zůstává neslyšitelný. Průběh prahu
+         slyšitelnosti v~tichu vypočten podle Terhardtovy aproximace, uvedené v~\cite{terhardt1979},
+        maskovací práh je zakreslen schematicky.
+        Zpracováno podle \cite[sn.~4]{aud_prednaska9}.}
+    \label{fig:maskovani}
+\end{figure}
+
+
+Kodér MPEG-1 Layer~III, označovaný také jako \ac{MP3}, převede signál bankou filtrů z~časové do kmitočtové oblasti a~následně jej rozdělí do 32 dílčích pásem. V~každém z~nich se vybere vzorek s~největší amplitudou a~podle něj se stanoví činitel měřítka, který slouží k~normování a~je rozhodující pro určení maskovacích prahů \cite[sn.~14]{aud_prednaska9}. Samotné rozdělení na 32 pásem by však pro dostatečně jemné spektrální rozlišení nestačilo, a~proto je za banku filtrů v~kaskádě zařazena transformace \ac{MDCT}. Ta v~každém pásmu vytvoří 18 spektrálních koeficientů. Protože příliš úzká kmitočtová filtrace může u~rychle se měnících signálů způsobit chyby výstupního signálu, zmenšuje se jejich počet podle povahy vstupního signálu až na~6. Výsledné časové rozlišení činí 24\,ms při vzorkovacím kmitočtu 48\,kHz. Koeficienty nakonec procházejí nelineárním kvantovacím obvodem a~Huffmanovým kódováním a~jsou formátovány do datových rámců \cite[sn.~21]{aud_prednaska9}.
+
+Soubory MP3 na rozdíl od souborů WAV nemají definovanou žádnou globální hlavičku ani kontejnerovou strukturu, ale data jsou ukládána posloupností samostatných bloků označovaných jako rámce (\textit{frames}). Každý rámec má vlastní čtyřbajtovou hlavičku uvozenou synchronizačním vzorem jedenácti jedničkových bitů, a komprimovaná data \cite{mpeghdr}. 
+Formát MP3 sám o~sobě neobsahuje mechanismus pro ukládání popisných dat, jako je například název skladby či jméno interpreta. Pro tento účel vznikla až později neformální specifikace ID3. Starší verze ID3v1 tvoří 128 bajtů na konci souboru, novější ID3v2 je naopak umístěna na jeho začátku \cite{id3_org}.
+
+Podrobnějším rozborem dekódování formátu MP3 a~jeho implementací na mikrokontroléru se bude zabývat navazující práce.
+
 % --------------------------------------------------
 % --------------------------------------------------
 
-\section{Rozhraní D/A převodníků}
-\label{rozhrani_da_prevodniku}
-Audio převodníky, ať už analogově-digitální nebo digitálně analogové, se k mikrokontroléru připojují sériovou synchronní sběrnicí. Nejrozšířenější je I\textsuperscript{2}S (\emph{Inter-IC Sound}), která byla definovaná firmou Philips v roce 1986 \cite{i2s_spec}. Sběrnice je jednosměrná. Řídící zařízení (master) generuje hodinové signály, v zapojení práce se jedná o mikrokontrolér. Převodník data přijímá bez potvrzování nazpět. Sběrnici tvoří tři vodiče:
-
-\begin{itemize}
-    \item \textbf{SCK} (\emph{bit clock}, též BCLK) --- hodinový signál odměřující jednotlivé bity; v~datasheetu převodníku PCM5102A je označován jako BCK, neboť název SCK je tam vyhrazen pro vstup systémových hodin,
-    \item \textbf{WS} (\emph{word select}, též LRCK) --- v převodníku označován jako LRCK, signál, jehož úroveň určuje, kterému kanálu náleží právě přenášený vzorek; jeho kmitočet je roven vzorkovacímu kmitočtu $f_s$,
-    \item \textbf{SD} (\emph{serial data}) --- vlastní datový signál, u použitého převodníku pak označován jako DIN.
-\end{itemize}
-
-Vzorky jsou přenášeny po jednotlivých bitech, nejvýznamnějším bitem (MSB) napřed, s posunem o jednu periodu hodin SCK za změnou úrovně signálu WS\cite{i2s_spec}. Kmitočet bitových hodin je dán vztahem  
-\begin{equation}
-    f_{\mathrm{SCK}} = 2 N f_s ,
-    \label{eq:bclk}
-\end{equation}
-kde $N$ je počet bitů pro jeden kanál a~činitel 2 vyjadřuje dva kanály stereofonního signálu. Pro $f_s = 44{,}1$~kHz a~32bitové časové úseky tak vychází $f_{\mathrm{SCK}} = 2{,}8224$~MHz.
-
-Některé D/A převodníky vyžadují čtvrtý signál MCLK, Master clock, z něhož odvozují hodiny pro vnitřní interpolační filtr a modulátor. V této práci obvod PCM5102A MCLK singál nepotřebuje, obsahuje vlastní fázový závěs, potřebné hodiny si tak odvodí ze signálu BCK (SCK) a LRCK (WS). Zapojení proto umožňuje třívodičové zapojení a snižuje tak možné rušení které by vznikalo na desce plošných spojů. 
-
-Varianty standardu I\textsuperscript{2}S se liší zarovnáním vzorku v rámci časového úseku a polaritou signálu WS. Patří k nim formáty zarovnané vlevo a vpravo, režim PCM/DSP a vícekanálový režim \ac{TDM}. V práci je použit převodník PCM5102A, nakonfigurovaný hardwarově a podporuje vedle základního standardu I\textsuperscript{2}S formát zarovnaný vlevo. Nastavení formátu je více rozepsáno v sekci \ref{pcm_volba_pracovniho_rezimu} .
-
-
-\subsection{Periferie SAI}
-Mikrokontrolér na svojí straně obsluhuje sběrnici I\textsuperscript{2}S periferií SAI (periferie podporuje i jiné, výše zmíněné formáty). SAI periferie je tvořena dvěma nezávislými podbloky A a B, každý z nich má vlastní generátor hodin, stejně tak jako každý z nich má vlastní vyrovnávací paměť typu FIFO, rozhraní DMA a přerušovací linku. Oba samostatné podbloky lze samostatně nakonfigurovat jako vysílač nebo přijímač \cite[kap.~69.1]{rm0456_st}.
 
 
 % \section{Koncepce návrhu}

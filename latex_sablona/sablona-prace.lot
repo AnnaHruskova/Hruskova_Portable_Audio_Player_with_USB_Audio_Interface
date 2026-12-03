@@ -2,6 +2,6 @@
 \babel@toc {czech}{}\relax 
 \babel@toc {english}{}\relax 
 \babel@toc {czech}{}\relax 
-\contentsline {table}{\numberline {1.1}{\ignorespaces Struktura hlavičky RIFF souboru WAV}}{19}{table.16}%
-\contentsline {table}{\numberline {1.2}{\ignorespaces Struktura bloku \texttt {fmt } pro PCM WAV}}{20}{table.17}%
-\contentsline {table}{\numberline {1.3}{\ignorespaces Struktura bloku \texttt {data}}}{20}{table.20}%
+\contentsline {table}{\numberline {1.1}{\ignorespaces Struktura hlavičky RIFF souboru WAV}}{21}{table.20}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Struktura bloku \texttt {fmt } pro PCM WAV}}{21}{table.21}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Struktura bloku \texttt {data}}}{22}{table.24}%

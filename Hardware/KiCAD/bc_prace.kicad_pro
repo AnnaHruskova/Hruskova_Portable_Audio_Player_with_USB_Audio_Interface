@@ -60,7 +60,7 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.25,
+          "min_clearance": 0.0,
           "min_island_area": 10.0,
           "min_thickness": 0.25,
           "pad_connection": 2,
@@ -76,7 +76,76 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "hole_clearance|106050000|89740000|1f8eeec0-f108-45b1-a8b0-3619b37ff6a2|c56e64ca-974c-4958-98e7-84ba8882d4ea",
+          ""
+        ],
+        [
+          "hole_clearance|106050000|89740000|d159ad83-631a-406a-9ec1-367ecc15c8b0|c56e64ca-974c-4958-98e7-84ba8882d4ea",
+          ""
+        ],
+        [
+          "hole_clearance|106050000|95840000|bfc53c32-c912-494b-b669-f6ff5262d809|bad4914a-3a07-4a72-aae0-2ccb8af49d80",
+          ""
+        ],
+        [
+          "hole_clearance|106050000|95840000|e17824ab-78d2-4f02-aae0-389d3e5b228e|bad4914a-3a07-4a72-aae0-2ccb8af49d80",
+          ""
+        ],
+        [
+          "hole_clearance|159975000|121625000|8a0c04fa-69e8-437e-96e6-47c8610b9505|81b370e4-7edf-48a0-9242-9283a39a529c",
+          ""
+        ],
+        [
+          "hole_clearance|160687500|120612500|2393a794-94ea-44e1-9513-c7531d3df035|81b370e4-7edf-48a0-9242-9283a39a529c",
+          ""
+        ],
+        [
+          "hole_clearance|163512500|120612500|a447576e-271b-46ce-ad86-2275d837de63|05ce0e28-b34f-44ac-af1a-3550bc2a4f99",
+          ""
+        ],
+        [
+          "hole_clearance|164225000|121625000|5d15eb44-9ca5-4932-9a6a-ab5cd609423b|05ce0e28-b34f-44ac-af1a-3550bc2a4f99",
+          ""
+        ],
+        [
+          "hole_clearance|164925000|64075000|54d8bc95-d5fc-4bdb-a44c-817668ec37a2|0c521dbe-c3e1-4132-bdae-f48f1f244e36",
+          ""
+        ],
+        [
+          "hole_clearance|165637500|65087500|075e8e0a-2e27-42ce-ad3f-fc3f77069b79|0c521dbe-c3e1-4132-bdae-f48f1f244e36",
+          ""
+        ],
+        [
+          "hole_clearance|168462500|65087500|7044095a-aa22-4575-8b44-f73d594bd957|aacc0a09-3a18-43a7-9993-423ac997ea6b",
+          ""
+        ],
+        [
+          "hole_clearance|169175000|64075000|f0b3f80d-da6a-43fa-9c17-37936250857d|aacc0a09-3a18-43a7-9993-423ac997ea6b",
+          ""
+        ],
+        [
+          "hole_clearance|174975000|121625000|8c2c4e17-b743-4ca2-b32c-4df6d3e925c7|adafa38e-b2a0-4cad-8cec-8b77b4af79fb",
+          ""
+        ],
+        [
+          "hole_clearance|175687500|120612500|0d155504-df05-43ac-aee8-e0c0f6cf81ce|adafa38e-b2a0-4cad-8cec-8b77b4af79fb",
+          ""
+        ],
+        [
+          "hole_clearance|178512500|120612500|22c59f13-1a13-4338-b15d-90661998b3ba|6361ea89-5f45-4165-bf76-7db2c03e77ca",
+          ""
+        ],
+        [
+          "hole_clearance|179225000|121625000|325b6091-1043-4112-acd7-15554e5ca70a|6361ea89-5f45-4165-bf76-7db2c03e77ca",
+          ""
+        ],
+        [
+          "silk_overlap|173010000|110215000|27e167dd-0c73-4ce0-86fe-abeda3ad1878|f7a257a1-eaea-401f-8ab2-467595b1710c",
+          ""
+        ]
+      ],
       "meta": {
         "version": 2
       },
@@ -540,7 +609,7 @@
         "wire_width": 6
       },
       {
-        "clearance": 0.2,
+        "clearance": 0.15,
         "diff_pair_gap": 0.254,
         "diff_pair_width": 0.1524,
         "microvia_diameter": 0.6858,

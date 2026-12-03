@@ -53,6 +53,18 @@
 
 \usepackage{algorithm2e} %balíček pro sazbu algoritmů/pseudokódu
 
+\usepackage{pgfplots}
+\pgfplotsset{
+    /pgf/declare function={
+        ath(\x) = 3.64*exp(-0.8*ln(\x))
+                  - 6.5*exp(-0.6*(\x-3.3)^2)
+                  + 0.001*exp(4*ln(\x));
+        hump(\x) = 56 - ifthenelse(\x < 0.25,
+                        300*(ln(\x/0.25)/ln(10))^2,
+                         50*(ln(\x/0.25)/ln(10))^2);
+    }
+}
+
 
 \usepackage{graphicx}
 \usepackage{tikz}
