@@ -13,11 +13,15 @@ Při dodržení Nyquistova–-Shannonova teorému se kopie nepřekrývají, lze 
 Filtry dolní propusti nejsou ideální, mají konečnou strmost, a takřka žádné praktické využití nebude vzorkovat přesně na dvojnásobku nejvyššího kmitočtu, ale s určitou rezervou. Pro reprodukci hudby s šířkou pásma 20\,kHz se tak běžně využívá vzorkovací kmitočet 44,1\,kHz, nikoliv teoretických 40\,kHz \cite{katz2005embedded}.
 
 
-Pojem kodek (\emph{codec}, zkratka z~\emph{coder--decoder}) se v~oblasti digitálního zvuku užívá ve dvou odlišných významech. V~programové rovině označuje algoritmus, převádějící posloupnost vzorků do komprimované reprezentace a~zpět. Takovým kodekem je například \ac{MP3}. V~rovině obvodové se jako audio kodek označuje integrovaný obvod obsahující  \ac{ADC} i~\ac{DAC} v~jediném hardwarovém pouzdře, tedy vstupní i~výstupní převodní cestu. \footnote{V~oborové praxi se jako \uv{kodek} ale nezřídka označuje jakýkoli převodní obvod připojený na sběrnici I\textsuperscript{2}S, obsahovat analogový vstup tak ani nemusí.}
+Pojem kodek (\emph{codec}, zkratka z~\emph{coder--decoder}) se v~oblasti digitálního zvuku užívá ve dvou odlišných významech. V~programové rovině označuje algoritmus, převádějící posloupnost vzorků do komprimované reprezentace a~zpět. Takovým kodekem je například \ac{MP3}. V~rovině obvodové se jako audio kodek označuje integrovaný obvod obsahující  \ac{ADC} i~\ac{DAC} v~jediném hardwarovém pouzdře, tedy vstupní i~výstupní převodní cestu.
+%  Zařízení navržené v této práci je využito pouze pro reprodukci a ne nahrávání, proto v něm není použit audio kodek, ale pouze samostatný D/A převodník. 
+\footnote{V~oborové praxi se jako \uv{kodek} ale nezřídka označuje jakýkoli převodní obvod připojený na sběrnici I\textsuperscript{2}S, obsahovat analogový vstup tak ani nemusí.}
 
+
+\newpage
 \section{Delta-sigma D/A převodníky}
 
-DAC převodníky lze rozdělit na dvě kategorie: ty pracující na Nyquistově vzorkovací frekvenci a převodníky s převzorkováním. Převodníky z první kategorie pracují s poměrem 1:1 vstupní ku výstupním vzorkům a každý vzorek je samostatně zpracován, bez ohledu na předchozí vzorky; jsou bezpamětné. 
+D/A převodníky lze rozdělit na dvě kategorie. Převodníky pracující na Nyquistově vzorkovací frekvenci a převodníky s převzorkováním. Převodníky z první kategorie pracují s poměrem 1:1 vstupní ku výstupním vzorkům a každý vzorek je samostatně zpracován, bez ohledu na předchozí vzorky; jsou bezpamětné. 
 Přivedením vstupního digitálního slova s bity $b_1$ až $b_N$ vede tedy na výstup
 \begin{equation}
     U_{\mathrm{out}} = U_{\mathrm{ref}} \left( b_1 2^{-1} + b_2 2^{-2} + \cdots + b_N 2^{-N}, \right)
