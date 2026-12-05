@@ -1,24 +1,76 @@
-\chapter{Řešení návrhu desky plošných spojů}
+\chapter{Obvodové řešení zařízení}
+
+Schéma je řešeno hierarchicky s rozdělením do šesti listů podle funkřních bloků. Jak lze vidět z obrázku \ref{SCHEMA_CELE}, tak se jedná o napájecí část, mikrokontrolér, paměťovou kartu, D/A převodník, sluchátkový zesilovač a uživatelké rozhraní. Jednotlivé listy jsou uvedeny v příloze práce NAPSAT V JAKÉ ČÁSTI PŘÍLOHY JSOU.
+V hlavním hierarchickém schématu jsou také symboly MountingHoles pro mechanickou montáž do budoucí 3D tištěného pouzdra přehrávače. 
+
 
 \section{Napájecí část}
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[
+        page=1,
+        angle=90,
+        width=\textwidth,
+        height=0.86\textheight,
+        keepaspectratio
+    ]{obrazky/power.pdf}
+    \caption{Schéma zapojení napájecí části zařízení}
+    \label{obrazek_schema_power}
+\end{figure}
 
 \subsection{USB-C}
 
 Součástka J1 je zásuvka s datovým rozhraním USB 2.0. Použitý mikrokontrolér STM32U575 podporuje režim Full-Speed s přenosovou rychlostí 12 Mbit/s \cite[tab.~5 a~7]{st_an4879}. Pro funkci zvukové karty je důležitý požadovaný datový tok zvuku, např. pro stereofonní PCM při vzorkovací frekvenci 48 kHz a rozlišení 16 bitů vychází
 \begin{equation}
-    R_{\mathrm{PCM}} = f_s N C
+    R_{\mathrm{PCM}} = f_{vz} N C
     = 48\,000 \cdot 16 \cdot 2
     = 1\,536\,000\,\mathrm{bit/s}
     = 1{,}536\,\mathrm{Mbit/s},
     \label{eq:usb_audio_datovy_tok}
 \end{equation}
-kde $f_s$ je vzorkovací frekvence, $N$ počet bitů
-na vzorek jednoho kanálu a $C$ počet kanálů. Výpočet nezahrnuje režii USB přenosu. Pro uvedený příklad poskytuje USB Full-Speed dostatečnou přenosovou kapacitu.
+kde $f_{vz}$ je vzorkovací frekvence, $N$ počet bitů na vzorek jednoho kanálu a $C$ počet kanálů. Výpočet nezahrnuje režii USB přenosu. Pro uvedený příklad poskytuje USB Full-Speed dostatečnou přenosovou kapacitu.
 
-R14 a R15, oba s hodnotou 5,1 kOhm, připojují samostatně piny CC1 a CC2 k zemi. Podle těchto rezistorů zdroj rozpozná připojené zařízení jako příjemce napájení. Dva piny CC, každý s vlastním rezistorem, umožňují rozpoznání zařízení při obou orientacích zasunutí konektoru. D+ a D- tvoří diferenciální datovou dvojici USB 2.0. Vývody A6 a B6 jsou propojeny jako D+, vývody A7 a B7 jako D-. Toto propojení zajišťuje datové připojení při obou orientacích zasunutí konektoru \cite{espressif_usb_c}. U2 chrání datové vodiče a U9 chrání vodiče CC1 a CC2 před elektrostatickými výboji, které mohou vznikat při manipulaci s konektorem. Ochranné součástky omezují napěťové špičky a odvádějí proud výboje do ochranných cest. Jejich malá parazitní kapacita omezuje zatížení chráněných signálových vedení \cite{datasheet_usblc6_2,datasheet_tpd2e2u06}. Použití vnějších ESD ochran u USB rozhraní doporučuje STMicroelectronics v aplikační poznámce AN4879. Pro účinnou ochranu mají být umístěny co nejblíže zásuvce a připojeny krátkou cestou k zemní ploše \cite{st_an4879}.
+R14 a~R15, oba s~hodnotou 5,1~k$\Omega$, připojují samostatně piny CC1 a~CC2 k~zemi. Podle těchto rezistorů zdroj rozpozná připojené zařízení jako příjemce napájení. Dva piny CC, každý s~vlastním rezistorem, umožňují rozpoznání zařízení při obou orientacích zasunutí konektoru. D+ a~D$-$ tvoří diferenciální datovou dvojici USB 2.0. Vývody A6 a~B6 jsou propojeny jako D+, vývody A7 a~B7 jako D$-$. Toto propojení zajišťuje datové připojení při obou orientacích zasunutí konektoru \cite{espressif_usb_c}. U2 chrání datové vodiče a~U9 chrání vodiče CC1 a~CC2 před elektrostatickými výboji, které mohou vznikat při manipulaci s~konektorem. Ochranné součástky omezují napěťové špičky a~odvádějí proud výboje do ochranných cest. Jejich malá parazitní kapacita omezuje zatížení chráněných signálových vedení \cite{datasheet_usblc6_2, datasheet_tpd2e2u06}. Použití vnějších \ac{ESD} ochran USB rozhraní doporučuje STMicroelectronics v~aplikační poznámce AN4879. Pro účinnou ochranu mají být umístěny co nejblíže zásuvce a~připojeny krátkou cestou k~zemní ploše \cite{st_an4879}. 
+
+Stínění konektoru je k~zemi připojeno rezistorem R1 s~hodnotou 0~$\Omega$ v~pouzdře 0603. Osazení nulového rezistoru místo přímého spoje umožňuje stínění od~zemní plochy oddělit, pokud by se při měření ukázalo, že přes ně pronikají rušivé proudy; tato úprava se provede výměnou jediné součástky bez zásahu do desky.
+
+Přítomnost vstupního napětí mikrokontrolér vyhodnocuje ze signálu \texttt{VBUS\_DET}, který vytváří odporový dělič R33 = 33~k$\Omega$ a~R34 = 47~k$\Omega$ připojený mezi vstupní napětí a~zem. Pro vstupní napětí 5~V na děliči vychází \begin{equation}     U_{\mathrm{VBUS\_DET}} = 5 \cdot \frac{47}{33+47}     \approx 2{,}94\ \mathrm{V},     \label{eq:vbus_det} \end{equation} což je úroveň bezpečně vyhodnocená jako logická jednička a~zároveň nepřekračuje napájecí napětí vývodu mikrokontroléru. Děličem přitom protéká proud 62,5~$\mu$A, ovšem pouze v~okamžiku, kdy je \ac{USB} připojeno. Na klidový odběr z~akumulátoru tedy nemá vliv.
 
 
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
 \subsection{Lineární nabíječ akumulátoru s řízením napájecí cesty }
+
+
+Nabíjení zajišťuje obvod U3 typu BQ24074, lineární nabíjecí obvod pro jeden článek \ac{LiIon} nebo \ac{LiPo} s~řízením napájecí cesty. Obvod podporuje nabíjecí proudy až 1,5~A, volitelné vstupní proudové omezení a~režimy USB100 a~USB500 odpovídající odběru 100~mA a~500~mA \cite{datasheet_bq24074}.
+
+
+\subsubsection{Nastavení nabíjecího proudu}
+Nabíjecí proud je nastaven rezistorem R5 = 3,16~k$\Omega$ mezi vývodem
+ISET a~zemí. Pro typickou hodnotu koeficientu
+$K_{\mathrm{ISET}} = 890$~A$\Omega$ vychází
+\begin{equation}
+    I_{\mathrm{CHG}} = \frac{K_{\mathrm{ISET}}}{R_5}
+    = \frac{890\ \mathrm{A}\Omega}{3160\ \Omega}
+    \approx 282\ \mathrm{mA}.
+    \label{eq:ichg}
+\end{equation}
+Pro akumulátor s~kapacitou 1600~mAh odpovídá standardnímu nabíjecímu režimu 0,2~C proud 320~mA a~režimu 0,5~C proud 800~mA. Nastavená hodnota 282~mA odpovídá 0,176~C, tedy mírnému nabíjení, které je k~článku šetrné a~současně nevyžaduje odvod velkého tepelného výkonu z~lineárního nabíječe. Nabití vybitého článku tak trvá přibližně šest hodin.
+
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
 - vybranů akumulátor obsahuje vlastní ochranný modul PCM, podle dokumentace PCM zajišťuje ochanu před přebitím, nadměrným vybitím a nadproudem. Baterie nemá vlastní NTC termistor pro sledování teploty, má tedy pouze 2 piny, PLus a mínus. Mezi pin TS a GND je tedy osazen rezistor R11 = 10kOhm, udržující přípustnou úroveň na vstupu TS a umožňující nabíjení bez sledování teploty akumulátoru. Pevný odpor neposkytuje informaci o  teplotě baterie. 
 
 - R11 osadit, ale umístit ho tak, aby byl na desce baterie, aby se dotýkal. R11 je umístěn na stranu přivrácené k akumulátoru s ohledem na pozdější možnost pozdějšího ozazení SMD termistoru. V základní variantě je osazem pevný rezistor 10 kOhm. Jeho náhrada za NTC termistor vyžaduje kompatibilní pouzdro, vhodnou odporovoou charakteristiku a zajištění tepelné vazby na akumulátor. 
@@ -639,176 +691,3 @@ Výrobce displeje nezveřejňuje rozměrovou dokumentaci, rozteč vývodů, polo
 %-------------------------------------------------
 %-------------------------------------------------
 
-
-\chapter{Koncepční návrh architektury}
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-    x=1mm, y=1mm,
-    font=\sffamily\scriptsize,
-    vrstva/.style = {draw=black!55, fill=black!4, rounded corners=1.2mm,
-                     line width=0.4pt},
-    nazev/.style  = {draw=black!55, fill=black!12, rounded corners=1.2mm,
-                     line width=0.4pt, align=center, text width=17mm,
-                     inner sep=1mm},
-    modul/.style  = {draw=black!70, fill=white, rounded corners=0.8mm,
-                     line width=0.4pt, align=center, inner sep=0.7mm,
-                     minimum height=8mm},
-    m4/.style     = {modul, text width=22.5mm, minimum width=24mm},
-    m6/.style     = {modul, text width=15mm, minimum width=16mm},
-    vlastni/.style= {m6, fill=black!3},
-    hw/.style     = {m6, fill=black!9},
-    prurez/.style = {draw=black!60, fill=black!6, rounded corners=0.8mm,
-                     line width=0.4pt, align=center, inner sep=0.8mm},
-  ]
-
-  \draw[vrstva] (24,80) rectangle (126,92);
-  \draw[vrstva] (24,55) rectangle (126,78);
-  \draw[vrstva] (24,40) rectangle (126,52);
-  \draw[vrstva] (24,14) rectangle (126,38);
-  \draw[vrstva] (24, 0) rectangle (126,12);
-
-  \node[nazev] at (11,86) {Aplikace};
-  \node[nazev] at (11,66.5) {Služby};
-  \node[nazev] at (11,46) {Middleware};
-  \node[nazev] at (11,26) {Ovladače periferií};
-  \node[nazev] at (11, 6) {Hardware};
-
-  % ---------- Aplikace ----------
-  \node[m4] at ( 38.5,86) {Řízení provozních režimů};
-  \node[m4] at ( 63.5,86) {Správa seznamu skladeb};
-  \node[m4] at ( 88.5,86) {Logika přehrávání};
-  \node[m4] at (113.5,86) {Uživatelské rozhraní};
-
-  % ---------- Služby ----------
-  \node[m4] at ( 38.5,72) {Parser WAV};
-  \node[m4] at ( 63.5,72) {Dekodér MP3};
-  \node[m4] at ( 88.5,72) {Správa zvukového bufferu};
-  \node[m4] at (113.5,72) {Řízení hlasitosti};
-  \node[m4] at ( 38.5,61) {Obsluha tlačítek};
-  \node[m4] at ( 63.5,61) {Měření baterie};
-  \node[m4] at ( 88.5,61) {Řízení nabíjení};
-  \node[m4] at (113.5,61) {Vykreslování na displej};
-
-  % ---------- Middleware ----------
-  \node[m4] at ( 38.5,46) {FatFS};
-  \node[m4] at ( 63.5,46) {USB Device\\UAC 1.0};
-  \node[m4] at ( 88.5,46) {USB Device\\MSC};
-  \node[m4] at (113.5,46) {Composite builder};
-
-  % ---------- Ovladače: knihovna HAL ----------
-  \node[m6] at ( 34.33,32) {SDMMC1};
-  \node[m6] at ( 51.00,32) {SAI1};
-  \node[m6] at ( 67.67,32) {GPDMA1};
-  \node[m6] at ( 84.33,32) {SPI1};
-  \node[m6] at (101.00,32) {ADC4};
-  \node[m6] at (117.67,32) {RCC, GPIO, EXTI};
-
-  % ---------- Ovladače: vlastní ----------
-  \node[vlastni] at ( 34.33,20) {SH1106};
-  \node[vlastni] at ( 51.00,20) {PCM5102A XSMT};
-  \node[vlastni] at ( 67.67,20) {TPA6111A2 SHDW};
-  \node[vlastni] at ( 84.33,20) {BQ24074};
-  \node[vlastni] at (101.00,20) {LTC2954};
-  \node[vlastni] at (117.67,20) {TPS63070 PS};
-
-  % ---------- Hardware ----------
-  \node[hw] at ( 34.33,6) {microSD karta};
-  \node[hw] at ( 51.00,6) {PCM5102A};
-  \node[hw] at ( 67.67,6) {TPA6111A2D};
-  \node[hw] at ( 84.33,6) {OLED SH1106};
-  \node[hw] at (101.00,6) {tlačítka};
-  \node[hw] at (117.67,6) {napájecí obvody};
-
-  % ---------- průřezové mechanismy ----------
-  \node[prurez, rotate=90, minimum width=78mm, minimum height=7mm]
-       at (132,53) {Přerušení: SAI, EXTI, USB};
-  \node[prurez, rotate=90, minimum width=78mm, minimum height=7mm]
-       at (141,53) {Přenosy DMA: SDMMC1, SAI1};
-
-\end{tikzpicture}
-\caption[Vrstvová architektura programového vybavení]%
-        {Navržená vrstvová architektura programového vybavení. Volání
-         probíhají směrem dolů, odezva hardwaru směrem vzhůru
-         prostřednictvím přerušení. V horní řadě ovladačů jsou periferie
-         obsluhované knihovnou STM32 HAL, ve spodní řadě vlastní ovladače
-         součástek na desce. Obsluha přerušení a přenosy DMA procházejí
-         vrstvami napříč, a jsou proto zakresleny samostatně.}
-\label{fig:fw-architektura}
-\end{figure}
-
-- každá vrstva zyužívá váhradně vrstvy bezprostředně pod sebou
-
-- aplikační vrstva nemůže přistupovat k registům periferií, ovladače nemohou rozhodovat o tom, jak se zařízení bude chovat. 
-
-- omezení vzájemné provázanosti
-
-- umožnění samostatného testování/ověřování - dekodér lze otestovat nad daty načtenými z paměti bez přítomnosti SD karty, ovladač displeje lze oživit nezávisle na zbytku programu. 
-
-- jak pro přehrávání? - 2MB Flash pamět SMT32, krátký MP3 soubor se v C převede na pole, do programové paměti jde jako const uint8\_t ? 10 sekund skladby při 128 kbit/s = 160 kB, vejde se do 2 MB flash paměti. testovací main() bude volat dekodér s ukazatelem do flash paměti místo do bufferu (plněný z karty, obejde se tak karta).
-
-- ale zbytek je stejný, DMA, SAI, převodník i zesilovač jsou pořád v cestě. dekodér se dá vynechat pokud se nahraje čistý sinus a kontroluje se jestli vůbec tam zvuk je na výstupu
-
-- jak pro ukazování obrazu ? ovladač SH1106, obrazová paměť 1kB v RAM a nějaké funkce na odeslání (ne moc velké). testovací main() bude obsahovat jenom inicializaci hodin, SPI1 a inicializaci displeje, vyplnění displeje nápisem (např). ale žádné FatFs nebo usb nebo zvuk. obraz lze oživit rychleji než zbytek celého audiozařízení.
--- podmíněný překlad \#ifdef TEST\_DISP v main()
-
-2 výjimky - obsluha přerušení a přenosy DMA - protože spojují hardware s datovými strukturami ve vrstě služby, jsou zakresleny samostatně
-
----- ovladače periferií
-
-- ovladače se dělí na dvě skupiny, první jsou periferie mikrokontroléru ovládané/obsluhované knihovnou STM32 HAL, inicializační kód je pro ně generován pomocí SMT32CubeMx - takže řadič paměťové karty, SDMMC1 v 4-bit režimu, sériové audiorozhraní SAI1 pracující jaok řídící zařízení, řadič pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí akumulátoru, dále obnovy hodin, vstupně výstupní vývody...
-
-- druhou skupinou jsou vlastní ovladače součástek osazených na desce. Většina použitých obvodů nemá řídící sběrnice a řídí se pouze logickými úrovněmi na vývodech - high nebo low. úkoly? zapouzdření pořadí a časování operací na kterých závisí správná funkčnost především analogové časi
-
-- převodník PCM5102A je konfigurován statickými úrovněmi na FMT FLT a DEMP, programově se bude ovládat pouze vývod XSMT - tím se převodník utišuje, to už víme z textu
-
-- zesilovač TPA6111A2D se ovládá vývodem SHUTDOWN --> důležité bude pořadí těchto dvou signálů - 
-
-
-- ovladač dispeje = SH1106 adresuje zobrazovací paměť po stránkách o výšce 8 bodů - vnitřní paměť ješirší než pouřiyý panel - bude zapotřebí posunout počátek ve vodorovném směru - ale to je schováno do vresty služeb
-
---- Middleware -------
-- přistup k souborovému systému bude zajišťovat knihovna FatFs - jako součást STM32Cube - pracuje nad blokovým rozhraním karty - vyšší vrstvy proto mohou používat běžné souborové operace
-
-- ROZHRANÍ USB poskytuje 2 třídy současně - zvuková třída a třída velkokapacitního úložiště --> composite Device
-- knihovna SMT32 USB Device obsahuje modul \texttt{CompositeBuilder}, CubeMx ale konfiguraci složeného zařízení nepodporuje a soubory daných tříd se budou muset do programu připojit ručně
-
-- USB device UAC 1.0 rozhraní mikrokontroléru pracuje v plné rychlosti --> je podporována operačními systémy bez nutnosti instalovat specifické ovladače.
-
------ služby
-- pracují s daty, ale nerozhodují o chování zařízení jako celku
-
-- zpracování WAV souboru --> přečtení hlavičky RIFF, nalezení bloku fmt a odečtení vzorkovací frekvence, počtu kanálů a bitovou hloubku podle tabulky
-- u nekomprimovaného PCM se jedná o posloupnost vzorků - pouze se budou kopírovat do zvukového bufferu
-
-- MP3 dekódování vyžaduje samostatný dekodér, standardně se využívá dekodér HELIX, pracující v pevné řádové čásrce ----- nároky cca 20 kB RAM paměti pro vnitřní stavy, 8 kB pro výstupní buffer a 30 kB programovací paměti. výpočetní náročnost tedy 15 Mhz jádra cortex m4 pro stereofonní signál s datovým tokem 128 kbit/s. při zvoleném taktu 64 Mhz to tak zabíra více než 1/4 dostupného výkonu. 
-
-- správa zvukového bufferu - ten bude rozdělen na 2 poloviny - jednu vyřítá řadič DMA a druhou doplňuje dekodér. Velikost jedné poloviny bude volena tak, aby odpovídala jednomu kódovacímu rámci = 1152 vzorků na kanál. při 16 bit a 44,1 kHz vz f to odpovídá 26,1 ms pro jednu polovinu bufferu
-
-- obsluha tlačítek bue obsahovat softwarové odstranění zákmitů, tačítka nejsou vybavena obvodovým ošetřením. bude se rozlišovat krátký a dlouhý stisk. - jedno tlačítko tak bude moct mít dvě funkce\dots
-
-- měření napětí akumulátoru bude využívat převodník ADC4 s odporovým děličem. 
-
-
-
---- aplikační vrstva
-- rozhoduje o chovní zařízení - správa provozních režimů - podle stavu signálu VBUS\_DET bude rozhodovat mezi samostatným přehrávačem nebo mezi zažízením připojeného k počítači. 
-
-- bude obsahovat správu seznamu skladeb, stavovou logiku prehravani a obsluhu uzivatel. rozhrani, ale ani jeden blokk sm o sobe nebude pristupovat k periferiim
-
-------obsluha preruseni a prenosy DMA
-
-- zukova data se mezi periferiemi a pameti přenáší výhradně řadičem DMA
-
-- řadič GPDMA1 bude pro výstup zvuku nakonfigurován v kruhovém režimu s vázaným seznamem - po dokončení jedné poloviny bufferu pokračuje bez zásahu programu na druhou polovinou bufferu a pak se vrací na začátek. 
-
-- přenos dat SAI1 probíhá nepřetržitě i v případě pokud je jádro zaměstnáno jinou činností. 
-
-- Přerušení od SAI pouze nastaví příznak že se uvolnila jedna polovina bufferu, dekódování probíhá v hlavní smyčce, ne v přerušení. 
-
-- další přerušení jsou stisky jednotlivých tlačítek
-
-- nebo změna stavu (detekce) paměťové karty, nebo událost na rozhraní USB - nebo ještě signál z obvodu vypínače
-
-- budou mít nižší prioritu - opoždění o jednotky milisekund nemá vliv na reprodukci.

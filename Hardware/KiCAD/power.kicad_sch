@@ -4,6 +4,10 @@
 	(generator_version "10.0")
 	(uuid "fb7dfadb-1c75-4785-ba5f-9f4c14e3061c")
 	(paper "A3")
+	(title_block
+		(title "Portable Audio Player with USB Audio Interface")
+		(date "2026-12-05")
+	)
 	(lib_symbols
 		(symbol "Battery_Management:BQ24074RGT"
 			(exclude_from_sim no)
@@ -4529,16 +4533,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Package_TO_SOT_SMD:Texas_DRT-3"
-		(exclude_from_sim no)
-		(at 73.152 121.666 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "18d58cc2-b54d-403a-922b-cf53826aff31")
-	)
 	(text "neosazovat pokud NTC je \nna baterii"
 		(exclude_from_sim no)
 		(at 242.824 96.012 0)
@@ -4558,26 +4552,6 @@
 			)
 		)
 		(uuid "5657616d-9284-4cf0-8e8b-0a2ac0501cf0")
-	)
-	(text "0 R. kyby bylo potřeba stínění upravit"
-		(exclude_from_sim no)
-		(at 33.782 112.776 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "d9d9a56a-ff33-4f02-b2d7-318cdf42b7f0")
-	)
-	(text "	TI TPD2EUSB30ADRTR"
-		(exclude_from_sim no)
-		(at 64.516 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "fc2f69c6-39b5-4170-ad8b-bf4cf0979870")
 	)
 	(junction
 		(at 231.14 110.49)
@@ -7410,17 +7384,6 @@
 			(justify left)
 		)
 		(uuid "5af966f1-c664-402e-96ed-23d2c6082cb9")
-	)
-	(hierarchical_label "D_N"
-		(shape input)
-		(at 5.105 0.8096 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "6397aecf-696f-4153-ba0c-1bc1be7b49b6")
 	)
 	(hierarchical_label "VBUS_DET"
 		(shape input)

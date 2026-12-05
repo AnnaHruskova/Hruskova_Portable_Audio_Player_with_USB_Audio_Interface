@@ -4,6 +4,10 @@
 	(generator_version "10.0")
 	(uuid "db74a520-5f8d-46f6-9928-2225bcffa33d")
 	(paper "A4")
+	(title_block
+		(title "Portable Audio Player with USB Audio Interface")
+		(date "2026-12-05")
+	)
 	(lib_symbols
 		(symbol "Mechanical:MountingHole"
 			(pin_names
