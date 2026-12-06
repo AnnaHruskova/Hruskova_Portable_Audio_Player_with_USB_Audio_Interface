@@ -1,41 +1,62 @@
 \chapter{Obvodové řešení zařízení}
 
-Schéma je řešeno hierarchicky s rozdělením do šesti listů podle funkřních bloků. Jak lze vidět z obrázku \ref{SCHEMA_CELE}, tak se jedná o napájecí část, mikrokontrolér, paměťovou kartu, D/A převodník, sluchátkový zesilovač a uživatelké rozhraní. Jednotlivé listy jsou uvedeny v příloze práce NAPSAT V JAKÉ ČÁSTI PŘÍLOHY JSOU.
+Schéma je řešeno hierarchicky s rozdělením do šesti samostatných listů podle funkřních bloků. Jak lze pozorovat z přílohy, tak se jedná o napájecí část, mikrokontrolér, paměťovou kartu, D/A převodník, sluchátkový zesilovač a uživatelké rozhraní. Jednotlivé listy jsou uvedeny v příloze práce \ref{priloha_B_schema}.
 V hlavním hierarchickém schématu jsou také symboly MountingHoles pro mechanickou montáž do budoucí 3D tištěného pouzdra přehrávače. 
 
 
 \section{Napájecí část}
 
-\begin{figure}[p]
-    \centering
-    \includegraphics[
-        page=1,
-        angle=90,
-        width=\textwidth,
-        height=0.86\textheight,
-        keepaspectratio
-    ]{obrazky/power.pdf}
-    \caption{Schéma zapojení napájecí části zařízení}
-    \label{obrazek_schema_power}
-\end{figure}
+
 
 \subsection{USB-C}
+Pro připojení napájení a datovou komunikaci je využita zásuvka USB-C J1 \ref{priloha_B_schema}, zapojena pro rozhraní USB 2.0. Napětí z vývodu VBUS je přivedeno na vstup nabíjecího obvodu U3. Pro datovou komunikaci je určeno rozhraní USB OTG\_FS mikrokontroléru STM32U575, podporující režim Full-Speed s linkovou přenosovou rychlostí 12 Mbit/s \cite[tab.~5 a~7]{st_an4879}.
 
-Součástka J1 je zásuvka s datovým rozhraním USB 2.0. Použitý mikrokontrolér STM32U575 podporuje režim Full-Speed s přenosovou rychlostí 12 Mbit/s \cite[tab.~5 a~7]{st_an4879}. Pro funkci zvukové karty je důležitý požadovaný datový tok zvuku, např. pro stereofonní PCM při vzorkovací frekvenci 48 kHz a rozlišení 16 bitů vychází
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.3\textwidth]{obrazky/zasuvka_usb_c.jpg}
+    \caption{Zásuvka USB-C s 16 vývody}
+    \label{obrazek_displej}
+\end{figure}
+
+% Součástka J1 je zásuvka s datovým rozhraním USB 2.0. Použitý mikrokontrolér STM32U575 podporuje režim Full-Speed s přenosovou rychlostí 12 Mbit/s .
+Pro funkci zvukové karty musí být zajištěna dostatečná přenosová kapacita. Například požadovaný datový tok stereofonního PCM při vzorkovacím kmitočtu 48 kHz a rozlišení 16 bitů vychází
 \begin{equation}
     R_{\mathrm{PCM}} = f_{vz} N C
     = 48\,000 \cdot 16 \cdot 2
     = 1\,536\,000\,\mathrm{bit/s}
     = 1{,}536\,\mathrm{Mbit/s},
-    \label{eq:usb_audio_datovy_tok}
+    \label{rovnice_usb_audio_datovy_tok}
 \end{equation}
-kde $f_{vz}$ je vzorkovací frekvence, $N$ počet bitů na vzorek jednoho kanálu a $C$ počet kanálů. Výpočet nezahrnuje režii USB přenosu. Pro uvedený příklad poskytuje USB Full-Speed dostatečnou přenosovou kapacitu.
+kde $f_{vz}$ je vzorkovací kmitočet, $N$ počet bitů na vzorek jednoho kanálu a $C$ počet kanálů. Výpočet nezahrnuje režii USB přenosu. Pro uvedený příklad poskytuje USB Full-Speed dostatečnou přenosovou kapacitu.
+UVÉST I PRO VYŠŠÍ VZ KMIT A BIT... JESTLI SEDÍ 
 
-R14 a~R15, oba s~hodnotou 5,1~k$\Omega$, připojují samostatně piny CC1 a~CC2 k~zemi. Podle těchto rezistorů zdroj rozpozná připojené zařízení jako příjemce napájení. Dva piny CC, každý s~vlastním rezistorem, umožňují rozpoznání zařízení při obou orientacích zasunutí konektoru. D+ a~D$-$ tvoří diferenciální datovou dvojici USB 2.0. Vývody A6 a~B6 jsou propojeny jako D+, vývody A7 a~B7 jako D$-$. Toto propojení zajišťuje datové připojení při obou orientacích zasunutí konektoru \cite{espressif_usb_c}. U2 chrání datové vodiče a~U9 chrání vodiče CC1 a~CC2 před elektrostatickými výboji, které mohou vznikat při manipulaci s~konektorem. Ochranné součástky omezují napěťové špičky a~odvádějí proud výboje do ochranných cest. Jejich malá parazitní kapacita omezuje zatížení chráněných signálových vedení \cite{datasheet_usblc6_2, datasheet_tpd2e2u06}. Použití vnějších \ac{ESD} ochran USB rozhraní doporučuje STMicroelectronics v~aplikační poznámce AN4879. Pro účinnou ochranu mají být umístěny co nejblíže zásuvce a~připojeny krátkou cestou k~zemní ploše \cite{st_an4879}. 
 
-Stínění konektoru je k~zemi připojeno rezistorem R1 s~hodnotou 0~$\Omega$ v~pouzdře 0603. Osazení nulového rezistoru místo přímého spoje umožňuje stínění od~zemní plochy oddělit, pokud by se při měření ukázalo, že přes ně pronikají rušivé proudy; tato úprava se provede výměnou jediné součástky bez zásahu do desky.
 
-Přítomnost vstupního napětí mikrokontrolér vyhodnocuje ze signálu \texttt{VBUS\_DET}, který vytváří odporový dělič R33 = 33~k$\Omega$ a~R34 = 47~k$\Omega$ připojený mezi vstupní napětí a~zem. Pro vstupní napětí 5~V na děliči vychází \begin{equation}     U_{\mathrm{VBUS\_DET}} = 5 \cdot \frac{47}{33+47}     \approx 2{,}94\ \mathrm{V},     \label{eq:vbus_det} \end{equation} což je úroveň bezpečně vyhodnocená jako logická jednička a~zároveň nepřekračuje napájecí napětí vývodu mikrokontroléru. Děličem přitom protéká proud 62,5~$\mu$A, ovšem pouze v~okamžiku, kdy je \ac{USB} připojeno. Na klidový odběr z~akumulátoru tedy nemá vliv.
+Vývody CC1 a CC2 jsou jednotlivě prostřednictvím rezistorů R14 a R15 o hodnotě 5,1~k$\Omega$ připojeny k zemi, připojení obou vývodů umožňuje rozpoznat zařízení jako příjemce napájení v obou orientacích zasunutí konektoru do zásuvky. Pro ochranu vývodů CC1 a CC2 je použit obvod U9 ze schématu typu TPD2E2U06DRL. Datová dvojice D+ a~D$-$ je vytvořena propojením kontaktů A6 a~B6 pro D+ a~kontaktů A7 a~B7 pro D$-$, opět umožňující obousměrné připojení konektoru \cite{espressif_usb_c}.
+Datové vodiče jsou proti \ac{ESD} chráněny obvodem USBLC6-2SC6 označet ve schématu jako U2. Ochranné obvody jsou nezbytné pro omezení napěťových špiček a proud výboje je tak odváděn ochrannou cestou k zemi. Díky malé parazitní kapacitě ochranných obvodů je omezeno kapacitní zatížení signálových vedení, a~tím  i~zpomalování přechodů mezi logickými úrovněmi \cite{datasheet_usblc6_2, datasheet_tpd2e2u06}.
+Použití vnějších ochranných obvodů USB rozhraní doporučuje STMicroelectronics v~aplikační poznámce AN4879. Pro účinnou ochranu mají být umístěny co nejblíže zásuvce a~připojeny krátkou cestou k~zemní ploše \cite{st_an4879}. 
+% R14 a~R15, oba s~hodnotou 5,1~k$\Omega$, připojují samostatně piny CC1 a~CC2 k~zemi. Podle těchto rezistorů zdroj rozpozná připojené zařízení jako příjemce napájení. Dva piny CC, každý s~vlastním rezistorem, umožňují rozpoznání zařízení při obou orientacích zasunutí konektoru. D+ a~D$-$ tvoří diferenciální datovou dvojici USB 2.0. Vývody A6 a~B6 jsou propojeny jako D+, vývody A7 a~B7 jako D$-$. Toto propojení zajišťuje datové připojení při obou orientacích zasunutí konektoru \cite{espressif_usb_c}.      % U2 chrání datové vodiče a~U9 chrání vodiče CC1 a~CC2 před elektrostatickými výboji, které mohou vznikat při manipulaci s~konektorem. Ochranné součástky omezují napěťové špičky a~odvádějí proud výboje do ochranných cest.     % Stínění konektoru je k~zemi připojeno rezistorem R1 o hodnot2 0~$\Omega$ . Osazení nulového rezistoru místo přímého spoje umožňuje stínění od~zemní plochy oddělit, pokud by se při měření ukázalo, že přes ně pronikají rušivé proudy; tato úprava se provede výměnou jediné součástky bez zásahu do desky.     % což je úroveň bezpečně vyhodnocená jako logická jednička a~zároveň nepřekračuje napájecí napětí vývodu mikrokontroléru. Děličem přitom protéká proud 62,5~$\mu$A, ovšem pouze v~okamžiku, kdy je \ac{USB} připojeno. Na klidový odběr z~akumulátoru tedy nemá vliv.
+
+Stínění zásuvky J1 je se zemní plochou spojeno přes rezistor R1 o hodnotě 0~$\Omega$. V případě potřeby úpravy stínění může být toto spojení přerušeno ručním odpájením či neosazením R1, bez nutnosti upravovat spoje na desce plošných spojů. 
+Pro detekci přítomnosti napětí VBUS je využit signál \texttt{VBUS\_DET}, přivedený na vývod \ac{GPIO} mikrokontroléru PA9, který bude pro tento účel nastaven jako běžný digitální vstup~\cite[kap.~2.6.1]{st_an4879}.
+
+Signál je tvořen odporovým děličem tvořeným rezistory R33 = 33~k$\Omega$ a~R34 = 47~k$\Omega$, zapojeným mezi VBUS a~zem.
+při vstupním napětí 5~V napětí na výstupu děliče 
+\begin{equation}     
+U_{\mathrm{VBUS\_DET}} = 5 \cdot \frac{47}{33+47}     
+\approx 2{,}94\ \mathrm{V}.     
+\label{rovnice_vbus_det} 
+\end{equation} 
+Při napádení mikrokontroléru napětím 3,3\,V odpovídá tato hodnota logické jedničce digitálního vstupu. Jmenovitý proud děličem je
+\begin{equation}
+    I_{\mathrm{delic}}
+    = \frac{5}{(33+47)\cdot10^3}
+    = 62{,}5\ \mu\mathrm{A}
+    \label{rovnice_proud_delicem}
+\end{equation}
+a je odebírán ze vstupu USB po dobu přítomnosti napětí VBUS. Při napájení zařízení pouze z akumulátoru se tento odběr neuplatňuje.
+
+
 
 
 %--------------------------------------------------------------------------
@@ -47,21 +68,188 @@ Přítomnost vstupního napětí mikrokontrolér vyhodnocuje ze signálu \texttt
 %--------------------------------------------------------------------------
 \subsection{Lineární nabíječ akumulátoru s řízením napájecí cesty }
 
+Nabíjení jednoho článku \ac{LiIon} nebo \ac{LiPo} je zajišťováno lineárním nabíječem U3 typu BQ24074. Obvod umožňuje současné napájení zařízení i nabíjet akumulátor, umožňuje nastavit nabíjecí proud až 1,5\,A a~volbu vstupního proudového omezení \cite{datasheet_bq24074}. 
 
-Nabíjení zajišťuje obvod U3 typu BQ24074, lineární nabíjecí obvod pro jeden článek \ac{LiIon} nebo \ac{LiPo} s~řízením napájecí cesty. Obvod podporuje nabíjecí proudy až 1,5~A, volitelné vstupní proudové omezení a~režimy USB100 a~USB500 odpovídající odběru 100~mA a~500~mA \cite{datasheet_bq24074}.
+Pro přehrávač byl zvolen akumulátor Akyga AKY0099 (obr.~\ref{obrazek_baterie_akyga}) se jmenovitým napětím 3,7~V a~kapacitou 1600~mAh. Pro standardní nabíjení uvádí výrobce proud 320~mA (0,2~C)~\cite[kap.~4.4]{datasheet_aky0099}.
+% K~propojení dvoupólového konektoru akumulátoru s~třípólovým konektorem J2 na desce je navržena kabelová redukce.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{obrazky/baterie.png}
+    \caption{Akumulátor AKYGA AKY0099 Li-pol 1600mAh}
+    \label{obrazek_baterie_akyga}
+\end{figure}
 
+\subsubsection{Nastavení nabíjecího proudu a řízení nabíjení}
 
-\subsubsection{Nastavení nabíjecího proudu}
-Nabíjecí proud je nastaven rezistorem R5 = 3,16~k$\Omega$ mezi vývodem
-ISET a~zemí. Pro typickou hodnotu koeficientu
-$K_{\mathrm{ISET}} = 890$~A$\Omega$ vychází
+Nabíjecí proud ve fázi nabíjení konstantním proudem je nastaven rezistorem R5 = 3,16~k$\Omega$, připojeným mezi vývod ISET a~zem. Pro typickou hodnotu koeficientu
+$K_{\mathrm{ISET}} = 890\,\mathrm{A}\Omega$ vychází podle katalogového listu \cite[kap.~8.5 a~9.3.5]{datasheet_bq24074}
 \begin{equation}
     I_{\mathrm{CHG}} = \frac{K_{\mathrm{ISET}}}{R_5}
     = \frac{890\ \mathrm{A}\Omega}{3160\ \Omega}
-    \approx 282\ \mathrm{mA}.
-    \label{eq:ichg}
+    \approx 282\ \mathrm{mA},
+    \label{rovnice_ISET_nastaveni_nabijeciho_proudu}
 \end{equation}
-Pro akumulátor s~kapacitou 1600~mAh odpovídá standardnímu nabíjecímu režimu 0,2~C proud 320~mA a~režimu 0,5~C proud 800~mA. Nastavená hodnota 282~mA odpovídá 0,176~C, tedy mírnému nabíjení, které je k~článku šetrné a~současně nevyžaduje odvod velkého tepelného výkonu z~lineárního nabíječe. Nabití vybitého článku tak trvá přibližně šest hodin.
+což pro zvolený akumulátor s~kapacitou 1600~mAh odpovídá přibližně 0,176~C. Skutečný proud může být snížen vstupním proudovým omezením nebo regulačními smyčkami nabíječe. Doba nabíjení bude ověřena měřením \cite{datasheet_bq24074}.
+ 
+Vstupní proudový limit je společný pro napájení přehrávače i~nabíjení akumulátoru. Volí se pomocí vývodů EN1 a~EN2. Vývod EN2 je trvale připojen k~zemi, vývod EN1 je řízen signálem \texttt{CHG\_EN1}. Rezistor R2 o~odporu 100~k$\Omega$ připojuje EN1 k~větvi VBUS. Je-li přítomno napětí VBUS a~mikrokontrolér vývod neřídí, je na EN1 logická jednička.
+
+Rezistor R6 = 3,6~k$\Omega$ je připojen mezi vývod ILIM a zem, odpovídá výrobcem povolenému rozsahu 1,1 až 8~k$\Omega$. Jeho hodnota však v~tomto zapojení proudový limit neurčuje, protože při EN2 = 0 jsou dostupné pouze režimy USB100 a~USB500~\cite[tab.~7-2]{datasheet_bq24074}.
+
+Nabíjení je povolováno vstupem $\overline{\mathrm{CE}}$, na který je přiveden signál \texttt{CHG\_DISABLE}. Rezistorem R3 = 68~k$\Omega$ je tento vstup ve výchozím stavu přidržen v~logické nule, a~nabíjení je tak povoleno. Logickou jedničkou je nabíjení zakázáno. Napájecí cesta pro zařízení přitom zůstává funkční.
+
+Dostupné kombinace řídicích vstupů jsou uvedeny v~tabulce~\ref{tabulka_rizeni_nabijeni}. Hodnoty 0 a~1 označují logické úrovně na příslušných vývodech. Výchozímu stavu odpovídá EN1 = 1 a~$\overline{\mathrm{CE}} = 0$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Řízení nabíječe v~navrženém zapojení
+    \cite[tab.~7-1 a~7-2]{datasheet_bq24074}}
+    \label{tabulka_rizeni_nabijeni}
+    \begin{tabular}{cccll}
+        \toprule
+        EN1 & EN2 & $\overline{\mathrm{CE}}$
+        & Vstupní proudový limit & Nabíjení \\
+        \midrule
+        0 & 0 & 0 & USB100: 100~mA & povoleno \\
+        0 & 0 & 1 & USB100: 100~mA & zakázáno \\
+        1 & 0 & 0 & USB500: 500~mA & povoleno \\
+        1 & 0 & 1 & USB500: 500~mA & zakázáno \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Bezpečnostní časovače jsou nastaveny rezisotrem R7 = 68~k$\Omega$ na vývodu TMR. Pro typický koeficient $K_{\mathrm{TMR}} = 48\,\mathrm{s}/(\mathrm{k}\Omega)$ vychází limit přednabíjení 54,4~min a~limit hlavního nabíjení přibližně 9,07~h. Při snížení nabíjecího proudu působením regulačních smyček je chod časovačů zpomalován. Uvedené hodnoty představují typické bezpečnostní limity, nikoli předpokládanou dobu nabití~\cite[kap.~9.3.5.6]{datasheet_bq24074}.
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+
+\subsubsection{Průběh a ukončení nabíjení}
+
+Typický růběh nabíjení akumulátoru je uvdene na obrázku \ref{obrazek_BQ24074_typical_charge_cycle}. 
+Jesltiže je na akumulátoru napětí pd prahem $V_{\mathrm{LOWV}}$, jehož typická hodnota je 3,0\,V, je zapotřebí nabíječem přednabít akumulátor proudem o velikosti přibližně 28\,mA. Po překročení napěťového prahu $U_{LOWU}$ následuje fáze konstantního proudu CC. Nastaveného proudu 282\,mA lze v navrženém zapojení dosáhnout pouze v režimu USB500. Jakmile napětí na článku dosáhne 4,2\,V, nabíječ začne udržovat toto napětí konstantní, tedy fáze konstantního napětí CV a nabíjecí proud postupně klesá. 
+
+Vývod ITERM nabíječe je ponechán nezapojený, uplatní se tak vnitřní prahy pro ukončení nabíjení. V režimu USB500 nabíjení končí při poklesu na 10 \% nastavené hodnoty (tedy 28,2\,mA), v režimu USB100 nabíjení končí na 3,3\,\% (tedy 9,3\,mA). Jestliže napětí na článku později klesne pod 4,1\,V, může se nabíjení automaticky obnovit \cite[kap.~8.5 a~9.3.5]{datasheet_bq24074}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{obrazky/BQ24074_typical_charge_cycle.png}
+    \caption{Typický nabíjecí cyklus Li-Ion baterie}
+    \label{obrazek_BQ24074_typical_charge_cycle}
+\end{figure}
+
+
+\subsubsection{Napájecí cesta}
+Přenosné zařízení bude napájeno z vývodu OUT nabíječe prostřednictvím větve \texttt{sys\_power}. POkud je napájení z USB dostatečné, poté nabíječ udržuje na této větvi napětí 4,4\,V. Nabíječ sleduje proud akumulátoru nezávisle na odběru na vývodu OUT nabíječe, konec nabíjení může být rozpoznáno i při zapnutém přehrávači. 
+
+Pro potlačení vysokofrekvenčního rušení a~omezení výkyvů napětí při změnách zatížení jsou mezi jednotlivé vývody nabíječe a~zem zapojeny blokovací kondenzátory C4 o~kapacitě 4,7~$\mu$F na vstupu IN a~kondenzátory C2 a~C3 o~kapacitě 10~$\mu$F na vývodech OUT a~BAT~\cite[kap.~10.2.2.5]{datasheet_bq24074}.
+
+\subsubsection{Signalizace stavu nabíječe}
+Výstup $\overline{\mathrm{CHG}}$ slouží k~indikaci stavu nabíjení akumulátoru, výstup $\overline{\mathrm{PGOOD}}$ signalizuje přítomnost vyhovujícího vstupního napájení. Oba výstupy jsou typu \emph{open drain}. V~aktivním stavu vnitřní tranzistor nabíječe připojí příslušný výstup k~zemi. V~neaktivním stavu je výstup ve vysoké impedanci. Rezistory R8 a~R9 připojují oba signály k~napájecí větvi 3,3~V.
+
+Oba výstupy jsou přivedeny k~mikrokontroléru. Výstup $\overline{\mathrm{CHG}}$ současně ovládá signalizační diodu D2 napájenou z~větve VBUS přes rezistor R36 = 1,5~k$\Omega$~\cite[tab.~7-1 a~kap.~9.3.5.7]{datasheet_bq24074}. Při prvním nabíjecím cyklu dioda svítí a~po jeho dokončení zhasne. Při následném automatickém dobíjení zůstává zhasnutá. Překročení bezpečnostního časového limitu signalizuje blikáním s~frekvencí přibližně 2~Hz~\cite[kap.~9.3.5.7]{datasheet_bq24074}.
+
+
+\subsection{Ochrana akumulátoru}
+
+Zvolený akumulátor obsahuje vlastní ochranný modul PCM (\emph{Protection Circuit Module}) zajišťující ochranu před přebitím, nadměrným vybitím a~nadproudem \cite{datasheet_aky0099}. Pro možnost použití akumulátoru bez vlastního ochranného modulu je na desce přehrávače navržena také ochrana tvořená obvodem U12 typu DW01A a~dvojicí tranzistorů MOSFET v~součástce Q1 typu FS8205A. Obvod DW01A sleduje napětí akumulátoru a~vyhodnocuje nadproudové stavy. Prostřednictvím tranzistorů Q1 může přerušit nabíjení nebo vybíjení akumulátoru \cite{datasheet_dw01a,datasheet_fs8205a}. Pro možnost přemostění ochrany na desce je paralelně k~tranzistorům Q1 navržena pozice pro rezistor R45 o~hodnotě 0~$\Omega$. V~základním provedení přehrávače není tento rezistor osazen. V~proudové cestě akumulátoru jsou tak zapojeny obě ochrany v~sérii.
+
+\subsubsection{Sledování teploty akumulátoru}
+
+Zvolený akumulátor nemá vyveden termistor pro sledování teploty článku, mezi vývod TS nabíječe a~zem je proto podle doporučení výrobce osazen pevný rezistor R11 o~hodnotě 10~k$\Omega$. Ten udržuje napětí na vstupu TS v~rozsahu umožňující nabíjení. Teplota akumulátoru tak v~základním provedení není sledována \cite[kap.~9.3.6]{datasheet_bq24074}.
+
+Vnitřní tepelná regulace obvodu BQ24074 omezuje nabíjecí proud v~závislosti na teplotě samotného čipu \cite[kap.~9.3.5.8]{datasheet_bq24074}. Pro případné rozšíření o~sledování teploty akumulátoru je vstup TS přiveden také na třetí kontakt konektoru J2. Při použití akumulátoru s~vhodným termistorem NTC lze tuto funkci využít bez úpravy desky plošných spojů ponecháním rezistoru R11 neosazeného.
+
+% - vybranů akumulátor obsahuje vlastní ochranný modul PCM, podle dokumentace PCM zajišťuje ochanu před přebitím, nadměrným vybitím a nadproudem. Baterie nemá vlastní NTC termistor pro sledování teploty, má tedy pouze 2 piny, PLus a mínus. Mezi pin TS a GND je tedy osazen rezistor R11 = 10kOhm, udržující přípustnou úroveň na vstupu TS a umožňující nabíjení bez sledování teploty akumulátoru. Pevný odpor neposkytuje informaci o  teplotě baterie. 
+
+% - R11 osadit, ale umístit ho tak, aby byl na desce baterie, aby se dotýkal. R11 je umístěn na stranu přivrácené k akumulátoru s ohledem na pozdější možnost pozdějšího ozazení SMD termistoru. V základní variantě je osazem pevný rezistor 10 kOhm. Jeho náhrada za NTC termistor vyžaduje kompatibilní pouzdro, vhodnou odporovoou charakteristiku a zajištění tepelné vazby na akumulátor. 
+
+% - Současně je ale navržena ochrana tvořená obvodu DW01A a FS8205A umožňující použití jiného akumulátoru bez vlastního PCM modulu. Ochana je zapojena do proudové cesty i při použití baterie s vlastním PCM; vznikají tak dvě navazující ochrany
+
+% - DW01A pro vyhodnocení ochranných stavů a spínání tranzistorů, sleduje napětí a podmínky nadproudu. Prostřednictvím snímacího vstupu vyhodnocuje nadproudové podmínky, pokud se dosáhne ochranného prahu, začne ovládat tranzistory aby se přerušila cesta nabíení nebo vybíjení.
+
+% - FS8205A obsahuje 2 MOSFETy zapojené proti sobě, lze s nimi blokovat oba směry proudu baterie
+
+% - Koncové nabíjecí napětí je přibližně 4,2 V. Jako dolní provozní mez vybíjení je v návrhu uvažováno napětí 3,0 V. Dodržení této meze musí zajistit řízení přehrávače; BQ24074 nezajišťuje odpojení vybíjení právě při této hodnotě. Parametr \(V_{\mathrm{LOWV}}\approx3{,}0\,\mathrm{V}\) označuje přechod z přednabíjení do hlavního nabíjení.
+
+% - Pro akumulátor s kapacitou 1600 mAh odpovídá standardnímu nabíjecímu režimu 0,2 C proud 320 mA a režimu 0,5 C proud 800 mA. V navrženém zapojení je rezistorem R5 = 3,16 kohm nastaven typický nabíjecí proud přibližně 282 mA, tedy 0,176 C.
+
+% - nabíječ BQ24074 lineární nabíjecí obvod pro jeden Li-Ion/Li-pol článek
+
+% - průběh nabíjení: případné přednabíjení malým proudem, poté fáze konstantního proudu CC a pak fáze konstantního napětí CV, napětí v CV zůstává na koncovém nabíjecím napětí cca 4,2V a proud postupně klesá, po dosažení ukonřovacího proudu se nabíjení terminuje
+
+% - současná power path umožňuje současně nabíjet baterii a zároveň napájet přehrávač. Odběr přehrávače jde přes pin OUT, nabíješ stále sleduje nabíjecí proud baterie odděleně od odběru zařízení. ukonření nabíjení baterie je tedy možné i při současném spuštění zařízení. Při nedostatku dostupného vstupního proudu obvod upřednopstňuje napájení systému a snižkuje nabíjecí proud.
+
+% - nastavení nabíjecího proudu pomocí rezistoru R5: jde o 0,176C (platí pro kapacitu baterie 1600 mAh)
+% \begin{equation}
+%     I_{\text{CHG}} = \frac{K_{\text{ISET}}}{R_5} = \frac{890 \text{A}\Omega}{3160 \Omega} \approx 282 \text{mA}.
+%     \label{eq:ichg}
+% \end{equation}
+
+% - dva režimy napájení pomocí pinů EN2 (stáhnutý ke GND, vždy tedy logická 0) a pin EN1 řízený MCU STM32 a současně připojen na R2 = 100 kOhm k VBUS. Pokud je VBUS přítomný, ale je neaktivní řízení z MCU, výchozí stav je USB500, pokud EN2 = 0 (default) a EN1 = 1. POkud EN1 je stařen do logické nuly, nastaví se stav USB100. Vstupní limit je společný pro napájení přehrávače i nabíjení baterie. Po připojení USB se automaticky měnič zapne
+
+% - pin OUT: při dostatečném vstupním napájení je OUT regulovaný na cca 4,4V, baterie se mezitím nabíjí na 4,2V. síť ;"sys\_power" neposkytuje stabilizovaných 3,3V, bez vstupního napětí je tato větev napájena z baterie přes vnitřní tranzistor. Napětí 3,3V vytváří až navazující měnič.
+
+% - Bezpečnostní časovače jsou nastaveny rezistorem R7 = 68 kOhm připojeným mezi TMR a GND. Pro typickou hodnotu koeficientu \(K_{\mathrm{TMR}}=48\,\mathrm{s/k\Omega}\) vychází časový limit přednabíjení
+% \[
+% t_{\mathrm{PRECHG}}
+% =K_{\mathrm{TMR}}R7
+% =48\cdot68
+% =3264\,\mathrm{s}
+% =54{,}4\,\mathrm{min}.
+% \]
+% Časový limit hlavního nabíjení činí
+% \[
+% t_{\mathrm{MAXCHG}}
+% =10K_{\mathrm{TMR}}R7
+% =32640\,\mathrm{s}
+% \approx9{,}07\,\mathrm{h}.
+% \]
+% Jedná se o typické bezpečnostní limity, nikoli o předpokládanou dobu nabití akumulátoru. Při omezení nabíjecího proudu příslušnými regulačními smyčkami se časování zpomaluje. Překročení časového limitu vede k vyhodnocení poruchy.
+
+
+% - konfigurace kondenzátorů kolem 
+% C4 na vstupu IN 
+% C2 na výstupu OUT, oba kapacitu 4,7uF. Kondenzátor C3 mezi BAT a GND má 10 uF.
+
+% - tepelné ztráty lineárního nabíjení jsou podle P = (Uin - Ubat)\* Icharge, při 5V pro Uin, 3,7V Ubat a Icharge 282 mA vychází P = 0,37 W. tepelná regulace může snížit nabíjecí proud, podle datasheetu 9.3.5.8 je již zabudovaná v BQ24074, obvod sám sleduje svou vnitřní teplotu a reguluje nabíjecí proud.
+% Hondota P = 0,37 W představuje pouze ztráty spojené s nabíjecím proudem,
+
+% - odvod tepla z BQ24074 zajištěn propojením zemní mědí (GND) a exponované tepelné plošky pouzdra, podle doporučení návrhu DPS.
+
+% - zapojení je připraveno pro sledování teplopty akumulátoruy pomocí NTC termistoru připojeného třetím vývodem J2 na vstup TS
+
+% - z datasheetu byl vzán tento průběh nabíjení baterie LiIon pro ilustraci
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{obrazky/BQ24074_typical_charge_cycle.png}
+%     \caption{Typický nabíjecí cyklus Li-Ion baterie}
+%     \label{fig:BQ24074_typical_charge_cycle}
+% \end{figure}
+
+% Zelená přerušovaná křivka v grafu \ref{fig:BQ24074_typical_charge_cycle} představuje napětí na svorkách baterie UBat, červená křivka pak představuje proud jdoucí do baterie IBat. Osa X představující časovou osu, je schematická, nelze určit jednotlivou délku, skutečné hodnoty jednotlivých fází by mohly být doplněny měřením audio zařízení. Jde pouze o principiální ilustrativní průběh, ne o skutečnou měřenou charakteristiku. VBat(reg) zde představuje regulované koncové nabíjecí napětí, pro návrh přenosného audio přehrávače jde o 4,2 V. VLow je práh přechodu z přednabíjení do hlavního nabíjení, hodnota pro návrh  typicky 3,0V, s mezemi 2,9 V-3,1V. Io(chg) je nastavený proud nabíjecí fáze, nastavený podle schématu na 282 mA. IPrechg je proud přednabíjení, nastavený na 28 mA (0.1xIo) Iterm je proudový práh ukončení nabíjení, pro režim USB100 je to 9,3 mA, pro režim USB500 28,2mA. Pin ITERM je ponechán nezapojený, typický ukončovací proud činí proto přibližně 28,2 mA v režimu USB500 a 9,3 mA v režimu USB100.
+
+% \subsubsection{Precharge}
+% Jestliže má baterie před zahájením nabíjení napětí nižší než Vlowv, nabíječ nejprve použije malý proud IPrechg, proto je červená křivka průběhu nabíjení zde konstantní na jedné nízké úrovni. Náboj dodávaný nabíječem BQ24074 postupně zvyšuje napětí baterie (zelená postupně rostoucí křivka). Tento proces je zapotřebí, jestliže se baterie nachází v silně vybitém stavu, dodávání proudu IPrechg nemusí tedy být při každém nabíjení. Pokud je prah Vlowv překročen, poté nabíječ může zvýšit proud, začíná pak hlavní nabíjecí fáze. Vlow řídí pouze přechod z přednabíjecí řásti do plně nabíjecí (do fáze nabíjení konstantním proudem).
+
+% \subsubsection{Fast Charge CC}
+% CC = constant current, nabíječ udržuje nabíjecí proud přibližně na hodnotě Io(chg), napětí na baterii postupně roste. Proud nastavuje rezistor R5 ze schématu zapojení, podle rovnice \eqref{eq:ichg}. Jakmile je dosaženo napětí na betrii 4,2V, přejde se na další část nabíjení.
+
+% \subsubsection{CV Taper, nabíjení konstantním napětím}
+% CV = constant voltage, nabíječ v této fázi udržuje napětí baterie okolo Vbat(reg) (vodorovná zelená křivka). Velikost dodávaného proudu klesá. Taper = postupné snižování proudu. Proud nemusí klesat lineárně, závisí na velikosti samotné baterie (kapacitě a vlastnostech akumulátoru), teplotě nebo i na stavu opotřebení akumulátoru. Nabíječ dále sleduje dosažení ITerm, poté může být nabíjení ukončeno.
+
+% \subsubsection{done, ukončení nabíjení}
+% Při této fázi nabíječ přestane dodávat proud do baterie,na grafu se jedná o pokles z Iterm na 0. Pin CHG je typu open drain, tedy výstup s otevřeným odtokem tranzistoru MOSFET. ve stavu vysoké impedance přestává stahovat signál k zemi, rezisotr R8 ze schématu přitáhne CHG\_status k 3,3V. Tento stav nastává i při nepřítomném vstupním napětí VBUS z UBSC. (po odpojení usbc neprobíhá nabíjení, výstup CHG přejde do stavu vysoké impedance, pokud přehrávač dále beží z baterie, R8 přitáhne chg\_status na 3,3V). Výstup CHG současně ovládá LED D2 napájenou z VBUS přes rezistor R36 = 1,5 kOhm. Úroveň je stejná při dokončeném nabíjení i při odpojení usb-c, proto je důležité i sledovat CHG\_PGOOD signalizující přítomost platného vstupního napájení. (Vysoká úroveň CHG\_STATUS sama nepotvrzuje úplné nabití. Stav je nutné vyhodnocovat spolu se signálem CHG\_PGOOD, který při platném vstupním napájení přechází do logické nuly.“))
 
 
 %--------------------------------------------------------------------------
@@ -71,212 +259,270 @@ Pro akumulátor s~kapacitou 1600~mAh odpovídá standardnímu nabíjecímu reži
 %--------                                                           -------
 %--------------------------------------------------------------------------
 %--------------------------------------------------------------------------
-- vybranů akumulátor obsahuje vlastní ochranný modul PCM, podle dokumentace PCM zajišťuje ochanu před přebitím, nadměrným vybitím a nadproudem. Baterie nemá vlastní NTC termistor pro sledování teploty, má tedy pouze 2 piny, PLus a mínus. Mezi pin TS a GND je tedy osazen rezistor R11 = 10kOhm, udržující přípustnou úroveň na vstupu TS a umožňující nabíjení bez sledování teploty akumulátoru. Pevný odpor neposkytuje informaci o  teplotě baterie. 
-
-- R11 osadit, ale umístit ho tak, aby byl na desce baterie, aby se dotýkal. R11 je umístěn na stranu přivrácené k akumulátoru s ohledem na pozdější možnost pozdějšího ozazení SMD termistoru. V základní variantě je osazem pevný rezistor 10 kOhm. Jeho náhrada za NTC termistor vyžaduje kompatibilní pouzdro, vhodnou odporovoou charakteristiku a zajištění tepelné vazby na akumulátor. 
-
-- Současně je ale navržena ochrana tvořená obvodu DW01A a FS8205A umožňující použití jiného akumulátoru bez vlastního PCM modulu. Ochana je zapojena do proudové cesty i při použití baterie s vlastním PCM; vznikají tak dvě navazující ochrany
-
-- DW01A pro vyhodnocení ochranných stavů a spínání tranzistorů, sleduje napětí a podmínky nadproudu. Prostřednictvím snímacího vstupu vyhodnocuje nadproudové podmínky, pokud se dosáhne ochranného prahu, začne ovládat tranzistory aby se přerušila cesta nabíení nebo vybíjení.
-
-- FS8205A obsahuje 2 MOSFETy zapojené proti sobě, lze s nimi blokovat oba směry proudu baterie
-
-- Koncové nabíjecí napětí je přibližně 4,2 V. Jako dolní provozní mez vybíjení je v návrhu uvažováno napětí 3,0 V. Dodržení této meze musí zajistit řízení přehrávače; BQ24074 nezajišťuje odpojení vybíjení právě při této hodnotě. Parametr \(V_{\mathrm{LOWV}}\approx3{,}0\,\mathrm{V}\) označuje přechod z přednabíjení do hlavního nabíjení.
-
-- Pro akumulátor s kapacitou 1600 mAh odpovídá standardnímu nabíjecímu režimu 0,2 C proud 320 mA a režimu 0,5 C proud 800 mA. V navrženém zapojení je rezistorem R5 = 3,16 kohm nastaven typický nabíjecí proud přibližně 282 mA, tedy 0,176 C.
-
-- nabíječ BQ24074 lineární nabíjecí obvod pro jeden Li-Ion/Li-pol článek
-
-- průběh nabíjení: případné přednabíjení malým proudem, poté fáze konstantního proudu CC a pak fáze konstantního napětí CV, napětí v CV zůstává na koncovém nabíjecím napětí cca 4,2V a proud postupně klesá, po dosažení ukonřovacího proudu se nabíjení terminuje
-
-- současná power path umožňuje současně nabíjet baterii a zároveň napájet přehrávač. Odběr přehrávače jde přes pin OUT, nabíješ stále sleduje nabíjecí proud baterie odděleně od odběru zařízení. ukonření nabíjení baterie je tedy možné i při současném spuštění zařízení. Při nedostatku dostupného vstupního proudu obvod upřednopstňuje napájení systému a snižkuje nabíjecí proud.
-
-- nastavení nabíjecího proudu pomocí rezistoru R5: jde o 0,176C (platí pro kapacitu baterie 1600 mAh)
-\begin{equation}
-    I_{\text{CHG}} = \frac{K_{\text{ISET}}}{R_5} = \frac{890 \text{A}\Omega}{3160 \Omega} \approx 282 \text{mA}.
-    \label{eq:ichg}
-\end{equation}
-
-- dva režimy napájení pomocí pinů EN2 (stáhnutý ke GND, vždy tedy logická 0) a pin EN1 řízený MCU STM32 a současně připojen na R2 = 100 kOhm k VBUS. Pokud je VBUS přítomný, ale je neaktivní řízení z MCU, výchozí stav je USB500, pokud EN2 = 0 (default) a EN1 = 1. POkud EN1 je stařen do logické nuly, nastaví se stav USB100. Vstupní limit je společný pro napájení přehrávače i nabíjení baterie. Po připojení USB se automaticky měnič zapne
-
-- pin OUT: při dostatečném vstupním napájení je OUT regulovaný na cca 4,4V, baterie se mezitím nabíjí na 4,2V. síť ;"sys\_power" neposkytuje stabilizovaných 3,3V, bez vstupního napětí je tato větev napájena z baterie přes vnitřní tranzistor. Napětí 3,3V vytváří až navazující měnič.
-
-- Bezpečnostní časovače jsou nastaveny rezistorem R7 = 68 kOhm připojeným mezi TMR a GND. Pro typickou hodnotu koeficientu \(K_{\mathrm{TMR}}=48\,\mathrm{s/k\Omega}\) vychází časový limit přednabíjení
-\[
-t_{\mathrm{PRECHG}}
-=K_{\mathrm{TMR}}R7
-=48\cdot68
-=3264\,\mathrm{s}
-=54{,}4\,\mathrm{min}.
-\]
-Časový limit hlavního nabíjení činí
-\[
-t_{\mathrm{MAXCHG}}
-=10K_{\mathrm{TMR}}R7
-=32640\,\mathrm{s}
-\approx9{,}07\,\mathrm{h}.
-\]
-Jedná se o typické bezpečnostní limity, nikoli o předpokládanou dobu nabití akumulátoru. Při omezení nabíjecího proudu příslušnými regulačními smyčkami se časování zpomaluje. Překročení časového limitu vede k vyhodnocení poruchy.
-
-
-- konfigurace kondenzátorů kolem 
-C4 na vstupu IN 
-C2 na výstupu OUT, oba kapacitu 4,7uF. Kondenzátor C3 mezi BAT a GND má 10 uF.
-
-- tepelné ztráty lineárního nabíjení jsou podle P = (Uin - Ubat)\* Icharge, při 5V pro Uin, 3,7V Ubat a Icharge 282 mA vychází P = 0,37 W. tepelná regulace může snížit nabíjecí proud, podle datasheetu 9.3.5.8 je již zabudovaná v BQ24074, obvod sám sleduje svou vnitřní teplotu a reguluje nabíjecí proud.
-Hondota P = 0,37 W představuje pouze ztráty spojené s nabíjecím proudem,
-
-- odvod tepla z BQ24074 zajištěn propojením zemní mědí (GND) a exponované tepelné plošky pouzdra, podle doporučení návrhu DPS.
-
-- zapojení je připraveno pro sledování teplopty akumulátoruy pomocí NTC termistoru připojeného třetím vývodem J2 na vstup TS
-
-- z datasheetu byl vzán tento průběh nabíjení baterie LiIon pro ilustraci
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{obrazky/BQ24074_typical_charge_cycle.png}
-    \caption{Typický nabíjecí cyklus Li-Ion baterie}
-    \label{fig:BQ24074_typical_charge_cycle}
-\end{figure}
-
-Zelená přerušovaná křivka v grafu \ref{fig:BQ24074_typical_charge_cycle} představuje napětí na svorkách baterie UBat, červená křivka pak představuje proud jdoucí do baterie IBat. Osa X představující časovou osu, je schematická, nelze určit jednotlivou délku, skutečné hodnoty jednotlivých fází by mohly být doplněny měřením audio zařízení. Jde pouze o principiální ilustrativní průběh, ne o skutečnou měřenou charakteristiku. VBat(reg) zde představuje regulované koncové nabíjecí napětí, pro návrh přenosného audio přehrávače jde o 4,2 V. VLow je práh přechodu z přednabíjení do hlavního nabíjení, hodnota pro návrh  typicky 3,0V, s mezemi 2,9 V-3,1V. Io(chg) je nastavený proud nabíjecí fáze, nastavený podle schématu na 282 mA. IPrechg je proud přednabíjení, nastavený na 28 mA (0.1xIo) Iterm je proudový práh ukončení nabíjení, pro režim USB100 je to 9,3 mA, pro režim USB500 28,2mA. Pin ITERM je ponechán nezapojený, typický ukončovací proud činí proto přibližně 28,2 mA v režimu USB500 a 9,3 mA v režimu USB100.
-
-\subsubsection{Precharge}
-Jestliže má baterie před zahájením nabíjení napětí nižší než Vlowv, nabíječ nejprve použije malý proud IPrechg, proto je červená křivka průběhu nabíjení zde konstantní na jedné nízké úrovni. Náboj dodávaný nabíječem BQ24074 postupně zvyšuje napětí baterie (zelená postupně rostoucí křivka). Tento proces je zapotřebí, jestliže se baterie nachází v silně vybitém stavu, dodávání proudu IPrechg nemusí tedy být při každém nabíjení. Pokud je prah Vlowv překročen, poté nabíječ může zvýšit proud, začíná pak hlavní nabíjecí fáze. Vlow řídí pouze přechod z přednabíjecí řásti do plně nabíjecí (do fáze nabíjení konstantním proudem).
-
-\subsubsection{Fast Charge CC}
-CC = constant current, nabíječ udržuje nabíjecí proud přibližně na hodnotě Io(chg), napětí na baterii postupně roste. Proud nastavuje rezistor R5 ze schématu zapojení, podle rovnice \eqref{eq:ichg}. Jakmile je dosaženo napětí na betrii 4,2V, přejde se na další část nabíjení.
-
-\subsubsection{CV Taper, nabíjení konstantním napětím}
-CV = constant voltage, nabíječ v této fázi udržuje napětí baterie okolo Vbat(reg) (vodorovná zelená křivka). Velikost dodávaného proudu klesá. Taper = postupné snižování proudu. Proud nemusí klesat lineárně, závisí na velikosti samotné baterie (kapacitě a vlastnostech akumulátoru), teplotě nebo i na stavu opotřebení akumulátoru. Nabíječ dále sleduje dosažení ITerm, poté může být nabíjení ukončeno.
-
-\subsubsection{done, ukončení nabíjení}
-Při této fázi nabíječ přestane dodávat proud do baterie,na grafu se jedná o pokles z Iterm na 0. Pin CHG je typu open drain, tedy výstup s otevřeným odtokem tranzistoru MOSFET. ve stavu vysoké impedance přestává stahovat signál k zemi, rezisotr R8 ze schématu přitáhne CHG\_status k 3,3V. Tento stav nastává i při nepřítomném vstupním napětí VBUS z UBSC. (po odpojení usbc neprobíhá nabíjení, výstup CHG přejde do stavu vysoké impedance, pokud přehrávač dále beží z baterie, R8 přitáhne chg\_status na 3,3V). Výstup CHG současně ovládá LED D2 napájenou z VBUS přes rezistor R36 = 1,5 kOhm. Úroveň je stejná při dokončeném nabíjení i při odpojení usb-c, proto je důležité i sledovat CHG\_PGOOD signalizující přítomost platného vstupního napájení. (Vysoká úroveň CHG\_STATUS sama nepotvrzuje úplné nabití. Stav je nutné vyhodnocovat spolu se signálem CHG\_PGOOD, který při platném vstupním napájení přechází do logické nuly.“))
-
-
 
 
 \newpage
 \subsection{Měnič TPS63070}
 \label{teorie_tps63070}
+Na výstup nabíjecího obvodu BQ24074 navazuje spínaný měnič U4 typu TPS63070. Vytváří stabilizované napětí přibližně 3,3\,V z napájecí větve \texttt{sys\_power}.
 
-- Na výstup nabíjecího obvodu BQ24074 navazuje spínaný měnič TPS63070. Vytváří stabilizované napětí přibližně 3,3\,V z napájecí větve \texttt{sys\_power}
+Při dostatečném napájení z USB je napětí větve \texttt{sys\_power} regulováno přibližně na 4,4 V. Po odpojení USB je tato větev napájena z akumulátoru a její napětí závisí na stavu jeho nabití a úbytcích v napájecí cestě. Vstupní napětí měniče může být vyšší i nižší než požadované výstupní napětí 3,3 V. Z tohoto důvodu je použit měnič schopný napětí snižovat i zvyšovat.
+
+TPS63070 je synchronní neinvertující měnič typu buck-boost. V režimu PWM pracuje s typickým spínacím kmitočtem 2,4 MHz. Při povoleném úsporném režimu může při malém zatížení přecházet do režimu s pulzně frekvenční modulací (PFM).
+
+\subsubsection{Princip činnosti}
+Výkonovou část měniče tvoří tranzistory MOSFET s~kanálem N uspořádané do dvou polomůstků. Mezi jejich středy je připojena vnější cívka L1 o~indukčnosti 1,5~$\mu$H. V~režimu PWM určuje napěťová regulační smyčka požadovanou střední hodnotu proudu cívkou. Vnitřní proudová smyčka podle ní upravuje spínání tranzistorů~\cite[kap.~8.1 a~8.4.1]{datasheet_tps63070}
+
+Pro následující výklad a popis se předpokládá ustálený režim PWM se spojitým kladným proudem cívkou, jsou zanedbány úbytky napětí na tranzistorech, a také odpor vinutí cívky a krátké přechodově děje přepínání. Vstupní a výstupní napětí se během jedné periody pro znázornění považuje za konstantní. Následně se označí uzel připojený k~vývodu L1 měniče jako A a~uzel připojený k~vývodu L2 jako B. Vnitřní tranzistory jsou na obr.~\ref{obr_tps63070_spinani} znázorněny jako spínače S1 až S4. Spínače S1 a~S2 připojují uzel A ke vstupu VIN nebo k~výkonové zemi PGND. Spínače S3 a~S4 připojují uzel B k~výstupu VOUT nebo k~PGND. Kladný směr proudu $i_L$ se volí od uzlu A k~uzlu B. Napětí obou uzlů se vztahuje k~PGND.
+
+% \begin{figure}[!htbp]
+%     \centering
+%     \begingroup
+%     \definecolor{tpsAkt}{RGB}{0,96,132}
+%     \tikzset{
+%       tpsZ/.style={black,line width=0.7pt},
+%       tpsOn/.style={tpsAkt,line width=1.9pt},
+%     }
+%     % --- spinace: ctyri varianty bez jakekoli podminky ---
+%     % L = popisek vlevo, R = popisek vpravo, On = sepnuto, Off = rozepnuto
+%     \newcommand{\tpsPrivod}[2]{%
+%       \draw[tpsZ] (#1,#2) ++(0,-0.65) -- ++(0,0.41);
+%       \draw[tpsZ] (#1,#2) ++(0,0.24) -- ++(0,0.41);}
+%     \newcommand{\tpsKontakty}[2]{%
+%       \draw[tpsZ,fill=white] (#1,#2) ++(0,-0.24) circle[radius=0.058];
+%       \draw[tpsZ,fill=white] (#1,#2) ++(0,0.24) circle[radius=0.058];}
+%     % #1 x spinace, #2 y spinace, #3 x popisku, #4 popisek
+%     \newcommand{\tpsOnL}[4]{%
+%       \tpsPrivod{#1}{#2}\draw[tpsOn] (#1,#2) ++(0,-0.24) -- ++(0,0.48);
+%       \tpsKontakty{#1}{#2}\node[anchor=east,font=\small] at (#3,#2) {#4};}
+%     \newcommand{\tpsOffL}[4]{%
+%       \tpsPrivod{#1}{#2}\draw[tpsZ] (#1,#2) ++(0,-0.24) -- ++(0.36,0.42);
+%       \tpsKontakty{#1}{#2}\node[anchor=east,font=\small] at (#3,#2) {#4};}
+%     \newcommand{\tpsOnR}[4]{%
+%       \tpsPrivod{#1}{#2}\draw[tpsOn] (#1,#2) ++(0,-0.24) -- ++(0,0.48);
+%       \tpsKontakty{#1}{#2}\node[anchor=west,font=\small] at (#3,#2) {#4};}
+%     \newcommand{\tpsOffR}[4]{%
+%       \tpsPrivod{#1}{#2}\draw[tpsZ] (#1,#2) ++(0,-0.24) -- ++(-0.36,0.42);
+%       \tpsKontakty{#1}{#2}\node[anchor=west,font=\small] at (#3,#2) {#4};}
+%     % --- kostra panelu; #1 styl leve casti, #2 styl prave casti ---
+%     \newcommand{\tpsRam}[4]{%
+%       \node[anchor=west,font=\small\bfseries] at (0.1,3.45) {#3};
+%       \node[anchor=west,font=\small] at (0.1,-1.0) {#4};
+%       \draw[#1] (0.5,2.6) -- (1.9,2.6);
+%       \draw[#1] (0.5,0) -- (1.9,0);
+%       \draw[#2] (4.5,2.6) -- (7.05,2.6);
+%       \draw[#2] (4.5,0) -- (7.05,0);
+%       \draw[tpsOn] (1.9,0) -- (4.5,0);
+%       \draw[tpsOn] (1.9,1.3) -- (2.3,1.3)
+%         arc[start angle=180,end angle=0,radius=0.18]
+%         arc[start angle=180,end angle=0,radius=0.18]
+%         arc[start angle=180,end angle=0,radius=0.18]
+%         arc[start angle=180,end angle=0,radius=0.18]
+%         arc[start angle=180,end angle=0,radius=0.18] -- (4.5,1.3);
+%       \node[font=\small] at (3.2,0.92) {L1};
+%       \draw[-{Stealth[length=2mm]},tpsAkt,line width=0.9pt]
+%             (2.70,2.05) -- (3.90,2.05) node[midway,above,font=\small]{$i_L$};
+%       \draw[tpsZ] (1.1,2.6) -- (1.1,1.46);
+%       \draw[tpsZ] (1.1,1.14) -- (1.1,0);
+%       \draw[tpsZ] (0.84,1.46) -- (1.36,1.46);
+%       \draw[tpsZ] (0.84,1.14) -- (1.36,1.14);
+%       \node[anchor=east,font=\small] at (0.74,1.30) {$C_{\mathrm{IN}}$};
+%       \draw[tpsZ] (5.45,2.6) -- (5.45,1.46);
+%       \draw[tpsZ] (5.45,1.14) -- (5.45,0);
+%       \draw[tpsZ] (5.19,1.46) -- (5.71,1.46);
+%       \draw[tpsZ] (5.19,1.14) -- (5.71,1.14);
+%       \node[anchor=west,font=\small] at (5.81,1.30) {$C_{\mathrm{OUT}}$};
+%       \draw[tpsZ] (7.05,2.6) -- (7.05,1.72);
+%       \draw[tpsZ] (7.05,0.88) -- (7.05,0);
+%       \draw[tpsZ] (6.88,0.88) rectangle (7.22,1.72);
+%       \node[anchor=west,font=\small] at (7.32,1.30) {$R_{\mathrm{Z}}$};
+%       \draw[tpsZ,fill=white] (0.5,2.6) circle[radius=0.075];
+%       \draw[tpsZ,fill=white] (0.5,0) circle[radius=0.075];
+%       \draw[tpsZ] (3.2,0) ++(0,0) -- ++(0,-0.24);
+%       \draw[tpsZ] (2.92,0) ++(0,-0.24) -- ++(0.56,0);
+%       \draw[tpsZ] (3.02,0) ++(0,-0.35) -- ++(0.36,0);
+%       \draw[tpsZ] (3.12,0) ++(0,-0.46) -- ++(0.16,0);
+%       \node[anchor=south,font=\small] at (0.5,2.72) {VIN};
+%       \node[anchor=south,font=\small] at (5.00,2.70) {VOUT};
+%       \node[anchor=south east,font=\small] at (1.84,1.36) {A};
+%       \node[anchor=south west,font=\small] at (4.56,1.36) {B};
+%       \node[anchor=west,font=\small] at (3.56,-0.36) {PGND};
+%       \fill (1.9,1.3) circle[radius=0.058];
+%       \fill (1.9,0) circle[radius=0.058];
+%       \fill (4.5,1.3) circle[radius=0.058];
+%       \fill (4.5,0) circle[radius=0.058];
+%       \fill (1.1,2.6) circle[radius=0.058];
+%       \fill (1.1,0) circle[radius=0.058];
+%       \fill (5.45,2.6) circle[radius=0.058];
+%       \fill (5.45,0) circle[radius=0.058];}
+%     \resizebox{\linewidth}{!}{%
+%     \begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+%       \begin{scope}[yshift=5.4cm]
+%         \tpsRam{tpsOn}{tpsOn}{(a) Snižující režim, první interval}%
+%                {$i_L$ roste, VIN napájí zátěž}
+%         \tpsOnL{1.9}{1.95}{1.62}{S1}\tpsOffL{1.9}{0.65}{1.62}{S2}
+%         \tpsOnR{4.5}{1.95}{4.78}{S3}\tpsOffR{4.5}{0.65}{4.78}{S4}
+%       \end{scope}
+%       \begin{scope}[xshift=9cm,yshift=5.4cm]
+%         \tpsRam{tpsZ}{tpsOn}{(b) Snižující režim, druhý interval}%
+%                {$i_L$ klesá, cívka napájí zátěž}
+%         \tpsOffL{1.9}{1.95}{1.62}{S1}\tpsOnL{1.9}{0.65}{1.62}{S2}
+%         \tpsOnR{4.5}{1.95}{4.78}{S3}\tpsOffR{4.5}{0.65}{4.78}{S4}
+%       \end{scope}
+%       \begin{scope}
+%         \tpsRam{tpsOn}{tpsZ}{(c) Zvyšující režim, první interval}%
+%                {$i_L$ roste, zátěž napájí $C_{\mathrm{OUT}}$}
+%         \tpsOnL{1.9}{1.95}{1.62}{S1}\tpsOffL{1.9}{0.65}{1.62}{S2}
+%         \tpsOffR{4.5}{1.95}{4.78}{S3}\tpsOnR{4.5}{0.65}{4.78}{S4}
+%       \end{scope}
+%       \begin{scope}[xshift=9cm]
+%         \tpsRam{tpsOn}{tpsOn}{(d) Zvyšující režim, druhý interval}%
+%                {$i_L$ klesá, energie jde do zátěže}
+%         \tpsOnL{1.9}{1.95}{1.62}{S1}\tpsOffL{1.9}{0.65}{1.62}{S2}
+%         \tpsOnR{4.5}{1.95}{4.78}{S3}\tpsOffR{4.5}{0.65}{4.78}{S4}
+%       \end{scope}
+%     \end{tikzpicture}}%
+%     \endgroup
+%     \caption[Spínání výkonové části měniče TPS63070]{Spínání výkonové části
+%     měniče TPS63070. Modře je vyznačena cesta proudu cívky $i_L$ v~daném
+%     intervalu. Spínače jsou nakresleny jako ideální, ve skutečnosti jde
+%     o~tranzistory MOSFET. Rezistor $R_{\mathrm{Z}}$ představuje zátěž.
+%     Ve~stavu~(c) je zátěž napájena pouze z~$C_{\mathrm{OUT}}$. Stavy~(a)
+%     a~(d) mají shodnou polohu spínačů, liší se smyslem změny proudu cívky.
+%     Zpracováno podle~\cite[obr.~5 a~kap.~8.4.1]{datasheet_tps63070}.}
+%     \label{obr_tps63070_spinani}
+% \end{figure}
+
+Pro napětí na ideální cívce o~indukčnosti $L$ platí
+\begin{equation}
+    u_L = u_A-u_B = L\frac{\mathrm{d}i_L}{\mathrm{d}t}.
+    \label{eq:civka_napeti}
+\end{equation}
+Tedy pokud je kladné napětí na cívce, způsobí růst proudu, záporné napětí způsobí pokles proudu. Klesající proud přitom může po celý interval zůstávat kladný. Energie magnetického pole cívky je dána vztahem
+\begin{equation}
+    E_L = \frac{1}{2}L i_L^2.
+    \label{eq:civka_energie}
+\end{equation}
+Při kladném rostoucím proudu se energie magnetického pole zvyšuje, s jeho poklesem proudu se část uložené energie uvolňuje. Ukládání a uvolňování energie probíhá v obou režimech (ve snižujícím režimu i ve zvyšujícím režimu)
 
 
--  Při napájení z USB a dostatečných vstupních podmínkách je napětí větve \texttt{sys\_power}: regulováno přibližně na 4,4 V. Po odpojení USB je tato větev napájena z akumulátoru a její napětí závisí na stavu jeho nabití a úbytcích v napájecí cestě. Vstupní napětí měniče může být vyšší i nižší než požadované výstupní napětí 3,3 V. Z tohoto důvodu je použit měnič schopný napětí snižovat i zvyšovat.
+\subsubsection{Snižující režim (\emph{buck})}
 
-- TPS63070 je synchronní neinvertující měnič typu buck-boost. V režimu PWM pracuje s typickou spínací frekvencí 2,4 MHz. Při povoleném úsporném režimu může při malém zatížení přecházet do režimu PFM.
+Ve snižujícím režimu je vstupní napětí vyšší než výstupní ($U_{\mathrm{IN}}>U_{\mathrm{OUT}}$). Střídavě spínají tranzistory vstupního polomůstku S1 a~S2. Tranzistor S3 zůstává sepnutý a~S4 vypnutý.
 
-- Regulátor TPS63070 přizpůsobuje spínání výkonové části aktuálnímu vstupnímu napětí a zatížení tak, aby udržoval požadovanou střední hodnotu výstupního napětí. Na výstupu se současně vyskytuje zvlnění a přechodné odchylky při změnách provozních podmínek.
+\paragraph{První interval sniřujícího režimu} (obr.~\ref{obr_tps63070_spinani}a) S1 je sepnutý, S2 vypnutý. Proud teče ze vstupu VIN přes S1, cívku a~S3 do výstupní větve VOUT. Pro napětí uzlů platí $u_A=U_{\mathrm{IN}}$ a~$u_B=U_{\mathrm{OUT}}$. Napětí na cívce je proto
+\[
+    u_L=U_{\mathrm{IN}}-U_{\mathrm{OUT}}>0.
+\] Proud cívkou roste a~energie jejího magnetického pole se zvyšuje.
 
-- TPS63070 obsahuje čtyři výkonové tranzistory MOSFET s kanálem N, uspořádané do dvou polomůstků. Mezi jejich středy je připojena vnější cívka L1 s indukčností 1,5 µH. Pro následující popis označme uzel připojený k vývodu L1 měniče jako A a uzel připojený k vývodu L2 jako B. Kladný směr proudu cívkou volíme od A k B a napětí na cívce definujeme jako \(u_L=u_A-u_B\).
+\paragraph{Druhý interval snižujícího režimu}
+Ve druhém intervalu (obr.~\ref{obr_tps63070_spinani}b) je S1 vypnutý a~S2 sepnutý. Uzel A je prostřednictvím S2 připojen k~PGND, uzel B ale zůstává připojen k~výstupu VOUT. Platí tedy $u_A=0$ a~$u_B=U_{\mathrm{OUT}}$, takže \[u_L=-U_{\mathrm{OUT}}<0. \] Proud cívkou nadále teče od uzlu A k~uzlu B, ale postupně klesá. Cívka v~tomto intervalu dodává část uložené energie přes S3 do výstupní větve. Proudový obvod se uzavírá přes zem a~sepnutý tranzistor S2 zpět k~uzlu A.
 
-Pro popis výkonové části označme uzel spojený s vývodem L1 měniče jako A a uzel spojený s vývodem L2 jako B. Mezi těmito uzly je připojena vnější cívka. Pro další výklad označme vnitřní výkonové tranzistory jako S1 až S4. Tranzistor S1 je zapojen mezi VIN a uzel A, S2 mezi uzel A a PGND, S3 mezi uzel B a VOUT a S4 mezi uzel B a PGND.
 
-
-Pro ideální cívku platí \[
-u_L=L\frac{\mathrm{d}i_L}{\mathrm{d}t};
-\] tedy pokud je kladné napětí na cívce, způsobí růst proudu, záporné napětí způsobí pokles proudu. Energie magnetického pole je poté \[
-E_L=\frac12Li_L^2,
-\] a při kladném proudu se energie magnetického pole zvyšuje, pokud proud roste, a snižuje, pokud proud klesá. Klesající proud přitom může po celý interval zůstávat kladný. Ukládání a uvolňování energie probíhá v obou režimech buck, i boost. Kladný směr proudu cívkou volíme od uzlu A k uzlu B a napětí na cívce definujeme jako \(u_L=u_A-u_B\).
-
-Následující vysvětlení předpokládá ustálený režim PWM se spojitým kladným proudem cívkou. Pro zjednodušení jsou zanedbány úbytky na sepnutých tranzistorech, odpor vinutí cívky a krátké přepínací intervaly. Při blízkých hodnotách vstupního a výstupního napětí měnič přechází mezi cykly buck a boost.
-
-\subsubsection{Buck, První interval, rostoucí proud cívkou}
-V čistém snižujícím režimu, kdy platí $U_{\mathrm{IN}}>U_{\mathrm{OUT}}$, spínají tranzistory vstupního polomůstku. Tranzistor S3 zůstává sepnutý a S4 vypnutý. V prvním intervalu je sepnutý také S1, zatímco S2 je vypnutý. Proud teče ze vstupu VIN přes S1, cívku a S3 do výstupní větve VOUT. Pro napětí uzlů přibližně platí $u_A\approx U_{\mathrm{IN}}$ a $u_B\approx U_{\mathrm{OUT}}$. Napětí na cívce je proto\[u_L=U_{\mathrm{IN}}-U_{\mathrm{OUT}}>0.\] Proud cívkou roste a energie jejího magnetického pole se zvyšuje.
-
-\subsubsection{Buck, Druhý interval, klesající proud cívkou}
-Ve druhém intervalu je S1 vypnutý a S2 sepnutý. Tranzistor S3 zůstává sepnutý a S4 vypnutý. Uzel A je prostřednictvím S2 připojen k PGND, zatímco uzel B zůstává připojen k výstupu VOUT. Přibližně proto platí $u_A\approx0$ a $u_B\approx U_{\mathrm{OUT}}$, takže \[ u_L=-U_{\mathrm{OUT}}<0. \] Proud cívkou pokračuje ve směru od A k B, ale postupně klesá. Proudový okruh se uzavírá přes zátěž, zem, tranzistor S2, cívku a tranzistor S3. Cívka v tomto intervalu uvolňuje část uložené energie do výstupu.
-
-\subsubsection{Boost -- první interval, ukládání energie}
+\subsubsection{Zvyšující režim (\emph{boost})}
 \label{teorie_Boost_first_interval}
-V čistém zvyšujícím režimu platí
-$U_{\mathrm{IN}}<U_{\mathrm{OUT}}$.
-Tranzistor S1 zůstává sepnutý a S2 vypnutý.
-Spínání probíhá ve výstupním polomůstku.
+Ve zvyšujícím režimu je vstupní napětí nižší než výstupní ($U_{\mathrm{IN}}<U_{\mathrm{OUT}}$). Tranzistor S1 zůstává sepnutý a~S2 vypnutý. Střídavě spínají tranzistory výstupního polomůstku S3 a~S4.
 
-V prvním intervalu je sepnutý S4 a vypnutý S3.
-Proud teče ze vstupu přes S1 a cívku do S4
-a následně do PGND. Přibližně platí
-$u_A\approx U_{\mathrm{IN}}$ a $u_B\approx0$,
-takže
+\paragraph{První interval zvyšujícího režimu} (obr.~\ref{obr_tps63070_spinani}c), S4 sepnutý, S3 vypnutý. Proud jde ze vstupu VIN přes S1, cívku a~S4 do PGND. Protože $u_A=U_{\mathrm{IN}}$ a~$u_B=0$, platí
 \[
     u_L=U_{\mathrm{IN}}>0.
-\]
-Proud cívkou roste a energie jejího magnetického
-pole se zvyšuje. Zátěž během tohoto intervalu
-napájejí výstupní kondenzátory, protože S3
-odděluje cívku od výstupu.
+\] Proud cívkou roste, energie jejího magnetického pole se zvyšuje. Zátěž během tohoto intervalu napájejí výstupní kondenzátory, protože vypnutý tranzistor S3 odděluje cívku od výstupu.
 
-\subsubsection{Boost -- druhý interval, předávání energie}
-
-Ve druhém intervalu je S4 vypnutý a S3 sepnutý.
-Tranzistor S1 zůstává sepnutý a S2 vypnutý.
-Proud teče ze vstupu přes S1, cívku a S3
-do výstupní větve VOUT.
-
-Pro napětí uzlů přibližně platí
-$u_A\approx U_{\mathrm{IN}}$ a
-$u_B\approx U_{\mathrm{OUT}}$. Napětí na cívce je
+\paragraph{Druhý interval zvyšujícího režimu} (obr.~\ref{obr_tps63070_spinani}d) S4 vypnutý, S3 sepnutý. Proud teče ze vstupu VIN přes S1, cívku a~S3 do výstupní větve VOUT. Pro napětí uzlů platí
+$u_A=U_{\mathrm{IN}}$ a~$u_B=U_{\mathrm{OUT}}$. Napětí na cívce je
 \[
     u_L=U_{\mathrm{IN}}-U_{\mathrm{OUT}}<0.
-\]
-Proud cívkou proto klesá a její magnetická energie
-se uvolňuje. Energii do výstupu v tomto intervalu
-dodávají současně vstupní zdroj i cívka.
+\] Proud cívkou klesá. Energii do výstupu v~tomto intervalu dodávají současně vstupní zdroj i~cívka.
+
+Na obr.~\ref{obr_tps63070_spinani}a a~\ref{obr_tps63070_spinani}d jsou tedy sepnuty stejné tranzistory S1 a~S3. O~tom, zda proud cívkou roste, nebo klesá, rozhoduje znaménko rozdílu vstupního a~výstupního napětí. Například při výstupním napětí 3,3~V a~vstupním napětí 4,4~V je na cívce napětí $+1{,}1$~V a~proud roste. Při poklesu vstupního napětí na 3,0~V je na cívce za stejného stavu spínačů napětí $-0{,}3$~V a~proud klesá. Jsou-li si vstupní a~výstupní napětí blízká, měnič kombinuje spínací cykly snižujícího a~zvyšujícího režimu ~\cite[kap.~8.4.1]{datasheet_tps63070}.
+
 
 \subsubsection{Zapojení součástek kolem měniče TPS63070}
-- C6, C7, C8, 3x10uF jsou připojeny mezi \texttt{sys\_power} a GND, jedná se o vstupní blokovací kondenzátory. Poskytují místní zásobu náboje pro rychlé změny vstupníého proudu měniče, omezují poklesy napětí a proudové impulzy vedené delší napájecí cestou od BQ24074. Je důležité tyto kondenzátory připojit do těsné blízkosti vývodům měniče, pro omezení kapacitní indukčnosti propojů (omezení parazitní kapacity). DLouhé propojení mají za následek horěí účinnost při rychlých změnách proudu.
 
-- Na výstupu jsou kondenzátory C9 = 10 uF a C10, C11, C12, 3x 22uF. Součet jmenovitých kapacit kondenzátorů na výstupu je Cout = 10 + 3x10uF = 76 uF. Omezují zvlnění výstupního napětí, krátkodobě působí i jako dodávači proudu při zvýšení odběru. V boost režimu \ref{teorie_Boost_first_interval} jsou shcopny napájet zátěž během intervalu ukládání energie do cívky. Vše odpovídá typickému zapojení výrobce podle datasheetu \cite{datasheet_tps63070}.
+Pro cívku L1 byl zvolen typ XFL4020-152MEC od výrobce Coilcraft. Její jmenovitá indukčnost 1,5~$\mu$H odpovídá typickému zapojení měniče podle datasheetu výrobce \cite[tab.~2 a~5]{datasheet_tps63070}.
 
-- R12 a R13 nastavují výstupní napětí, dělič převádí výstupní napětí na hodnotu 0,8\,V, která je vyřadována na vstupu FB. 
-\[
-U_{\mathrm{OUT}}
-=0{,}8\left(1+\frac{470}{150}\right)
-\approx3{,}307\,\mathrm{V}.
-\]
-Děličem protéká proud o velikosti \[
-I_{\mathrm{DIV}}=\frac{0{,}8}{150\,000}
-\approx5{,}33\,\mu\mathrm{A}.
-\]
+Mezi větev \texttt{sys\_power} a~zem jsou připojeny vstupní blokovací kondenzátory C6, C7 a~C8, každý o~kapacitě 10~$\mu$F. Jejich celková jmenovitá kapacita je 30~$\mu$F. Při rychlých změnách vstupního proudu dodávají měniči potřebný náboj a~omezují tak krátkodobé poklesy napětí na vstupu VIN.
 
-- přes odporový dělič při zapnutém měniči stále protéká proud, i přestože ostatní části přehrávače neodebírají proud. Hondnota odebíraného proudu je vypočítána podle \[
-I_{\mathrm{dělič}}=\frac{3{,}3}{470\,000+150\,000}
-\approx 5{,}3\,\mu\mathrm{A}.
-\] Pokud by se vybraly odpory 47k a 15kOhm, poměr zůstává stejný, ale spotřeba děliče by se zdesetinásobila. Jak bylo již zmíněno, dělič přivání na pin FB cca 0,8 V, poté je poznáno, jestli je na výstupu, proto jsou pro tento návrh použity hodnoty 470 kOhm a 150 kOhm, které odpovídají typickým hodnotám doporučeným výrobcem pro výstupní napětí 3,3 V.
+Na výstupu je zapojen kondenzátor C9 o~kapacitě 10~$\mu$F a~trojice kondenzátorů C10, C11 a~C12, každý o~kapacitě 22~$\mu$F. Součet jmenovitých kapacit těchto čtyř kondenzátorů je
+\begin{equation}
+    C_{\mathrm{OUT}} = 10\,\mu\mathrm{F}
+        + 3\cdot 22\,\mu\mathrm{F} = 76\,\mu\mathrm{F}.
+    \label{eq:cout_menice}
+\end{equation} Výstupní kondenzátory omezují zvlnění napětí a~krátkodobě dodávají proud při náhlém zvýšení odběru. Ve zvyšujícím režimu napájejí zátěž také během prvního intervalu, kdy je cívka od výstupu odpojena (obr.~\ref{obr_tps63070_spinani}c). Jmenovité kapacity odpovídají typickému zapojení výrobce.
+Při návrhu desky je vhodné umístit vstupní a~výstupní blokovací kondenzátory co nejblíže k~příslušným vývodům měniče. Krátké spoje omezují parazitní indukčnost proudových smyček, a~tím i~napěťové špičky při spínání \cite[kap.~11.1]{datasheet_tps63070}.
 
-- C5 (100nF) je blokovací kondenzátor výstupu vnitřního regulátoru VAUX, připojený mezi VAUX (3) a GND.
+Kondenzátor C5 o~kapacitě 100~nF je zapojen mezi vývod VAUX a~zem, slouží k~blokování výstupu vnitřního regulátoru měniče. Vývod VAUX se nesmí využívat k~napájení dalších obvodů ~\cite[kap.~6 a~7.3]{datasheet_tps63070}.
 
-- R28 je 100 kOhm je pull-up rezistor mezi větví \texttt{sys\_power} a signálem \texttt{PWR\_EN}, který ovládá vstup EN měniče. Výstup obvodu LTC29541 je typu open drain. Při zapnutí jej obvod uvolní a R28 přitáhne \texttt{PWR\_EN} do vysoké úrovně; při vypnutí LTC29541 stáhne signál k zemi. 
 
-- pin FB2 zůstává nezapojený; výstupní napětí se pro aplikaci audio přehrávače nemění ani nepřepíná, zůstává na 3,3\,V a výstupní napětí je určeno děličem R12 a R13. Pin VSEL je připojen k GND.
+\subsubsection{Nastavení výstupního napětí a řízení měniče}
 
+Výstupní napětí je nastaveno odporovým děličem tvořeným rezistory
+R12 = 470~k$\Omega$ a~R13 = 150~k$\Omega$. Regulační smyčka
+měniče udržuje v~režimu PWM na zpětnovazebním vstupu FB napětí
+přibližně 0,8~V. Pro zvolené hodnoty rezistorů vychází
+\begin{equation}
+    U_{\mathrm{OUT}}
+    = 0{,}8\,\mathrm{V}
+    \left(1+\frac{R_{12}}{R_{13}}\right)
+    = 0{,}8\,\mathrm{V}
+    \left(1+\frac{470}{150}\right)
+    \approx 3{,}307\,\mathrm{V}.
+\end{equation}
+Přepínání výstupního napětí není využito, vývod VSEL je proto připojen k~zemi. Vývod FB2 zůstává nezapojený \cite[kap.~8.4.7 a~9.2.2.1]{datasheet_tps63070}.
+
+Vývod PS/SYNC umožňuje prostřednictvím signálu \texttt{BUCK\_PS} volit mezi vynuceným režimem PWM a~provozem s~povoleným úsporným režimem PFM \cite[kap.~8.5.1]{datasheet_tps63070}.
+
+Zapínání a~vypínání měniče je zajištěno prostřednictvím vstupu EN, který je řízen obvodem LTC2954-1 popsaným v~následující podkapitole.
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
 
 
 % ------------------------------------------------
 % ------------------------------------------------
 \subsection{Řízení zpínání přehrávače pomocí LTC2954ITS8-1}
 \label{teorie_LTC2954ITS8-1}
+Obvod U10 typu LTC2954ITS8-1, dále jen LTC, je napájen pomocí větve \texttt{sys\_power}. Dostává tedy napájení, přestože jsou ostatní části přehrávače, měnič i mikrokontrolér, vypnuté. Díky tomuto zapojení je schopen sledovat stav talčítka SW1 a po dostatečně dlouhém stisknutí prostřednictvím výstupu EN povolí činnost měniče TPS63070.
 
-- LTC2954ITS8-1, dále jen LTC, je napájen pomocí větve \texttt{sys\_power}. Tímpádem dostává napájení, přestože jsou ostatní části přehrávače (TPS měnič, MCU atd) vypnuté. Díky tomuto zapojení je obvod LTC schopen sledovat stav talčítka SW1. Po dostatečně dlouhém stisknutí tlačítka prostřednictvím výstupu EN povolí činnost měniče TPS63070.
+\subsubsection{Doba stisknutí}
 
-- na pin PB (push button) s vnitřním pull-up rezistorem (zůstává zapojený po uvolnění tlačítka) je zapojeno SW1 tlačítko, po stisku je pin PB spojen s GND. Obvod kontroluje jak dlouho stisk trvá, defaultní nastavení dle výrobce je stanoveno na základních 32 ms (bez zapojení kondenzátoru C16), ovšem tato doba je příliž krátká; přehrávač by se mohl jednodušše spustit i při omylném dotyku. Proto byl zvolen čas vhodnější, s připočtením původního času tedy vychází na \[
-t_{\mathrm{zapnutí}}
-\approx32+2116
-\approx2148\,\mathrm{ms}
-\approx2{,}15\,\mathrm{s},
-\] dle vztahu výrobce \[
-C_{\mathrm{ONT}}
-=1{,}56\times10^{-4}\,\frac{\mu\mathrm{F}}{\mathrm{ms}}
-\left(t_{\mathrm{ONT}}-1\,\mathrm{ms}\right).
-\]
-Skutečný čas zapnutí ovlivňují tolerance součástky.
+Tlačítko SW1 je připojeno na vývod PB (\emph{push button}) s vnitřním pull-up rezistorem, který zůstává zapojený i po uvolnění tlačítka. Po stisku je vývod PB spojen se zemí. Obvod kontroluje, jak dlouho stisk trvá, výchozí nastavení bez vnějších kondenzátorů je dle výrobce stanoveno na 32 ms. Tato doba pro zapnutí přehrávače je příliž krátká; přehrávač by se mohl jednodušše spustit i při omylném dotyku, proto dobu zapnutí prodlužuje kondenzátor C16 na vývodu ONT, jeho hodnotu udává vztah výrobce
 
-Pin 5 označený \texttt{INT} oznamuje mikrokontroléru stisk tlačítka prostřednictvím signálu \texttt{LTC\_INT}. Výstup INT je typu open drain, v neaktivním stavu je ve vysoké impedanci a rezistor R29 = 10 kOhm přitahuje signál \texttt{LTC\_INT} k 3,3\,V, STM32 vyhodnocuje tento stav jako logická 1. 
+\begin{equation}
+    C_{\mathrm{ONT}} = 1{,}56 \times 10^{-4}\,
+    \frac{\mu\mathrm{F}}{\mathrm{ms}}
+    \left( t_{\mathrm{ONT}} - 1\ \mathrm{ms} \right).
+    \label{eq:cont}
+\end{equation}
+Pro osazenou hodnotu C16 = 330~nF vychází z~\eqref{eq:cont} doba
+\begin{equation}
+    t_{\mathrm{ONT}} = \frac{0{,}33}{1{,}56 \times 10^{-4}} + 1
+    \approx 2116\ \mathrm{ms},
+    \label{eq:tont}
+\end{equation}
+k~níž se přičítá základní doba 32~ms, takže celková doba stisku pro
+zapnutí činí přibližně
+\begin{equation}
+    t_{\mathrm{zapnutí}} \approx 32 + 2116 = 2148\ \mathrm{ms}
+    \approx 2{,}15\ \mathrm{s}.
+    \label{eq:tzapnuti}
+\end{equation}
+Skutečný čas zapnutí ovlivňují tolerance součástek.
 
-Tlačítko je možné stisknout znovu při zapnutém stavu, avšak stisk je vyhodnocen přibližně po 32 ms. Poté obvod aktivuje výstup INT stažením signálu \texttt{LTC\_INT} k zemi, MCU rozpozná přechod z logické 1 do logické 0. Při tom ale výstup EN zůstává aktivní a měnič nadále zajišťuje napájení přehrávače \cite[s.~6 a~9]{datasheet_ltc2954}. Aby délka stisku 32 ms nezpůsobila nechtěné vypnutí celého přehrávače, může firmware STM32 vyhodnotit a upravit potřebnou délku stisku pro vypnutí, např. znovu na 2,15 s, řešení ve firmware bude dále doplněno v navazující práci. Po přijetí signálu pro vypnutí MCU může například zastavit přehrávání a ztlumit sluchátkový výstup, až poté je signál \texttt{LTC\_KILL} stažen k zemi. Výstup EN je stažen do nízké úrovně, a je zakázána činnost měniče, dokud se znovu přehrávač nezapne. Pro vynucené vypnutí je zde vhodný kondenzátor C15 = 1uF vybraný podle vztahu uvedeného v datasheetu výrobce Linear Technology (dnes Analog Devices) \cite{datasheet_ltc2954}, který nastavuje dobu stisku pro vynucené vypnutí přibližně na 6,5 s. Po uplynutí této doby obvod LTC vypne měnič i bez reakce MCU.
+Vývod INT oznamuje mikrokontroléru stisk tlačítka prostřednictvím signálu \texttt{LTC\_INT}. Výstup INT je typu open drain, v neaktivním stavu je ve vysoké impedanci a rezistor R29 = 10~k$\Omega$ přitahuje signál \texttt{LTC\_INT} k 3,3\,V, mikrokontrolér vyhodnocuje tento stav jako logická 1. 
 
-Kondenzátor C14 na vstupu VIN je blokovací, potlačuje vf rušení a omezuje krátké výkyvy napájecího napětí.
+Tlačítko je možné stisknout znovu při zapnutém stavu, avšak stisk je vyhodnocen již po přibližně 32 ms. Poté obvod aktivuje výstup INT stažením signálu \texttt{LTC\_INT} k zemi, mikrokontrolér rozpozná přechod z logické jedničky do logické nuly. Výstup EN ale přitom zůstává aktivní a měnič nadále zajišťuje napájení přehrávače \cite[s.~6 a~9]{datasheet_ltc2954}. Aby délka stisku 32 ms nezpůsobila nechtěné vypnutí celého přehrávače, může firmware STM32 vyhodnotit a upravit potřebnou délku stisku pro vypnutí, např. znovu na 2,15 s, řešení ve firmware bude dále doplněno v navazující práci. 
+
+Po vyhodnocení pokynu k vypnutí může mikrokontrolér například zastavit přehrávání a ztlumit sluchátkový výstup, až poté je signál \texttt{LTC\_KILL} stažen k zemi. Vývod KILL je k napětí 3,3\,V přitahován rezistorem R30 = 100~k$\Omega$, zůstává tedy neaktivní, dokud jej mikrokontrolér nestáhne. Po jeho aktivaci je výstup EN stažen do nízké úrovně a~činnost měniče je zakázána, dokud se přehrávač znovu
+nezapne.
+Pro vynucené vypnutí slouží kondenzátor C15 = 1~$\mu$F na vývodu PDT, zvolený podle vztahu uvedeného v datasheetu výrobce Linear Technology (dnes Analog Devices) \cite{datasheet_ltc2954}, který nastavuje dobu stisku pro vynucené vypnutí přibližně na 6,5 s. Po uplynutí této doby obvod LTC vypne měnič i bez reakce mikrokontroléru. Zařízení tedy lze vypnout, jestliže fimrware přestane reagovat.
+
+Kondenzátor C14 na vstupu VIN je blokovací, potlačuje vysokofrekvenční rušení a omezuje krátké výkyvy napájecího napětí.
 % ------------------------------------------------
 % ------------------------------------------------
 %-------------------------------------------------
@@ -305,25 +551,79 @@ Kondenzátor C14 na vstupu VIN je blokovací, potlačuje vf rušení a omezuje k
 %-------------------------------------------------
 %-------------------------------------------------
 
+\section{Mikrokontrolér a~jeho zapojení}
+\label{mcu_zapojeni_schema}
+
+Mikrokontrolér U1 typu STM32U575VIT6Q je osazen v~pouzdře LQFP-100 o~rozměrech 14$\times$14~mm s~roztečí vývodů 0,5~mm. Schéma zapojení je uvedeno v příloze \ref{priloha_B_schema} na třetím listu. Mikrokontrolér má několik napájecích vývodů, všechny jsou připojeny k~větvi +3,3\,V. Každý napájecí vývod má vlastní blokovací kondenzátor o~hodnotě 100~nF umístěný co nejblíže vývodu a~k~nim jsou doplněny kondenzátory 10~$\mu$F jako místní zásobníky náboje. Analogové napájení blokují kondenzátory C55 = 1~$\mu$F a~C56 = 100~nF, napájení zálohované domény kondenzátor C51 = 100~nF.
+
+\subsection{Vnitřní spínaný zdroj napájení jádra}
+Zvolený mikrokontrolér umožňuje napájet jádro buď vnitřním lineárním stabilizátorem, nebo vnitřním snižujícím spínaným zdrojem \cite{datasheet_stm32u575}, přičemž druhá možnost je úspornější. Vyžaduje vnější cívku L2 s~indukčností 2,2~$\mu$H připojenou mezi vývod VLXSMPS a~vývody VDD11, u~nichž jsou osazeny kondenzátory C57 a~C58, oba o~hodnotě 2,2~$\mu$F. Smyčka spínaného zdroje je malá a~leží celá v~okolí mikrokontroléru, přesto je potřeba ji při návrhu desky považovat za zdroj rušení.
+
+\subsection{Zdroje hodinových signálů}
+
+
+Pro správnou funkci přehrávače je potřeba zajistit hodinové signály pro jádro mikrokontroléru a~jeho periferie, rozhraní \ac{USB} a~přenos zvukových dat do D/A převodníku. Každá z~těchto částí má odlišné požadavky na kmitočet hodinového signálu. Mikrokontrolér STM32U575 obsahuje tři nastavitelné fázové závěsy (PLL), společně s~děličkami tak umožňují odvodit požadované kmitočty z~jediného zdroje~\cite{datasheet_stm32u575}. Tím je v~navrženém zapojení oscilátor \ac{HSE} s~krystalem o~kmitočtu 16~MHz, připojený k~vývodům PH0 a~PH1 Jeho trojnásobkem lze získat kmitočet 48~MHz potřebný pro rozhraní USB.K ondenzátory C66 a~C67 o~hodnotě 15~pF jsou zatěžovací. Krystal Y2 o~kmitočtu 32,768~kHz připojený k~vývodům PC14 a~PC15 slouží jako \ac{LSE} pro hodiny reálného času. Ty umožňují sledovat datum a~čas i~v~úsporných režimech mikrokontroléru a~jejich údaje lze využít například při vytváření časových značek ukládaných souborů. Kondenzátory C68 a~ C69 jsou opět zatěžovací, o hodnotě 10~pF.
+
+\subsection{Reset, zavaděč a~ladicí rozhraní}
+
+Vývod NRST je blokován kondenzátorem C53 o~hodnotě 100~nF proti zemi a~současně je přiveden na ladicí konektor. Vnitřní pull-up rezistor mikrokontroléru zajišťuje klidovou vysokou úroveň, vnější rezistor není potřeba.
+
+Vývod PH3 u~řady STM32U5 plní funkci BOOT0, je vyveden na pájecí propojku JP1 umožňující jeho spojení s~napájecím napětím a~vstup do systémového zavaděče. V~běžném stavu je úroveň definována rezistorem R31 = 10~k$\Omega$ proti zemi, program se spouští z~pamět Flash. 
+%Pájecí propojka byla zvolena místo tlačítka nebo jumperu, protože se používá výjimečně a~nezabírá tak místo na čelní straně desky.
+
+Ladicí rozhraní je vyvedeno na konektor J6 typu ST STDC14 s~roztečí 1,27~mm, určený pro programátor ST-LINK. Konektor obsahuje signály rozhraní \ac{SWD}, tedy SWDIO a~SWCLK, výstup trasování SWO, signál NRST a~napájení. Navíc jsou na konektor vyvedeny signály \texttt{VCP\_RX} a~\texttt{VCP\_TX} z~vývodů PD9 a~PD8, které tvoří virtuální sériový port (\acs{VCP}\acused{VCP}). Ten umožní během oživování a~vývoje firmware vypisovat diagnostické údaje, aniž by bylo potřeba osazovat další konektor nebo obětovat rozhraní \ac{USB}.
+
+\subsection{Přiřazení vývodů}
+
+Přiřazení vývodů mikrokontroléru k~jednotlivým signálům je uvedeno v příloze \ref{priloha_B_schema}. Vývody byly přiřazeny tak, aby signály jedné periferie ležely na téže straně pouzdra a~aby bylo možné je vést po desce bez křížení. Celá sběrnice paměťové karty využívá proto vývody C a~D na jedné straně pouzdra a~rozhraní SAI vývody portu E na straně přivrácené k~D/A převodníku.
+% ------------------------------------------------
+% ------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------        blok oddělení:)          ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+
+
 \section{Audio řetězec}
 \subsection{D/A převodník PCM5102A}
 \label{dac_pcm5102a}
 
 Stereofonní digitálně analogový převodník PCM5102A, ve schématu a návrhu označován jako U5, je architektury delta-sigma s integorvaným linkovým budičem (výstupní zesilovač posilující signál na linkovou úroveň). 
 
-Převodník je schopen přijímat 16bitová, 24bitová i 32bitová data ve formátu I\textsuperscript{2}S nebo left-justified (oproti I\textsuperscript{2}S u left-justified začíná MSB hned prvním taktem po hraně).
-PCM5102A pracuje se vzorkovacími frekvencemi od 8\,kHz až do 384\,kHz, výrobce uvádí odstup signálu od šumu a~dynamický rozsah 112\,dB (A-vážené, metodika EIAJ) a činitel harmonického zkreslení včetně šumu $-93$\,dB při úrovni $-1$\,dBFS \cite[kap.~6 a~7.5]{datasheet_pcm5102a}.
+Převodník je schopen přijímat 16bitová, 24bitová i 32bitová data ve formátu I\textsuperscript{2}S nebo left-justified (oproti I\textsuperscript{2}S u left-justified začíná \ac{MSB} hned prvním taktem po hraně). PCM5102A pracuje se vzorkovacími frekvencemi od 8\,kHz až do 384\,kHz, výrobce uvádí odstup signálu od šumu a~dynamický rozsah 112\,dB (A-vážené, metodika EIAJ) a činitel harmonického zkreslení včetně šumu $-93$\,dB při úrovni $-1$\,dBFS \cite[kap.~6 a~7.5]{datasheet_pcm5102a}.
 
-Převodník je hardwarově řízený, neobsahuje vnitřní konfigurační registry ani řídicí sběrnici I\textsuperscript{2}C nebo SPI, po které by zmíněné registry nastavovaly \cite[kap.~9.4]{datasheet_pcm5102a}. Konfigurace se tedy provádí úrovněmi na vývodech FMT, FLT, a DEMP pevně dány už během návrhu DPS. Mikrokontrolér nemusí tak inicializovat převodník po zapnutí, stačí jediné jednosměrné datové rozhraní. Protože neobsauje registry, nedokáže digitálně regulovat hlasitost; regulace hlasitosti bude zajištěna ve firmware mikrokontroléru pomocí útlumu PCM vzorků.
+Převodník je hardwarově řízený, neobsahuje vnitřní konfigurační registry ani řídicí sběrnici I\textsuperscript{2}C nebo SPI, po které by zmíněné registry nastavovaly \cite[kap.~9.4]{datasheet_pcm5102a}. Konfigurace se tedy provádí úrovněmi na vývodech FMT, FLT, a DEMP pevně dány už během návrhu DPS. Mikrokontrolér nemusí tak inicializovat převodník po zapnutí, stačí jediné jednosměrné datové rozhraní. Protože neobsauje registry, nedokáže digitálně regulovat hlasitost Regulace hlasitosti bude zajištěna ve firmware mikrokontroléru pomocí útlumu PCM vzorků.
+
 
 \subsubsection{Řízení ztišení výstupu - vývod XSMT}
 Vývod XSMT řídí postupné ztišení a obnovení výstupu. Jakmile mikrokontrolér přepne signál \texttt{DAC\_XSMT} z vysoké úrovně, odpovídající běžnému stavu, do úrovně nízké, tedy do ztišeného stavu, převodník začne výstupní signál utlumovat, a to o 1\,dB na každý vzorek během 104 vzorků. Při opačném přechodu se úroveň zrcadlově obnovuje \cite[kap.~9.3.3]{datasheet_pcm5102a}. Jestliže se uvažuje vzorkovací frekvence 48\,kHz, přechod do ztišeného stavu trvá
 \begin{equation}
     t_{\mathrm{mute}} = \frac{104}{f_s} = \frac{104}{48\,000}
     \approx 2{,}2\,\mathrm{ms}.
-    \label{eq:dac_doba_ztiseni}
+    \label{rovnice_dac_doba_ztiseni}
 \end{equation}
-Po dokončení postupného útlumu podle \eqref{eq:dac_doba_ztiseni} následuje aktivace analogového ztišení výstupu, výrobcem označovaného jako hard analog mute, nastávající přibližně $150\,t_S + 0{,}2$\,ms po přepnutí signálu \texttt{DAC\_XSMT} do nízké úrovně. Protože $t_S = 1/f_s$ je perioda vzorkování, je pro vzorkovací frekvenci 48\,kHz $t_S \approx 20{,}8\,\mathrm{\mu s}$, a tedy
+Po dokončení postupného útlumu podle \eqref{rovnice_dac_doba_ztiseni} následuje aktivace analogového ztišení výstupu, výrobcem označovaného jako \emph{hard analog mute}, nastávající přibližně $150\,t_S + 0{,}2$\,ms po přepnutí signálu \texttt{DAC\_XSMT} do nízké úrovně. Protože $t_S = 1/f_s$ je perioda vzorkování, je pro vzorkovací frekvenci 48\,kHz $t_S \approx 20{,}8\,\mathrm{\mu s}$, a tedy
 \begin{equation}
 \begin{split}
     t_{\mathrm{amute}} &= 150\,t_S + 0{,}2\,\mathrm{ms}
@@ -332,58 +632,58 @@ Po dokončení postupného útlumu podle \eqref{eq:dac_doba_ztiseni} následuje 
     \approx 3{,}125\,\mathrm{ms} + 0{,}2\,\mathrm{ms}
     \approx 3{,}3\,\mathrm{ms}.
 \end{split}
-\label{eq:dac_doba_analog_mute}
+\label{rovnice_dac_doba_analog_mute}
 \end{equation}
 Tvrdé odpojení výstupu nastává přibližně 1,1\,ms po skončení postupného útlumu. Oba časy jsou měřeny od stejného okamžiku. Postupné ztišení je nutné pro potlačení přechodných jevů při zapnutí a vypnutí přehrávání i při změně vzorkovací frekvence mezi skladbami, které by se jinak projevily jako slyšitelné lupnutí.
 
 Jak už z textu vyplývá, mikrokontrolér ovládá vývod XSMT signálem \texttt{DAC\_XSMT}. Současně je vývod rezistorem R35 o hodnotě 100\,k$\Omega$ připojen k zemi. Po resetu nejsou vývody GPIO nakonfigurovány jako výstupy, nacházejí se ve stavu vysoké impedance. Bez rezistoru by signál \texttt{DAC\_XSMT} plaval a převodník by mohl náhodnou úroveň vyhodnotit jako pokyn k obnovení výstupu, aniž by jej mikrokontrolér vydal. Rezistor R35 proto udržuje převodník ve ztišeném stavu do té doby, dokud mikrokontrolér signál aktivně nenastaví. 
 
-\subsubsection{Volba provozního režimu - vývody FMT, FLT, DEMP, SCK}
+\subsubsection{Volba provozního režimu --- vývody FMT, FLT, DEMP, SCK}
 \label{pcm_volba_pracovniho_rezimu}
 
 V navrženém zapojení jsou trvale k zemi připojeny čtyři vývody: FMT, FLT, DEMP a SCK. První tři určují provozní reži převodníku, význam uzemnění vývodu vstupu sériových hodin SCK je popsán v následující podkapitole. 
 
 Čtyři vývody, SCK, FLT, DEMP a FMT, určující provozní režim převodníku jsou v navrženém zapojení trvale připojeny k zemi. Jejich významy jsou podle \cite[kap.~7 a~9.3.2.2]{datasheet_pcm5102a} následující. 
 
-Vývod FMT (16) volí formát datového rozhraní. Nízká úroveň odpovídá dormátu I\textsuperscript{2}S, vysoká úroveň formátu left-justified. Komunikace mezi převodníkem PCM5102A a mikrokontrolérem je realizována pomocí periferie SAI, která formát I\textsuperscript{2}S podporuje, a proto bylo zvoleno trvalé připojení na zem.
+Vývod FMT volí formát datového rozhraní. Nízká úroveň odpovídá dormátu I\textsuperscript{2}S, vysoká úroveň formátu left-justified. Komunikace mezi převodníkem PCM5102A a mikrokontrolérem je realizována pomocí periferie SAI, která formát I\textsuperscript{2}S podporuje, a proto bylo zvoleno trvalé připojení na zem.
 
-Vývod FLT (11) volí typ interpolačního filtru osminásobného převzorkování. Vysoká úroveň odpovídá filtru IIR s nízkou latencí 3,5\,$t_S$, nízká úroveň filtru FIR s normální latencí. Latence není při přehrávání zvukových souborů  kritická, proto byl zvolen filtr
-FIR s~normální latencí. Oba filtry mají shodné hranice propustného
-i nepropustného pásma, filtr FIR však dosahuje o~8\,dB vyššího potlačení
-v nepropustném pásmu, a to $-60$\,dB proti $-52$\,dB u filtru IIR
-\cite[tab.~4 a 7]{datasheet_pcm5102a}. V nepropustném pásmu leží obrazy
-signálu vzniklé převzorkováním, takže jejich hlubší potlačení snižuje
-množství energie mimo audio pásmo, které se dostane na analogový výstup
-a dále do sluchátkového zesilovače. Filtr IIR má naproti tomu výrazně nižší
-zvlnění v propustném pásmu, ±0,0001\,dB proti ±0,02\,dB, tato hodnota je však
-u filtru FIR hluboko pod hranicí slyšitelnosti, a proto nebyla pro volbu
-rozhodující.
+Vývod FLT volí typ interpolačního filtru osminásobného převzorkování. Vysoká úroveň odpovídá filtru \ac{IIR} s nízkou latencí 3,5\,$t_S$, nízká úroveň filtru \ac{FIR} s normální latencí. Latence není při přehrávání zvukových souborů kritická, proto byl zvolen filtr FIR s~normální latencí. 
+% Oba filtry mají shodné hranice propustného
+% i nepropustného pásma, filtr FIR však dosahuje o~8\,dB vyššího potlačení
+% v nepropustném pásmu, a to $-60$\,dB proti $-52$\,dB u filtru IIR
+% \cite[tab.~4 a 7]{datasheet_pcm5102a}. V nepropustném pásmu leží obrazy
+% signálu vzniklé převzorkováním, takže jejich hlubší potlačení snižuje
+% množství energie mimo audio pásmo, které se dostane na analogový výstup
+% a dále do sluchátkového zesilovače. Filtr IIR má naproti tomu výrazně nižší
+% zvlnění v propustném pásmu, ±0,0001\,dB proti ±0,02\,dB, tato hodnota je však
+% u filtru FIR hluboko pod hranicí slyšitelnosti, a proto nebyla pro volbu
+% rozhodující.
 
-Vývod DEMP (10) dovoluje zapnutí korekce de-emphasis. Ta je inverzní k~pre-emphasis, tedy ke~zdůraznění vyšších kmitočtů, které se u~části raných digitálních záznamů uplatňovalo před A/D převodem s~cílem zlepšit odstup signálu od~šumu v~oblasti výšek. U~převodníku PCM5102A se korekce vztahuje pouze na vzorkovací frekvenci 44,1\,kHz. V navrženém zapojení je de-emphasis trvale vypnuta. Správné přehrávání předpokládá signál bez pre-emphasis nebo signál, u něhož již byla odpovídající korekce provedena před předáním vzorků D/A převodníku.
+Vývod DEMP dovoluje zapnutí korekce \emph{de-emphasis}. Ta je inverzní k~\emph{pre-emphasis}, tedy ke~zdůraznění vyšších kmitočtů, které se u~části raných digitálních záznamů uplatňovalo před A/D převodem s~cílem zlepšit odstup signálu od~šumu v~oblasti výšek. U~převodníku PCM5102A se korekce vztahuje pouze na vzorkovací frekvenci 44,1\,kHz. V navrženém zapojení je de-emphasis trvale vypnuta. Správné přehrávání předpokládá signál bez pre-emphasis nebo signál, u něhož již byla odpovídající korekce provedena před předáním vzorků D/A převodníku.
 
 
 \subsubsection{Datové rozhraní}
-Datové rozhraní tvoří tři signály vedené z periferie SAI mikrokontroléru. Jde o signál bitových hodin \texttt{DAC\_BCLK} na vývodu BCK převodníku (13), signál volby kanálů \texttt{DAC\_LRCK} na vývodu LRCK (15) a sériová data \texttt{DAC\_DIN} na vývodu DIN (14). Ve specifikaci rozhraní I\textsuperscript{2}S se tyto tři signály označují jako spojité bitové hodiny, volba slova a sériová data \cite[s.~2]{i2s_spec}. 
+Datové rozhraní tvoří tři signály vedené z periferie SAI mikrokontroléru. Jde o signál bitových hodin \texttt{DAC\_BCLK} na vývodu BCK převodníku , signál volby kanálů \texttt{DAC\_LRCK} na vývodu LRCK a sériová data \texttt{DAC\_DIN} na vývodu DIN. Ve specifikaci rozhraní I\textsuperscript{2}S se tyto tři signály označují jako spojité bitové hodiny, volba slova a sériová data \cite[s.~2]{i2s_spec}. 
 
 Kmitočet bitových hodin je dán vztahem
 \begin{equation}
-    f_{\mathrm{BCK}} = f_s \cdot N_{\mathrm{slot}} \cdot C,
-    \label{eq:dac_bck}
+    f_{\mathrm{BCK}} = f_{vz} \cdot N_{\mathrm{slot}} \cdot C,
+    \label{rovnice_dac_bck}
 \end{equation}
-kde $f_s$ je vzorkovací frekvence, $N_{\mathrm{slot}}$ počet bitů jednoho časového úseku a~$C$ počet kanálů. Pro stereofonní signál, tedy $C = 2$, při vzorkovací frekvenci 48\,kHz a~32bitových úsecích vychází podle~\eqref{eq:dac_bck}
+kde $f_{vz}$ je vzorkovací kmitočet, $N_{\mathrm{slot}}$ počet bitů jednoho časového úseku a~$C$ počet kanálů. Pro stereofonní signál, tedy $C = 2$, při vzorkovacím kmitočtu 48\,kHz a~32bitových úsecích vychází podle~\eqref{rovnice_dac_bck}
 \begin{equation}
     f_{\mathrm{BCK}} = 48\,000 \cdot 32 \cdot 2
     = 3\,072\,000\,\mathrm{Hz} = 3{,}072\,\mathrm{MHz},
-    \label{eq:dac_bck_vypocet}
+    \label{rovnice_dac_bck_vypocet}
 \end{equation}
-což odpovídá hodnotě uvedené výrobcem \cite[tab.~11]{datasheet_pcm5102a}. Součin $N_{\mathrm{slot}} \cdot C$ je v~tomto případě rovný 64, a~proto výrobce tento režim označuje jako 64\,$f_s$.
+což odpovídá hodnotě uvedené výrobcem \cite[tab.~11]{datasheet_pcm5102a}. Součin $N_{\mathrm{slot}} \cdot C$ je v~tomto případě rovný 64, a~proto výrobce tento režim označuje jako 64\,$f_{vz}$.
 
 Dalším signálem běžného zapojení je signál systémových hodin SCK. Ten není v návrhu využit, a vývod SCK je proto napevno připojen k zemi. Převodník proto postupuje následovně: nejprve očekává vnější hodiny, a pokud jsou signály BCK a LRCK platné a vývod SCK zůstává po 16 period signálu LRCK na úrovni země (nízká úroveň), uvede převodník do činnosti vnitřní fázový závěs a systémové hodiny si odvodí ze signálu BCK \cite[kap.~9.3.5.3 a~11.5.2]{datasheet_pcm5102a}. Řešení uvolňuje jeden vývod mikrokontroléru, zjednodušuje propojení a omezuje vedení dalšího vysokofrekvenčního hodinového signálu po desce.
 
 \subsubsection{Nábojová pumpa}
-Převodník obsahuje nábojovou pumpu, vytvářející z napájecího napětí 3,3\,V pomocné napětí přibližně $-3{,}3$\,V na vývodu VNEG (5). Výstupní budič je tak napájen symetricky a signál na výstupech OUTL (6) a OUTR (7) kmitá symetricky kolem země, tedy bez stejnosměrné složky.
+Převodník obsahuje nábojovou pumpu, vytvářející z napájecího napětí 3,3\,V pomocné napětí přibližně $-3{,}3$\,V na vývodu VNEG. Výstupní budič je tak napájen symetricky a signál na výstupech OUTL a OUTR kmitá symetricky kolem země, tedy bez stejnosměrné složky.
 
-Činnost nábojové pumpy vyžaduje dva externí kondenzátory: kondenzátor C22 o hodnotě 2,2\,\textmu F, připojený mezi vývody CAPP (2) a CAPM (4), a C23 o téže hodnotě připojený mezi vývod VNEG (5) a zem nábojové pumpy CPGND (3). Kondenzátor C22 pracuje jako přenosový. V první fázi se C22 nabije z napájecí větve CPVDD, ve druhé fázi předává svůj náboj do záporné větve. Kondenzátor C23 vyhlazuje vytvořené záporné napětí. Obě hodnoty odpovídají typickému zapojení podle výrobce \cite[obr.~33]{datasheet_pcm5102a}. Oba kondenzátory C22 a C23 musí být umístěny v těsné blízkosti převodníku. Delší přívody by zvětšily parazitní indukčnost smyčky, kterou se proudové impulzy uzavírají.
+Činnost nábojové pumpy vyžaduje dva externí kondenzátory: kondenzátor C22 o hodnotě 2,2\,\textmu F, připojený mezi vývody CAPP  a CAPM, a C23 o téže hodnotě připojený mezi vývod VNEG a zem nábojové pumpy CPGND. Kondenzátor C22 pracuje jako přenosový. V první fázi se C22 nabije z napájecí větve CPVDD, ve druhé fázi předává svůj náboj do záporné větve. Kondenzátor C23 vyhlazuje vytvořené záporné napětí. Obě hodnoty odpovídají typickému zapojení podle výrobce \cite[obr.~33]{datasheet_pcm5102a}. Oba kondenzátory C22 a C23 musí být umístěny v těsné blízkosti převodníku. Delší přívody by zvětšily parazitní indukčnost smyčky, kterou se proudové impulzy uzavírají.
 Náboj se v nábojové pumpě přenáší po dávkách, a proto vývod CPVDD (1) odebírá proud také v impulzech. Tyto rychlé proudové odběry pokrývají dva blokovací kondenzátory v napájecí větvi vývodu CPVDD: kondenzátor C28 o hodnotě 100\,nF je umístěn na DPS co nejblíže vývodu CPVDD, a kondenzátor C29 o hodnotě 10\,\textmu F sloužící jako místní zásobník náboje.
 
 \subsubsection{Napájecí větve převodníku}
@@ -411,50 +711,6 @@ Na horní hranici slyšitelného pásma, 20\,kHz, činí útlum článku podle \
     \label{eq:dac_rc_utlum20k}
 \end{equation}
 Článek tak způsobuje na kmitočtu 20\,kHz pokles přenosu přibližně 0,07 dB, amplitudová charakteristika tedy zůstává takřka nedotčena. Nad mezním kmitočtem jeho přenos klesá se strmostí 20\,dB na dekádu. 
-
-
-% typické zapojení podle datasheetu .
-
-% \begin{figure}[htbp]
-%     \centering
-%     \includegraphics[width=0.8\textwidth]{obrazky/PCM5102A_typical_application.png}
-%     \caption{Typické zapojení PCM510x}
-%     \label{fig:PCM5102A_typical_application}
-% \end{figure}
-
-% Obsahuje integrovanou nábojovou pumpu - vytváří záporné napájecí napětí přestože je čip krmen 3,3 V. DAC má pak soustředěný výstup kolem 0V.
-% Ale je zapotřebí přidat kondenzátor mezi CAPP a CAPM piny (2 a 4, používá se pro přenos náboje), a potom ještě jeden mezi VNEG a CPGND piny (5 a 3, filtruje vztvořené záporné napětí).
-
-% PIN 10 DEMP na GND, vypne se tam de-emphasis.
-
-% PIN 11 FLT na GND, takže je použít normální FIR filtr.
-
-% PIN 12 SCK na GND, takže je použít interní PLL bez externího MCLK
-
-% PIN 16 FMT na GND, jde o standardní I2S formát.
-
-% PIN 17 XSMT, připojen na 3,3V.
-
-
-% - Čip využívá Direct Path, nepotřebuje na audio výstupu oddělovací kondenzátory, protože výstup už kmitá kolem nuly (GND). Ale aby toho byl schopen dosáhnout pomocí napětí +3,3 V, musí si vytvořit i záporné napětí -3,3 V (VNEG větev). C22 mezi piny CAPP a CAPM (flying capacitor), má dvě fáze. V první fázi se nabije na 3,3 V, ve druhé fázi se přepne mezi GND a pin VNEG (přelije náboj do záporné větve). - Hodnota převzaná od Texas Instruments.
-
-% - C23 mezi VNEG a CPGND je vyhlazovací kondenzátor záporného napětí, udržuje stabilních -3,3 V vůči zemi. 
-
-% - C24 - analogový výstupní filtr RC
-
-% - C25 - analogový výstupní filtr RC
-
-% - C26 - nízká parazitní indukčnost, odvádí ryché proudové špičky - doporučeno TI
-
-% - C27 - dobrý na pomalejší změny odběru proudu - doporučeno TI
-
-% - C28 (100 nF, potlačuje rychlé rušení vznikající při spínání nábojové pumpy) a C29 (10 uF, stabilizuje 3,3 V napájení) - protože pin CPVDD odebírá proud v pulzech, pulzy mohou vytvoři rušení - hodnoty převzaté z doporučení Texas Instruments.
-
-% - C30 a C 31 - stejně jako u C26 a C27.
-
-% - C32 - filtrace a stabilizace interního LDO (interního napěťového regulátoru, vytářející cca 1,8 V z 3,3 V pro )
-
-% - C33 - filtrace vf 
 
 %-------------------------------------------------
 %-------------------------------------------------
@@ -691,3 +947,248 @@ Výrobce displeje nezveřejňuje rozměrovou dokumentaci, rozteč vývodů, polo
 %-------------------------------------------------
 %-------------------------------------------------
 
+
+
+
+\chapter{Návrh desky plošných spojů a~mechanické řešení}
+Deska plošných spojů byla navržena v~programu KiCad verze 10.0 jako čtyřvrstvá. První vnitřní vrstva (\texttt{In1.Cu}) slouží jako zemní plocha, druhá (\texttt{In2.Cu}) k~rozvodu napájecího napětí 3,3~V. Nejmenší šířka spoje je 0,2~mm. Pro napájecí spoje byly použity šířky od 0,4 do 0,6~mm.
+
+Deska má rozměry $90 \times 60$~mm a~rohy zaoblené s~poloměrem 4~mm. Napájecí část je umístěna u~hrany s~konektorem USB-C, analogová část zvukového řetězce u~protilehlé hrany. Mikrokontrolér se nachází mezi nimi. Cílem tohoto rozmístění je omezit přenos rušení z~napájecí části do analogových obvodů.
+
+Návrh desky a~výrobní podklady jsou uloženy v~elektronické příloze, jejíž obsah uvádí tabulka~\ref{obsah_prilohy}.
+
+Čtyři montážní otvory H1 až H4 o~průměru 3,2~mm umožňují upevnit desku k~distančním sloupkům v~pouzdře pomocí šroubů M3. Pro akumulátor je navržen prostor pod deskou. K~jeho připojení slouží konektor J2 na spodní straně desky.
+
+Vedle displeje jsou na čelní straně umístěna tlačítka SW2 až SW4 pro ovládání přehrávání. Napájení a~hlasitost se ovládají z~boku. V~bočních stěnách pouzdra se počítá také s~otvory pro konektor USB-C, sluchátkový konektor a~kartu microSD.
+
+
+
+
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------        blok oddělení:)          ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%------                                 ----------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+%-------------------------------------------------
+
+
+\chapter{Koncepční návrh architektury}
+
+Tato kapitola navrhuje uspořádání programového vybavení, které bude realizováno v navazující práci. Konkrétní knihovny a konfugurace periferií budou upřesněny při implementaci. 
+
+Navržené členění znázorňuje obr.~\ref{obrazek_architektura}. Vyšší vrstvy budou využívat rozhraní nižších vrstev. Aplikační logika nebude přímo přistupovat k~registrům periferií a~ovladače nebudou rozhodovat o~provozních režimech zařízení. Toto rozdělení by mělo omezit vzájemnou provázanost a~umožnit samostatné ověřování jednotlivých částí.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    x=1mm, y=1mm,
+    font=\sffamily\scriptsize,
+    vrstva/.style = {draw=black!55, fill=black!4, rounded corners=1.2mm,
+                     line width=0.4pt},
+    nazev/.style  = {draw=black!55, fill=black!12, rounded corners=1.2mm,
+                     line width=0.4pt, align=center, text width=17mm,
+                     inner sep=1mm},
+    modul/.style  = {draw=black!70, fill=white, rounded corners=0.8mm,
+                     line width=0.4pt, align=center, inner sep=0.7mm,
+                     minimum height=8mm},
+    m4/.style     = {modul, text width=22.5mm, minimum width=24mm},
+    m6/.style     = {modul, text width=15mm, minimum width=16mm},
+    vlastni/.style= {m6, fill=black!3},
+    hw/.style     = {m6, fill=black!9},
+    prurez/.style = {draw=black!60, fill=black!6, rounded corners=0.8mm,
+                     line width=0.4pt, align=center, inner sep=0.8mm},
+  ]
+
+  \draw[vrstva] (24,80) rectangle (126,92);
+  \draw[vrstva] (24,55) rectangle (126,78);
+  \draw[vrstva] (24,40) rectangle (126,52);
+  \draw[vrstva] (24,14) rectangle (126,38);
+  \draw[vrstva] (24, 0) rectangle (126,12);
+
+  \node[nazev] at (11,86) {Aplikace};
+  \node[nazev] at (11,66.5) {Služby};
+  \node[nazev] at (11,46) {Middleware};
+  \node[nazev] at (11,26) {Ovladače periferií};
+  \node[nazev] at (11, 6) {Hardware};
+
+  % ---------- Aplikace ----------
+  \node[m4] at ( 38.5,86) {Řízení provozních režimů};
+  \node[m4] at ( 63.5,86) {Správa seznamu skladeb};
+  \node[m4] at ( 88.5,86) {Logika přehrávání};
+  \node[m4] at (113.5,86) {Uživatelské rozhraní};
+
+  % ---------- Služby ----------
+  \node[m4] at ( 38.5,72) {Parser WAV};
+  \node[m4] at ( 63.5,72) {Dekodér MP3};
+  \node[m4] at ( 88.5,72) {Správa zvukového bufferu};
+  \node[m4] at (113.5,72) {Řízení hlasitosti};
+  \node[m4] at ( 38.5,61) {Obsluha tlačítek};
+  \node[m4] at ( 63.5,61) {Měření baterie};
+  \node[m4] at ( 88.5,61) {Řízení nabíjení};
+  \node[m4] at (113.5,61) {Vykreslování na displej};
+
+  % ---------- Middleware ----------
+  \node[m4] at ( 38.5,46) {FatFS};
+  \node[m4] at ( 63.5,46) {USB Device\\UAC 1.0};
+  \node[m4] at ( 88.5,46) {USB Device\\MSC};
+  \node[m4] at (113.5,46) {Composite builder};
+
+  % ---------- Ovladače: knihovna HAL ----------
+  \node[m6] at ( 34.33,32) {SDMMC1};
+  \node[m6] at ( 51.00,32) {SAI1};
+  \node[m6] at ( 67.67,32) {GPDMA1};
+  \node[m6] at ( 84.33,32) {SPI1};
+  \node[m6] at (101.00,32) {ADC4};
+  \node[m6] at (117.67,32) {RCC, GPIO, EXTI};
+
+  % ---------- Ovladače: vlastní ----------
+  \node[vlastni] at ( 34.33,20) {SH1106};
+  \node[vlastni] at ( 51.00,20) {PCM5102A XSMT};
+  \node[vlastni] at ( 67.67,20) {TPA6111A2 SHDW};
+  \node[vlastni] at ( 84.33,20) {BQ24074};
+  \node[vlastni] at (101.00,20) {LTC2954};
+  \node[vlastni] at (117.67,20) {TPS63070 PS};
+
+  % ---------- Hardware ----------
+  \node[hw] at ( 34.33,6) {microSD karta};
+  \node[hw] at ( 51.00,6) {PCM5102A};
+  \node[hw] at ( 67.67,6) {TPA6111A2D};
+  \node[hw] at ( 84.33,6) {OLED SH1106};
+  \node[hw] at (101.00,6) {tlačítka};
+  \node[hw] at (117.67,6) {napájecí obvody};
+
+  % ---------- průřezové mechanismy ----------
+  \node[prurez, rotate=90, minimum width=78mm, minimum height=7mm]
+       at (132,53) {Přerušení: SAI, EXTI, USB};
+  \node[prurez, rotate=90, minimum width=78mm, minimum height=7mm]
+       at (141,53) {Přenosy DMA: SDMMC1, SAI1};
+
+\end{tikzpicture}
+\caption[Vrstvová architektura programového vybavení]%
+        {Navržená vrstvová architektura programového vybavení. Volání
+         probíhají směrem dolů, odezva hardwaru směrem vzhůru
+         prostřednictvím přerušení. V horní řadě ovladačů jsou periferie
+         obsluhované knihovnou STM32 HAL, ve spodní řadě vlastní ovladače
+         součástek na desce. Obsluha přerušení a přenosy DMA procházejí
+         vrstvami napříč, a jsou proto zakresleny samostatně.}
+\label{obrazek_architektura}
+\end{figure}
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+
+\paragraph{Ovladače periferií}
+Základem by měly být ovladače STM32 HAL pro SDMMC1 ve čtyřbitovém režimu, SAI1 v režimu master vysílače, dále pak GPDMA1, SPI1, ADC4, USB OTG FS, obsluha hodin, vnější přerušení a vstupně-výstupní vývody. Inicializaci periferií bude provedeno pomocí nástroje STM32CubeMx. 
+
+DOPSAT TOTOTOTOTOTOTOTOTTO
+% U PCM5102A se počítá s hardwarovým, pevně daným nasatavením vývodů FMT, FLT a DEMP a programovým ovládáním XSMT. Spolu s vývodem SHUTDOWN zesilovače TPA6111A2D
+
+
+\paragraph{Middleware.} Pro přístup k souborům na kartě se zvačuje knihovna FatFs. Jelikož má rozhraní USB současně poskytovat zvukovou třídu UAC 1.0 rychlosti Full-Speed a zároveň třídu velkokapacitního úložiště MSC, nabízí se konkrétní modul \texttt{CompositeBuilder} knihovny STM32 USB Device~\cite{st_usb_device_mw}.
+
+Před zpřístupněním paměťové karty počítači přes USB MSC bude zapotřebí aby přehrávač uzavřel otevřené soubory a~dočasně odpojil souborový systém z~knihovny FatFs. Mikrokontrolér bude poté zajišťovat čtení a~zápis na kartu podle požadavků počítače, zatímco místní přehrávání z~karty bude pozastaveno. Tím se předejde současné správě souborového systému počítačem a~přehrávačem. Po ukončení režimu USB úložiště se souborový systém znovu připojí ke knihovně FatFs a~bude možné obnovit přehrávání z~karty.
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+%--------                            maly                           -------
+%--------                      BLOK ODDELENI                        -------
+%--------                                                           -------
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+- každá vrstva zyužívá váhradně vrstvy bezprostředně pod sebou
+
+- aplikační vrstva nemůže přistupovat k registům periferií, ovladače nemohou rozhodovat o tom, jak se zařízení bude chovat. 
+
+- omezení vzájemné provázanosti
+
+- umožnění samostatného testování/ověřování - dekodér lze otestovat nad daty načtenými z paměti bez přítomnosti SD karty, ovladač displeje lze oživit nezávisle na zbytku programu. 
+
+- jak pro přehrávání? - 2MB Flash pamět SMT32, krátký MP3 soubor se v C převede na pole, do programové paměti jde jako const uint8\_t ? 10 sekund skladby při 128 kbit/s = 160 kB, vejde se do 2 MB flash paměti. testovací main() bude volat dekodér s ukazatelem do flash paměti místo do bufferu (plněný z karty, obejde se tak karta).
+
+- ale zbytek je stejný, DMA, SAI, převodník i zesilovač jsou pořád v cestě. dekodér se dá vynechat pokud se nahraje čistý sinus a kontroluje se jestli vůbec tam zvuk je na výstupu
+
+- jak pro ukazování obrazu ? ovladač SH1106, obrazová paměť 1kB v RAM a nějaké funkce na odeslání (ne moc velké). testovací main() bude obsahovat jenom inicializaci hodin, SPI1 a inicializaci displeje, vyplnění displeje nápisem (např). ale žádné FatFs nebo usb nebo zvuk. obraz lze oživit rychleji než zbytek celého audiozařízení.
+-- podmíněný překlad \#ifdef TEST\_DISP v main()
+
+2 výjimky - obsluha přerušení a přenosy DMA - protože spojují hardware s datovými strukturami ve vrstě služby, jsou zakresleny samostatně
+
+---- ovladače periferií
+
+- ovladače se dělí na dvě skupiny, první jsou periferie mikrokontroléru ovládané/obsluhované knihovnou STM32 HAL, inicializační kód je pro ně generován pomocí SMT32CubeMx - takže řadič paměťové karty, SDMMC1 v 4-bit režimu, sériové audiorozhraní SAI1 pracující jaok řídící zařízení, řadič pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí akumulátoru, dále obnovy hodin, vstupně výstupní vývody...
+
+- druhou skupinou jsou vlastní ovladače součástek osazených na desce. Většina použitých obvodů nemá řídící sběrnice a řídí se pouze logickými úrovněmi na vývodech - high nebo low. úkoly? zapouzdření pořadí a časování operací na kterých závisí správná funkčnost především analogové časi
+
+- převodník PCM5102A je konfigurován statickými úrovněmi na FMT FLT a DEMP, programově se bude ovládat pouze vývod XSMT - tím se převodník utišuje, to už víme z textu
+
+- zesilovač TPA6111A2D se ovládá vývodem SHUTDOWN --> důležité bude pořadí těchto dvou signálů - 
+
+
+- ovladač dispeje = SH1106 adresuje zobrazovací paměť po stránkách o výšce 8 bodů - vnitřní paměť ješirší než pouřiyý panel - bude zapotřebí posunout počátek ve vodorovném směru - ale to je schováno do vresty služeb
+
+--- Middleware -------
+- přistup k souborovému systému bude zajišťovat knihovna FatFs - jako součást STM32Cube - pracuje nad blokovým rozhraním karty - vyšší vrstvy proto mohou používat běžné souborové operace
+
+- ROZHRANÍ USB poskytuje 2 třídy současně - zvuková třída a třída velkokapacitního úložiště --> composite Device
+- knihovna SMT32 USB Device obsahuje modul \texttt{CompositeBuilder}, CubeMx ale konfiguraci složeného zařízení nepodporuje a soubory daných tříd se budou muset do programu připojit ručně
+
+- USB device UAC 1.0 rozhraní mikrokontroléru pracuje v plné rychlosti --> je podporována operačními systémy bez nutnosti instalovat specifické ovladače.
+
+----- služby
+- pracují s daty, ale nerozhodují o chování zařízení jako celku
+
+- zpracování WAV souboru --> přečtení hlavičky RIFF, nalezení bloku fmt a odečtení vzorkovací frekvence, počtu kanálů a bitovou hloubku podle tabulky
+- u nekomprimovaného PCM se jedná o posloupnost vzorků - pouze se budou kopírovat do zvukového bufferu
+
+- MP3 dekódování vyžaduje samostatný dekodér, standardně se využívá dekodér HELIX, pracující v pevné řádové čásrce ----- nároky cca 20 kB RAM paměti pro vnitřní stavy, 8 kB pro výstupní buffer a 30 kB programovací paměti. výpočetní náročnost tedy 15 Mhz jádra cortex m4 pro stereofonní signál s datovým tokem 128 kbit/s. při zvoleném taktu 64 Mhz to tak zabíra více než 1/4 dostupného výkonu. 
+
+- správa zvukového bufferu - ten bude rozdělen na 2 poloviny - jednu vyřítá řadič DMA a druhou doplňuje dekodér. Velikost jedné poloviny bude volena tak, aby odpovídala jednomu kódovacímu rámci = 1152 vzorků na kanál. při 16 bit a 44,1 kHz vz f to odpovídá 26,1 ms pro jednu polovinu bufferu
+
+- obsluha tlačítek bue obsahovat softwarové odstranění zákmitů, tačítka nejsou vybavena obvodovým ošetřením. bude se rozlišovat krátký a dlouhý stisk. - jedno tlačítko tak bude moct mít dvě funkce\dots
+
+- měření napětí akumulátoru bude využívat převodník ADC4 s odporovým děličem. 
+
+
+
+--- aplikační vrstva
+- rozhoduje o chovní zařízení - správa provozních režimů - podle stavu signálu VBUS\_DET bude rozhodovat mezi samostatným přehrávačem nebo mezi zažízením připojeného k počítači. 
+
+- bude obsahovat správu seznamu skladeb, stavovou logiku prehravani a obsluhu uzivatel. rozhrani, ale ani jeden blokk sm o sobe nebude pristupovat k periferiim
+
+------obsluha preruseni a prenosy DMA
+
+- zukova data se mezi periferiemi a pameti přenáší výhradně řadičem DMA
+
+- řadič GPDMA1 bude pro výstup zvuku nakonfigurován v kruhovém režimu s vázaným seznamem - po dokončení jedné poloviny bufferu pokračuje bez zásahu programu na druhou polovinou bufferu a pak se vrací na začátek. 
+
+- přenos dat SAI1 probíhá nepřetržitě i v případě pokud je jádro zaměstnáno jinou činností. 
+
+- Přerušení od SAI pouze nastaví příznak že se uvolnila jedna polovina bufferu, dekódování probíhá v hlavní smyčce, ne v přerušení. 
+
+- další přerušení jsou stisky jednotlivých tlačítek
+
+- nebo změna stavu (detekce) paměťové karty, nebo událost na rozhraní USB - nebo ještě signál z obvodu vypínače
+
+- budou mít nižší prioritu - opoždění o jednotky milisekund nemá vliv na reprodukci.

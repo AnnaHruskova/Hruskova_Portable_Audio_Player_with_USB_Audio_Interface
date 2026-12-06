@@ -4487,86 +4487,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "VLXSMSP uzel DALEKO OD DAC analog. signálů a sluch. zesilovače"
-		(exclude_from_sim no)
-		(at 201.168 6.858 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "02fcdfbf-f9b8-415d-816d-55a387bec814")
-	)
-	(text "L2 co neblíže MCU, krátký spínací spoj do VLXSMPS"
-		(exclude_from_sim no)
-		(at 94.488 5.588 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "1ed256ee-1900-401d-a2c4-f5bab1619465")
-	)
-	(text "stíněná cívka"
-		(exclude_from_sim no)
-		(at 54.102 16.256 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "25c5f643-4fc6-4f11-8734-45063d717b0c")
-	)
-	(text "C59 blízko MCU"
-		(exclude_from_sim no)
-		(at 133.3231 1.2397 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "4b1c530a-f9e0-4641-ac00-9c41e4184f18")
-	)
-	(text "low ESR, ESR <1 ohm, keramické"
-		(exclude_from_sim no)
-		(at 232.918 19.812 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "5f448b5e-2181-4c08-b3c1-e62720dc6bc3")
-	)
-	(text "out, open drain"
-		(exclude_from_sim no)
-		(at 145.542 122.174 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "788f04c6-2413-4cc9-8b0d-6656ef58358e")
-	)
-	(text "VDD11 kondenzatory blizko (C57, C58)"
-		(exclude_from_sim no)
-		(at 91.186 1.778 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "caf73a19-05be-4822-8d17-ebda8a802709")
-	)
-	(text "cívka L = 2.2 uH +-20%, L I_SAT > 0,5 A, L DCR < 200m ohm"
-		(exclude_from_sim no)
-		(at 86.106 14.478 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "ec919d92-8fd8-494b-99d9-fcf78b6806e3")
-	)
 	(junction
 		(at 81.28 25.4)
 		(diameter 0)
@@ -8561,7 +8481,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "STM32U575VITxQ"
+		(property "Value" "STM32U575VIT6Q"
 			(at 98.6633 180.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8596,6 +8516,28 @@
 			)
 		)
 		(property "Description" "STMicroelectronics Arm Cortex-M33 MCU, 2048KB flash, 786KB RAM, 160 MHz, 1.71-3.6V, 79 GPIO, LQFP100"
+			(at 93.98 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "STM32U575VIT6Q"
+			(at 93.98 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "STMicroelectronics"
 			(at 93.98 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -9678,7 +9620,18 @@
 				)
 			)
 		)
-		(property "MPN" "FC-135R 32.768KA-AC"
+		(property "MPN" "FC-135R 32.7680KA-AC"
+			(at 193.04 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Seiko Epson"
 			(at 193.04 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -10648,7 +10601,7 @@
 				)
 			)
 		)
-		(property "MPN" "16 MHz, 3225, CL 10 pF, +-20 ppm (doplnit konkrétní)"
+		(property "MPN" "ABM8-16.000MHZ-10-1-U-T"
 			(at 193.04 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -10659,18 +10612,7 @@
 				)
 			)
 		)
-		(property "Poznamka" "CL krystalu musí odpovídat C66/C67"
-			(at 193.04 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "Abracon"
 			(at 193.04 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -11518,7 +11460,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "20021121-00014C4LF"
 			(at 251.46 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -11529,7 +11471,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "Amphenol ICC"
 			(at 251.46 119.38 0)
 			(hide yes)
 			(show_name no)

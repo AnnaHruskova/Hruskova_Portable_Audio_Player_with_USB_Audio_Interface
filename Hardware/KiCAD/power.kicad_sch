@@ -4533,26 +4533,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "neosazovat pokud NTC je \nna baterii"
-		(exclude_from_sim no)
-		(at 242.824 96.012 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "392e0cdd-19f6-4612-a5aa-e6f36bee7674")
-	)
-	(text "default 32 ms ONT\njinak 6,4s pro 1uF kondenzátor ke GND"
-		(exclude_from_sim no)
-		(at 318.77 177.546 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "5657616d-9284-4cf0-8e8b-0a2ac0501cf0")
-	)
 	(junction
 		(at 231.14 110.49)
 		(diameter 0)
@@ -5470,6 +5450,16 @@
 			(type default)
 		)
 		(uuid "437507a4-c763-4945-bbc4-5d266f4b8622")
+	)
+	(wire
+		(pts
+			(xy 308.61 120.65) (xy 308.61 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "439d0830-7483-45e4-9ab1-10fd1d6efa09")
 	)
 	(wire
 		(pts
@@ -6663,6 +6653,16 @@
 	)
 	(wire
 		(pts
+			(xy 308.61 134.62) (xy 308.61 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c950089c-2676-4f93-9acc-0d6242d77e15")
+	)
+	(wire
+		(pts
 			(xy 273.05 181.61) (xy 278.13 181.61)
 		)
 		(stroke
@@ -7180,6 +7180,16 @@
 			(justify right bottom)
 		)
 		(uuid "33ac085a-56ca-4d21-8586-97d4b448311c")
+	)
+	(label "BAT_CELL_N"
+		(at 308.61 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3669d6ed-8fdb-438c-9a92-ff0945dc2a0e")
 	)
 	(label "DW_OC"
 		(at 345.44 111.76 270)
@@ -7728,7 +7738,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "0dce936f-663b-402d-a248-1ce56388bc62")
 		(property "Reference" "R11"
 			(at 259.842 95.25 0)
@@ -8101,7 +8111,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Analog Devices"
+		(property "Manufacturer" "Analog Devices (Linear Technology)"
 			(at 260.35 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -8767,7 +8777,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Tageo"
+		(property "Manufacturer" "Yageo"
 			(at 58.42 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -10211,7 +10221,7 @@
 				)
 			)
 		)
-		(property "Value" "TPD2E2U06DRL"
+		(property "Value" "TPD2E2U06"
 			(at 104.648 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11325,7 +11335,18 @@
 				)
 			)
 		)
-		(property "MPN" "LED 0805 oranžová (doplnit)"
+		(property "MPN" "KP-2012SECK"
+			(at 123.19 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Kingbright"
 			(at 123.19 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -11543,6 +11564,83 @@
 			(project "bc_prace"
 				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/45aec157-4f4d-4aa3-8b3f-1a09ba082fae"
 					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 308.61 138.43 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "72497617-9707-4489-8b85-0191c31b34a1")
+		(property "Reference" "#PWR0206"
+			(at 308.61 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 308.61 143.002 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 308.61 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 308.61 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 308.61 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "121a8d25-dad3-43f9-900f-52a43e41f719")
+		)
+		(instances
+			(project "bc_prace"
+				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/45aec157-4f4d-4aa3-8b3f-1a09ba082fae"
+					(reference "#PWR0206")
 					(unit 1)
 				)
 			)
@@ -11943,6 +12041,110 @@
 			(project "bc_prace"
 				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/45aec157-4f4d-4aa3-8b3f-1a09ba082fae"
 					(reference "#PWR033")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 308.61 130.81 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(fields_autoplaced yes)
+		(uuid "7e93bf34-79cc-4ff1-942c-8b6885856747")
+		(property "Reference" "R45"
+			(at 311.15 129.5399 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0"
+			(at 311.15 132.0799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 306.832 130.81 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 308.61 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 308.61 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC1206JR-070RL"
+			(at 308.61 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 308.61 130.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1a8585d6-3639-4c33-a63c-055d1c49aa14")
+		)
+		(pin "2"
+			(uuid "4687f950-8c75-4da8-9020-a54e6bb0683a")
+		)
+		(instances
+			(project "bc_prace"
+				(path "/db74a520-5f8d-46f6-9928-2225bcffa33d/45aec157-4f4d-4aa3-8b3f-1a09ba082fae"
+					(reference "R45")
 					(unit 1)
 				)
 			)
@@ -13273,7 +13475,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "BQ24074RGTR"
 			(at 208.28 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -13284,7 +13486,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "Texas Instruments"
 			(at 208.28 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -14177,6 +14379,17 @@
 				)
 			)
 		)
+		(property "Manufacturer" "GCT"
+			(at 48.26 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "B7"
 			(uuid "025690d5-7c12-4e9a-b75d-7ace3431450c")
 		)
@@ -14771,7 +14984,7 @@
 				(justify bottom)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TPS63070RNMR"
 			(at 102.87 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -14782,7 +14995,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "Texas Instruments"
 			(at 102.87 199.39 0)
 			(hide yes)
 			(show_name no)
@@ -15428,7 +15641,18 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RC0603FR-073K16L"
+			(at 194.31 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
 			(at 194.31 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -15909,7 +16133,7 @@
 				)
 			)
 		)
-		(property "MPN" "DW01A"
+		(property "MPN" "DW01A-G"
 			(at 342.9 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -16745,7 +16969,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL21B475KOFNNWE"
+		(property "MPN" "CL21A106KAYNNNE"
 			(at 227.33 74.93 0)
 			(hide yes)
 			(show_name no)

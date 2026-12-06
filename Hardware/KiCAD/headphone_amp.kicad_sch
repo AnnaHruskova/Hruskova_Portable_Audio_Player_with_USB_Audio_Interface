@@ -1698,46 +1698,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "velikost výstupních kondenzátorů závisí na impedanci slcuhátek\n"
-		(exclude_from_sim no)
-		(at 193.548 144.018 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "991f5503-7317-4313-ac50-e66d09ba524a")
-	)
-	(text "potřeba sériového vazebního kondenzátoru pro každý IN"
-		(exclude_from_sim no)
-		(at 57.658 94.996 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "a573374b-a8a4-42e1-af5f-7b50886ac7c2")
-	)
-	(text "R25 zpětná vazba"
-		(exclude_from_sim no)
-		(at 87.884 100.33 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "aaab6145-a558-4793-8e69-995a69f39d7a")
-	)
-	(text "C37 co nejblíže pouzdru"
-		(exclude_from_sim no)
-		(at 174.752 99.822 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "e9738644-f7f7-4815-aa0d-98246844b6db")
-	)
 	(junction
 		(at 194.31 121.92)
 		(diameter 0)
@@ -2494,6 +2454,28 @@
 				)
 			)
 		)
+		(property "MPN" "TPA6111A2DR"
+			(at 115.57 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 115.57 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "e67a2a99-a561-4603-9a48-80f00093307f")
 		)
@@ -2604,17 +2586,6 @@
 			)
 		)
 		(property "Manufacturer" "KEMET"
-			(at 106.68 105.41 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C696809"
 			(at 106.68 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -2986,17 +2957,6 @@
 				)
 			)
 		)
-		(property "LCSC" "C20182914"
-			(at 133.35 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "S"
 			(uuid "2cd210da-f14d-458a-aca9-8bc14de11895")
 		)
@@ -3205,17 +3165,6 @@
 				)
 			)
 		)
-		(property "LCSC" "C696809"
-			(at 215.9 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "59a070ab-9f72-4494-94c3-442e16fbb7ed")
 		)
@@ -3365,6 +3314,28 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 243.84 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "GRM21BR71C225KA12L"
+			(at 243.84 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
 			(at 243.84 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -3969,7 +3940,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TPD2E1B06DRLR"
 			(at 160.02 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -3980,7 +3951,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "Texas Instruments"
 			(at 160.02 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -4625,6 +4596,17 @@
 			)
 		)
 		(property "MPN" "BLM21PG221SN1D"
+			(at 200.66 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata"
 			(at 200.66 57.15 0)
 			(hide yes)
 			(show_name no)
