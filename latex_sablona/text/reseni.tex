@@ -30,7 +30,7 @@ Pojem kodek (\emph{codec}, zkratka z~\emph{coder--decoder}) se v~oblasti digitá
 \section{Kvantování a kvantizační chyba}
 \label{section_kvantovani}
 
-Vzorkování v čase samo o sobě do signálu chybu nevnáší, jestliže je splněna podmínka \eqref{rovnice_nyquist}. Avšak dalším krokem zpracování analogového signálu do digitální podoby je kvantování amplitudy, neboli přiřazení jedné konečné diskrétní hodnoty spojité hodnotě vzorku. Princip je pro rozlišení dvou bitů naznačen na obrázku~\ref{obr:kvantovani_princip}.
+Vzorkování v čase samo o sobě do signálu chybu nevnáší, jestliže je splněna podmínka \eqref{rovnice_nyquist}. Avšak dalším krokem zpracování analogového signálu do digitální podoby je kvantování amplitudy, neboli přiřazení jedné konečné diskrétní hodnoty spojité hodnotě vzorku. Princip je pro rozlišení dvou bitů naznačen na obrázku~\ref{obr:kvantovani_princip}. Prázdné kroužky vyznačují skutečné hodnoty vzorků spojitého signálu, plné body jim přiřazené kvantizační úrovně. Svislá vzdálenost mezi nimi je kvantizační chyba.
 
 \begin{figure}[htbp]
     \centering
@@ -57,14 +57,11 @@ Vzorkování v čase samo o sobě do signálu chybu nevnáší, jestliže je spl
             \draw[red,thick,fill=white] (\xx,\vv) circle (1.6pt);
         }
     \end{tikzpicture}
-    \caption{Kvantování signálu do čtyř úrovní (rozlišení 2~bity). Prázdné
-        kroužky vyznačují skutečné hodnoty vzorků spojitého signálu, plné body
-        jim přiřazené kvantizační úrovně; svislá vzdálenost mezi nimi je
-        kvantizační chyba.}
+    \caption{Kvantování signálu do čtyř úrovní (rozlišení 2~bity).}
     \label{obr:kvantovani_princip}
 \end{figure}
 
-Tento krok je nevratný a do zpracovaného signálu přináší kvantizační chybu. Kvantovaný signál lze zapsat jako součet vstupního signálu a~kvantizační chyby, $u_\mathrm{q}(t) = u(t) + e(t)$, přičemž průběh chyby $e(t)$ má charakter pilové funkce vstupního signálu~\cite{kadlec2003}. Tento průběh je pro signál z~obrázku~\ref{obr:kvantovani_princip} vykreslen na obrázku~\ref{obr:kvantizacni_chyba}. Je-li přiřazená kvantizační úroveň vyšší než okamžitá hodnota původního signálu, je kvantizační chyba kladná, v~opačném případě záporná.
+Tento krok je nevratný a do zpracovaného signálu přináší kvantizační chybu. Kvantovaný signál lze zapsat jako součet vstupního signálu a~kvantizační chyby, $u_\mathrm{q}(t) = u(t) + e(t)$, přičemž průběh chyby $e(t)$ má charakter pilové funkce vstupního signálu~\cite{kadlec2003}. Tento průběh je pro signál z~obrázku~\ref{obr:kvantovani_princip} vykreslen na obrázku~\ref{obazek_kvantizacni_chyba}. Je-li přiřazená kvantizační úroveň vyšší než okamžitá hodnota původního signálu, je kvantizační chyba kladná, v~opačném případě záporná.
 
 Kvantizační úrovně jsou u~rovnoměrného kvantování, které se používá v~lineární pulzně kódové modulaci, od~sebe vzdáleny o~konstantní kvantizační krok $q$. Pro převodník s~rozlišením $N$ bitů a~vstupním rozsahem $U_\mathrm{FS}$ (z~anglického \emph{full scale}) platí
 \begin{equation}
@@ -157,49 +154,54 @@ kde $B$ je šířka pásma užitečného signálu. Celkový výkon kvantizační
 \end{equation}
 což odpovídá zlepšení přibližně o~3~dB na každé zdvojnásobení vzorkovacího kmitočtu~\cite{ad_mt001}. Zbývající šum nad~horní hranicí užitečného pásma odstraní rekonstrukční filtr.
 
-Samotné převzorkování je však málo účinné. Zlepšení o~3~dB odpovídá pouze polovině bitu, takže zisk jednoho bitu vyžaduje čtyřnásobný vzorkovací kmitočet~\cite{aziz1996}. Převodníky delta-sigma proto převzorkování doplňují o~tvarování kvantizačního šumu. Kvantizátor je vložen do~zpětnovazební smyčky s~integrátorem podle obrázku~\ref{obr:delta_sigma}; na~vstup integrátoru je přiváděn rozdíl vstupního signálu a~analogové verze výstupu. Pro modulátor prvního řádu platí
-\begin{equation}
-    Y(z) = z^{-1} X(z) + \left(1 - z^{-1}\right) E(z),
-    \label{rovnice_ntf}
-\end{equation}
-kde $E(z)$ je obraz kvantizační chyby~\cite{aziz1996}. Užitečný signál tedy prochází pouze zpožděný o~jednu periodu vzorkování, zatímco na~kvantizační chybu působí přenos $1-z^{-1}$, který ji na~nízkých kmitočtech potlačuje a~přesouvá k~vyšším kmitočtům. Odstup signálu od~šumu v~užitečném pásmu se proto u~modulátoru prvního řádu zlepší o~9~dB a~u~modulátoru druhého řádu o~15~dB na~každé zdvojnásobení činitele převzorkování, což odpovídá zisku 1,5~bitu, respektive 2,5~bitu rozlišení~\cite{aziz1996}.
+Pro zvýšení efektivního rozlišení o jeden bit je potřeba čtyřnásobně zvýšit vzorkovací kmitočet, převodníky delta-sigma využívají proto také tvarování kvantizačního šumu. Pomocí zpětné vazby je šum na nižších kmitočtech potlačen a jeho výkon je přesunut do oblasti vysokých kmitočtů. Tam je pak lze potlačit filtrem.
+Při zdvojnásobení činitele převzorkování se tak (pro ideální modulátor) zlepší odstup signálu od šumu v užitečném pásmu o přibližně 9\,dB. U modulátoru druhého řádu se zlepšuje až o 15\,dB \cite{aziz1996}.
 
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[>=latex,line width=0.7pt]
-        % bloky
-        \draw (2.7,-0.5) rectangle (4.5,0.5);
-        \node at (3.6,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
-        \node[font=\small] at (3.6,-0.85) {integrátor};
-        \draw (5.6,-0.5) rectangle (7.2,0.5);
-        \draw[line width=0.5pt] (6.0,-0.28) -- (6.2,-0.28) -- (6.2,-0.09)
-            -- (6.4,-0.09) -- (6.4,0.1) -- (6.6,0.1) -- (6.6,0.29) -- (6.8,0.29);
-        \node[font=\small] at (6.4,-0.85) {kvantizátor};
-        \draw (3.9,-2.1) rectangle (5.3,-1.3);
-        \node at (4.6,-1.7) {D/A};
-        % součtový uzel
-        \draw (1.5,0) circle (0.24);
-        \node[font=\small] at (1.17,0.33) {$+$};
-        \node[font=\small] at (1.17,-0.38) {$-$};
-        % přímá cesta
-        \draw[->] (0.3,0) node[left]{$x(n)$} -- (1.26,0);
-        \draw[->] (1.74,0) -- (2.7,0);
-        \draw[->] (4.5,0) -- (5.6,0);
-        \draw[->] (7.2,0) -- (8.9,0) node[right]{$y(n)$};
-        % zpětná vazba
-        \fill (8.0,0) circle (1.4pt);
-        \draw (8.0,0) -- (8.0,-1.7);
-        \draw[->] (8.0,-1.7) -- (5.3,-1.7);
-        \draw[->] (3.9,-1.7) -- (1.5,-1.7) -- (1.5,-0.24);
-    \end{tikzpicture}
-    \caption{Modulátor delta-sigma prvního řádu. Na vstup integrátoru je
-        přiváděn rozdíl vstupního signálu a~analogové verze výstupu, kvantizační
-        chyba se při analýze modeluje jako aditivní šum. Zpracováno podle
-        \cite{aziz1996}.}
-    \label{obr:delta_sigma}
-\end{figure}
+Pomocí kombinace převzorkování a tvarování šumu lze dosáhnout vysokého rozlišení i při použití kvantizátoru s malým počtem úrovní. Zvolený převodník PCM5102A v této práci využívá zmíněný delta-sigma modulátor a jeho interpolační filtr umožňuje až osminásobné zvýšení vzorkovacího kmitočtu \cite[kap.~9.3.4.1]{datasheet_pcm5102a}.
 
-Takto tvarovaný šum leží mimo pásmo užitečného signálu a~odstraní jej výstupní filtr. Právě tento princip umožňuje dosáhnout rozlišení přes 20~bitů s~kvantizátorem o~malém počtu úrovní. Převodník PCM5102A použitý v~této práci je tohoto typu, jeho interpolační filtr pracuje s~osminásobným převzorkováním.
+% Samotné převzorkování je však málo účinné. Zlepšení o~3~dB odpovídá pouze polovině bitu, takže zisk jednoho bitu vyžaduje čtyřnásobný vzorkovací kmitočet~\cite{aziz1996}. Převodníky delta-sigma proto převzorkování doplňují o~tvarování kvantizačního šumu. Kvantizátor je vložen do~zpětnovazební smyčky s~integrátorem podle obrázku~\ref{obr:delta_sigma}; na~vstup integrátoru je přiváděn rozdíl vstupního signálu a~analogové verze výstupu. Pro modulátor prvního řádu platí
+% \begin{equation}
+%     Y(z) = z^{-1} X(z) + \left(1 - z^{-1}\right) E(z),
+%     \label{rovnice_ntf}
+% \end{equation}
+% kde $E(z)$ je obraz kvantizační chyby~\cite{aziz1996}. Užitečný signál tedy prochází pouze zpožděný o~jednu periodu vzorkování, zatímco na~kvantizační chybu působí přenos $1-z^{-1}$, který ji na~nízkých kmitočtech potlačuje a~přesouvá k~vyšším kmitočtům. Odstup signálu od~šumu v~užitečném pásmu se proto u~modulátoru prvního řádu zlepší o~9~dB a~u~modulátoru druhého řádu o~15~dB na~každé zdvojnásobení činitele převzorkování, což odpovídá zisku 1,5~bitu, respektive 2,5~bitu rozlišení~\cite{aziz1996}.
+
+% \begin{figure}[htbp]
+%     \centering
+%     \begin{tikzpicture}[>=latex,line width=0.7pt]
+%         % bloky
+%         \draw (2.7,-0.5) rectangle (4.5,0.5);
+%         \node at (3.6,0) {$\dfrac{z^{-1}}{1-z^{-1}}$};
+%         \node[font=\small] at (3.6,-0.85) {integrátor};
+%         \draw (5.6,-0.5) rectangle (7.2,0.5);
+%         \draw[line width=0.5pt] (6.0,-0.28) -- (6.2,-0.28) -- (6.2,-0.09)
+%             -- (6.4,-0.09) -- (6.4,0.1) -- (6.6,0.1) -- (6.6,0.29) -- (6.8,0.29);
+%         \node[font=\small] at (6.4,-0.85) {kvantizátor};
+%         \draw (3.9,-2.1) rectangle (5.3,-1.3);
+%         \node at (4.6,-1.7) {D/A};
+%         % součtový uzel
+%         \draw (1.5,0) circle (0.24);
+%         \node[font=\small] at (1.17,0.33) {$+$};
+%         \node[font=\small] at (1.17,-0.38) {$-$};
+%         % přímá cesta
+%         \draw[->] (0.3,0) node[left]{$x(n)$} -- (1.26,0);
+%         \draw[->] (1.74,0) -- (2.7,0);
+%         \draw[->] (4.5,0) -- (5.6,0);
+%         \draw[->] (7.2,0) -- (8.9,0) node[right]{$y(n)$};
+%         % zpětná vazba
+%         \fill (8.0,0) circle (1.4pt);
+%         \draw (8.0,0) -- (8.0,-1.7);
+%         \draw[->] (8.0,-1.7) -- (5.3,-1.7);
+%         \draw[->] (3.9,-1.7) -- (1.5,-1.7) -- (1.5,-0.24);
+%     \end{tikzpicture}
+%     \caption{Modulátor delta-sigma prvního řádu. Na vstup integrátoru je
+%         přiváděn rozdíl vstupního signálu a~analogové verze výstupu, kvantizační
+%         chyba se při analýze modeluje jako aditivní šum. Zpracováno podle
+%         \cite{aziz1996}.}
+%     \label{obr:delta_sigma}
+% \end{figure}
+
+% Takto tvarovaný šum leží mimo pásmo užitečného signálu a~odstraní jej výstupní filtr. Právě tento princip umožňuje dosáhnout rozlišení přes 20~bitů s~kvantizátorem o~malém počtu úrovní. Převodník PCM5102A použitý v~této práci je tohoto typu, jeho interpolační filtr pracuje s~osminásobným převzorkováním.
 
 
 %--------------------------------------------------------------------------
@@ -213,7 +215,7 @@ Takto tvarovaný šum leží mimo pásmo užitečného signálu a~odstraní jej 
 
 \section{Rozhraní D/A převodníků}
 \label{rozhrani_da_prevodniku}
-Audio převodníky, ať už analogově-digitální nebo digitálně analogové, se k mikrokontroléru připojují sériovou synchronní sběrnicí. Nejrozšířenější je I\textsuperscript{2}S (\emph{Inter-IC Sound}), která byla definovaná firmou Philips v roce 1986 \cite{i2s_spec}. Sběrnice je jednosměrná. Řídící zařízení (master) generuje hodinové signály, v zapojení práce se jedná o mikrokontrolér. Převodník data přijímá bez potvrzování nazpět. Sběrnici tvoří tři vodiče:
+Audio převodníky, ať už analogově-digitální nebo digitálně analogové, se k mikrokontroléru připojují sériovou synchronní sběrnicí. Nejrozšířenější je I\textsuperscript{2}S (\emph{Inter-IC Sound}), která byla definovaná firmou Philips v roce 1986 \cite{i2s_spec}. Sběrnice je jednosměrná. Řídicí zařízení (master) generuje hodinové signály, v zapojení práce se jedná o mikrokontrolér. Převodník data přijímá bez potvrzování nazpět. Sběrnici tvoří tři vodiče:
 
 \begin{itemize}
     \item \textbf{SCK} (\emph{bit clock}, též BCLK) --- hodinový signál odměřující jednotlivé bity; v~datasheetu převodníku PCM5102A je označován jako BCK, neboť název SCK je tam vyhrazen pro vstup systémových hodin,
@@ -228,7 +230,7 @@ Vzorky jsou přenášeny po jednotlivých bitech, nejvýznamnějším bitem (MSB
 \end{equation}
 kde $N$ je počet bitů pro jeden kanál a~činitel 2 vyjadřuje dva kanály stereofonního signálu. Pro $f_{vz} = 44{,}1$~kHz a~32bitové časové úseky tak vychází $f_{\mathrm{SCK}} = 2{,}8224$~MHz.
 
-Některé D/A převodníky vyžadují čtvrtý signál MCLK, Master clock, z něhož odvozují hodiny pro vnitřní interpolační filtr a modulátor. V této práci obvod PCM5102A MCLK singál nepotřebuje, obsahuje vlastní fázový závěs, potřebné hodiny si tak odvodí ze signálu BCK (SCK) a LRCK (WS). Zapojení proto umožňuje třívodičové zapojení a snižuje tak možné rušení které by vznikalo na desce plošných spojů. 
+Některé D/A převodníky vyžadují čtvrtý signál MCLK, Master clock, z něhož odvozují hodiny pro vnitřní interpolační filtr a modulátor. V této práci obvod PCM5102A MCLK signál nepotřebuje, obsahuje vlastní fázový závěs, potřebné hodiny si tak odvodí ze signálu BCK (SCK) a LRCK (WS). Zapojení proto umožňuje třívodičové zapojení a snižuje tak možné rušení které by vznikalo na desce plošných spojů. 
 
 Varianty standardu I\textsuperscript{2}S se liší zarovnáním vzorku v rámci časového úseku a polaritou signálu WS. Patří k nim formáty zarovnané vlevo a vpravo, režim PCM/DSP a vícekanálový režim \ac{TDM}. V práci je použit převodník PCM5102A, nakonfigurovaný hardwarově a podporuje vedle základního standardu I\textsuperscript{2}S formát zarovnaný vlevo. Nastavení formátu je více rozepsáno v sekci \ref{pcm_volba_pracovniho_rezimu} .
 
@@ -423,7 +425,7 @@ Implementací načítání souborů WAV na~mikrokontroléru se bude zabývat nav
 
 Na rozdíl od formátu WAV neukládá soubor formátu MP3 jednotlivé vzorky, ale jejich komprimovanou spektrální reprezentaci. Významného zmenšení bitové rychlosti se dosahuje potlačením dat redundantních, tedy nadbytečných, a dat irelevantních, tedy zbytečných, sluchem nevnímaných. Příkladem redundance může být stereofonní signál se shodnou informací v obou kanálech. Irelevance vychází z vlastností lidského vnímání zvuku, zejména z maskování slabších signálů silnějšími. Protože je kvantizační šum maskován vyšší úrovní užitečného signálu, je zbytečné přenášet i silné akustické signály stále stejným velkým počtem kvantizačních stupňů. V příslušných kmitočtových pásmech se proto počet kvantizačních stupňů zmenšuje \cite[sn.~3]{aud_prednaska9}. 
 
-Při běžném poslechu jakéhokoliv zvuku není lidským uchem vnímán jeden sinusový tón, ale směs různých kmitočtů, a to tónové i netónové složky. Jestliže zvuky znějí současně, může silnější zvuk potlačit slabší, přestože nemají stejný kmitočet Situace je znázorněna na obrázku ~\ref{fig:maskovani}. Křivky udávající hladinu akustického tlaku, od které je slyšitelný zvuk maskován silnějším úzkopásmovým šumem, se nazývaji křivky současné slyšitelnosti \cite[sn.~4]{aud_prednaska9}. Maskování se uplatňuje v rámci pásem, která se nazývají kritická. Šířka jednoho kritického pásma závisí na kmitočtu. Na nižších kmitočtech jsou pásma užší. Tři čtvrtiny všech pásem se nacházejí do kmitočtu 5\,kHz. Podle Zwickera je definováno 24 pásem do 15\,kHz, a 25 pásem do 20\,kHz. Vzálenost mezi jednotlivými kritickými pásmy (jejich šířka) se označuje jako bark \cite[sn.~4]{aud_prednaska9}.
+Při běžném poslechu jakéhokoliv zvuku není lidským uchem vnímán jeden sinusový tón, ale směs různých kmitočtů, a to tónové i netónové složky. Jestliže zvuky znějí současně, může silnější zvuk potlačit slabší, přestože nemají stejný kmitočet. Situace je znázorněna na obrázku ~\ref{fig:maskovani}. Křivky udávající hladinu akustického tlaku, od které je slyšitelný zvuk maskován silnějším úzkopásmovým šumem, se nazývaji křivky současné slyšitelnosti \cite[sn.~4]{aud_prednaska9}. Maskování se uplatňuje v rámci pásem, která se nazývají kritická. Šířka jednoho kritického pásma závisí na kmitočtu. Na nižších kmitočtech jsou pásma užší. Tři čtvrtiny všech pásem se nacházejí do kmitočtu 5\,kHz. Podle Zwickera je definováno 24 pásem do 15\,kHz, a 25 pásem do 20\,kHz. Vzálenost mezi jednotlivými kritickými pásmy (jejich šířka) se označuje jako bark \cite[sn.~4]{aud_prednaska9}.
 
 Vedle maskování současně znějících tónů se uplatňuje i maskování temporální, které se dělí na premasking a postmasking. Při postmaskingu je maskován krátkodobý signál přicházející až po ukončení maskujícího zvuku; maskování je účinné přibližně do 10~ms, poté slábne a po 200~ms zcela zaniká. Při premaskingu je naopak maskován krátký zvukový impuls, po němž do 5~ms následuje déle trvající maskující signál. Základem temporálního maskování je předpoklad, že sluchový orgán vnímá zvuk jako jeho integraci v~čase \cite[sn.~6]{aud_prednaska9}.
 

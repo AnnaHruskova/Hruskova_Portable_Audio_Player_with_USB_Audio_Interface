@@ -136,28 +136,120 @@ Bezpečnostní časovače jsou nastaveny rezisotrem R7 = 68~k$\Omega$ na vývodu
 
 \subsubsection{Průběh a ukončení nabíjení}
 
-Typický růběh nabíjení akumulátoru je uvdene na obrázku \ref{obrazek_BQ24074_typical_charge_cycle}. 
-Jesltiže je na akumulátoru napětí pd prahem $V_{\mathrm{LOWV}}$, jehož typická hodnota je 3,0\,V, je zapotřebí nabíječem přednabít akumulátor proudem o velikosti přibližně 28\,mA. Po překročení napěťového prahu $U_{LOWU}$ následuje fáze konstantního proudu CC. Nastaveného proudu 282\,mA lze v navrženém zapojení dosáhnout pouze v režimu USB500. Jakmile napětí na článku dosáhne 4,2\,V, nabíječ začne udržovat toto napětí konstantní, tedy fáze konstantního napětí CV a nabíjecí proud postupně klesá. 
+Typický růběh nabíjení akumulátoru je uvdenen na obrázku \ref{obrazek_BQ24074_typical_charge_cycle}. 
+Jesltiže je na akumulátoru napětí pod prahem $U_{\mathrm{LOWV}}$, jehož typická hodnota je 3,0\,V, je zapotřebí přednabít akumulátor proudem o velikosti přibližně 28\,mA. Po překročení napěťového prahu $U_{LOWV}$ následuje fáze konstantního proudu (CC). Nastaveného proudu 282\,mA lze v navrženém zapojení dosáhnout pouze v režimu USB500. Jakmile napětí na článku dosáhne 4,2\,V, nabíječ začne udržovat toto napětí konstantní (CV) a nabíjecí proud postupně klesá. 
 
-Vývod ITERM nabíječe je ponechán nezapojený, uplatní se tak vnitřní prahy pro ukončení nabíjení. V režimu USB500 nabíjení končí při poklesu na 10 \% nastavené hodnoty (tedy 28,2\,mA), v režimu USB100 nabíjení končí na 3,3\,\% (tedy 9,3\,mA). Jestliže napětí na článku později klesne pod 4,1\,V, může se nabíjení automaticky obnovit \cite[kap.~8.5 a~9.3.5]{datasheet_bq24074}.
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{obrazky/BQ24074_typical_charge_cycle.png}
+%     \caption{Typický nabíjecí cyklus Li-Ion baterie}
+%     \label{obrazek_BQ24074_typical_charge_cycle}
+% \end{figure}
+
+
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{obrazky/BQ24074_typical_charge_cycle.png}
-    \caption{Typický nabíjecí cyklus Li-Ion baterie}
+\centering
+
+\definecolor{curI}{RGB}{214,39,40}      % proud baterie  (plná čára)
+\definecolor{curU}{RGB}{ 44,140,110}    % napětí baterie (čárkovaná)
+
+\begin{tikzpicture}[
+    scale=1.0, x=1cm, y=1cm,
+    lvl/.style      = {gray!55, dashed, line width=0.4pt,
+                       dash pattern=on 3pt off 2pt},
+    ramec/.style    = {line width=0.9pt},
+    popis/.style    = {font=\scriptsize, inner sep=1.5pt},
+    hlavicka/.style = {font=\tiny\bfseries, align=center, inner sep=1pt},
+    sipka/.style    = {-{Latex[length=2.2mm,width=1.6mm]}, line width=0.6pt}
+  ]
+
+  % ---- hranice fází a rozměry rámu -----------------------------
+  \def\xa{2.7}      % konec přednabíjení
+  \def\xb{6.7}      % konec fáze CC
+  \def\xc{9.7}      % konec fáze CV (ukončení nabíjení)
+  \def\xmax{12}     % pravý okraj
+  \def\ytop{7.9}    % horní hrana rámu
+  \def\yhdr{7.0}    % oddělovač záhlaví s názvy fází
+
+  % ---- úrovně na svislé ose ------------------------------------
+  \def\Ureg{6.1}    % U_BAT(REG)  – koncové nabíjecí napětí (4,2 V)
+  \def\Ichg{5.0}    % I_O(CHG)    – proud rychlého nabíjení
+  \def\Ulow{2.3}    % U_LOWV      – práh přechodu precharge -> CC (3,0 V)
+  \def\Ipre{1.35}   % I_PRECHG    – proud přednabíjení
+  \def\Iterm{0.75}  % I_TERM      – ukončovací proud
+
+  % ---- vodorovné pomocné úrovně --------------------------------
+  \draw[lvl] (0,\Ureg)  -- (\xmax,\Ureg);
+  \draw[lvl] (0,\Ichg)  -- (\xb,\Ichg);
+  \draw[lvl] (0,\Ulow)  -- (\xa,\Ulow);
+  \draw[lvl] (0,\Ipre)  -- (\xa,\Ipre);
+  \draw[lvl] (0,\Iterm) -- (\xc,\Iterm);
+
+  % ---- rám a rozdělení fází ------------------------------------
+  \draw[ramec] (0,0) rectangle (\xmax,\ytop);
+  \draw[ramec] (0,\yhdr) -- (\xmax,\yhdr);
+  \foreach \x in {\xa,\xb,\xc}
+    \draw[ramec] (\x,0) -- (\x,\ytop);
+
+  % ---- napětí baterie (zelená čárkovaná křivka) ----------------
+  \draw[curU, line width=1pt, dash pattern=on 4pt off 2.5pt]
+    plot[smooth, tension=0.75] coordinates {
+      (0,0.42) (0.9,0.92) (1.8,1.52) (\xa,2.3)
+      (3.6,3.35) (4.6,4.40) (5.6,5.40) (6.2,5.88)
+      (\xb,6.03) (7.4,\Ureg) (9,\Ureg) (\xmax,\Ureg)
+    };
+
+  % ---- nabíjecí proud (červená plná křivka) --------------------
+  \draw[curI, line width=1.1pt]
+    (0,\Ipre) -- (\xa,\Ipre) -- (\xa,\Ichg) -- (\xb,\Ichg);
+  \draw[curI, line width=1.1pt, domain=\xb:\xc, samples=120, smooth]
+    plot (\x, {\Iterm + (\Ichg-\Iterm)*exp(-1.6*(\x-\xb))});
+  \draw[curI, line width=1.1pt] (\xc,\Iterm) -- (\xc,0);
+
+  % ---- názvy fází ----------------------------------------------
+  \node[hlavicka] at ({\xa/2},         {(\yhdr+\ytop)/2}) {PŘEDNABÍJENÍ};
+  \node[hlavicka] at ({(\xa+\xb)/2},   {(\yhdr+\ytop)/2}) {NABÍJENÍ KONST.\\[1pt]PROUDEM (CC)};
+  \node[hlavicka] at ({(\xb+\xc)/2},   {(\yhdr+\ytop)/2}) {DOBÍJENÍ KONST.\\[1pt]NAPĚTÍM (CV)};
+  \node[hlavicka] at ({(\xc+\xmax)/2}, {(\yhdr+\ytop)/2}) {NABITO};
+
+  % ---- popisky svislé osy --------------------------------------
+  \node[popis, left] at (-0.12,\Ureg)  {$U_\mathrm{BAT(REG)}$};
+  \node[popis, left] at (-0.12,\Ichg)  {$I_\mathrm{O(CHG)}$};
+  \node[popis, left] at (-0.12,\Ulow)  {$U_\mathrm{LOWV}$};
+  \node[popis, left] at (-0.12,\Ipre)  {$I_\mathrm{PRECHG}$};
+  \node[popis, left] at (-0.12,\Iterm) {$I_\mathrm{TERM}$};
+
+  % ---- výnosky -------------------------------------------------
+  \node[popis, align=center] (lblU) at (4.45,2.45) {napětí\\baterie};
+  \draw[sipka] (lblU.north) -- (3.85,3.50);
+
+  \node[popis, align=center] (lblI) at (9.00,4.20) {proud\\baterie};
+  \draw[sipka] (lblI.west) -- (7.65,3.10);
+
+  \node[popis] (lblH) at (10.95,2.10) {CHG = Hi-Z};
+  \draw[sipka] (lblH.south west) -- (\xc,0.45);
+
+    \end{tikzpicture}
+
+    \caption{Typický nabíjecí cyklus Li-Ion akumulátoru.
+        Zpracováno podle \cite{datasheet_bq24074}.}
     \label{obrazek_BQ24074_typical_charge_cycle}
 \end{figure}
+
+
+Vývod ITERM nabíječe je ponechán nezapojený, uplatní se tak vnitřní prahy pro ukončení nabíjení. V režimu USB500 nabíjení končí při poklesu na 10 \% nastavené hodnoty (28,2\,mA), v režimu USB100 nabíjení končí na 3,3\,\% (9,3\,mA). Jestliže napětí na článku později klesne pod 4,1\,V, může se nabíjení automaticky obnovit \cite[kap.~8.5 a~9.3.5]{datasheet_bq24074}.
 
 
 \subsubsection{Napájecí cesta}
 Přenosné zařízení bude napájeno z vývodu OUT nabíječe prostřednictvím větve \texttt{sys\_power}. POkud je napájení z USB dostatečné, poté nabíječ udržuje na této větvi napětí 4,4\,V. Nabíječ sleduje proud akumulátoru nezávisle na odběru na vývodu OUT nabíječe, konec nabíjení může být rozpoznáno i při zapnutém přehrávači. 
 
-Pro potlačení vysokofrekvenčního rušení a~omezení výkyvů napětí při změnách zatížení jsou mezi jednotlivé vývody nabíječe a~zem zapojeny blokovací kondenzátory C4 o~kapacitě 4,7~$\mu$F na vstupu IN a~kondenzátory C2 a~C3 o~kapacitě 10~$\mu$F na vývodech OUT a~BAT~\cite[kap.~10.2.2.5]{datasheet_bq24074}.
+Pro potlačení vysokofrekvenčního rušení a~omezení výkyvů napětí při změnách zatížení jsou mezi jednotlivé vývody nabíječe a~zem zapojeny blokovací kondenzátory C4 o~kapacitě 4,7~$\mu$F na vstupu IN a~kondenzátory C2 a~C3 o~kapacitě 10~$\mu$F na vývodech OUT a~BAT~\cite[kap.~9.3.5]{datasheet_bq24074}.
 
 \subsubsection{Signalizace stavu nabíječe}
 Výstup $\overline{\mathrm{CHG}}$ slouží k~indikaci stavu nabíjení akumulátoru, výstup $\overline{\mathrm{PGOOD}}$ signalizuje přítomnost vyhovujícího vstupního napájení. Oba výstupy jsou typu \emph{open drain}. V~aktivním stavu vnitřní tranzistor nabíječe připojí příslušný výstup k~zemi. V~neaktivním stavu je výstup ve vysoké impedanci. Rezistory R8 a~R9 připojují oba signály k~napájecí větvi 3,3~V.
 
-Oba výstupy jsou přivedeny k~mikrokontroléru. Výstup $\overline{\mathrm{CHG}}$ současně ovládá signalizační diodu D2 napájenou z~větve VBUS přes rezistor R36 = 1,5~k$\Omega$~\cite[tab.~7-1 a~kap.~9.3.5.7]{datasheet_bq24074}. Při prvním nabíjecím cyklu dioda svítí a~po jeho dokončení zhasne. Při následném automatickém dobíjení zůstává zhasnutá. Překročení bezpečnostního časového limitu signalizuje blikáním s~frekvencí přibližně 2~Hz~\cite[kap.~9.3.5.7]{datasheet_bq24074}.
+Oba výstupy jsou přivedeny k~mikrokontroléru. Výstup $\overline{\mathrm{CHG}}$ současně ovládá signalizační diodu D2 napájenou z~větve VBUS přes rezistor R36 = 1,5~k$\Omega$~\cite[tab.~7-1 a~kap.~9.3.5.7]{datasheet_bq24074}. Při prvním nabíjecím cyklu dioda svítí a~po jeho dokončení zhasne. Při následném automatickém dobíjení zůstává zhasnutá. Překročení bezpečnostního časového limitu signalizuje blikáním s~kmitočtem přibližně 2~Hz~\cite[kap.~9.3.5.7]{datasheet_bq24074}.
 
 
 \subsection{Ochrana akumulátoru}
@@ -273,125 +365,28 @@ TPS63070 je synchronní neinvertující měnič typu buck-boost. V režimu PWM p
 \subsubsection{Princip činnosti}
 Výkonovou část měniče tvoří tranzistory MOSFET s~kanálem N uspořádané do dvou polomůstků. Mezi jejich středy je připojena vnější cívka L1 o~indukčnosti 1,5~$\mu$H. V~režimu PWM určuje napěťová regulační smyčka požadovanou střední hodnotu proudu cívkou. Vnitřní proudová smyčka podle ní upravuje spínání tranzistorů~\cite[kap.~8.1 a~8.4.1]{datasheet_tps63070}
 
-Pro následující výklad a popis se předpokládá ustálený režim PWM se spojitým kladným proudem cívkou, jsou zanedbány úbytky napětí na tranzistorech, a také odpor vinutí cívky a krátké přechodově děje přepínání. Vstupní a výstupní napětí se během jedné periody pro znázornění považuje za konstantní. Následně se označí uzel připojený k~vývodu L1 měniče jako A a~uzel připojený k~vývodu L2 jako B. Vnitřní tranzistory jsou na obr.~\ref{obr_tps63070_spinani} znázorněny jako spínače S1 až S4. Spínače S1 a~S2 připojují uzel A ke vstupu VIN nebo k~výkonové zemi PGND. Spínače S3 a~S4 připojují uzel B k~výstupu VOUT nebo k~PGND. Kladný směr proudu $i_L$ se volí od uzlu A k~uzlu B. Napětí obou uzlů se vztahuje k~PGND.
+Pro následující výklad a popis se předpokládá ustálený režim PWM se spojitým kladným proudem cívkou, jsou zanedbány úbytky napětí na tranzistorech, a také odpor vinutí cívky a krátké přechodově děje přepínání. Vstupní a výstupní napětí se během jedné periody pro znázornění považuje za konstantní. Následně se označí uzel připojený k~vývodu L1 měniče jako A a~uzel připojený k~vývodu L2 jako B. Vnitřní tranzistory jsou na obr.~\ref{obr_tps63070_spinani} znázorněny jako spínače S1 až S4. Spínače S1 a~S2 připojují uzel A ke vstupu $U_{in}$ nebo k zemi PGND. Spínače S3 a~S4 připojují uzel B k~výstupu $U_{out}$ nebo k~PGND. Kladný směr proudu $i_L$ se volí od uzlu A k~uzlu B. Napětí obou uzlů se vztahuje k~PGND.
+Na obrázku \ref{obr_tps63070_spinani} jsou silnou čarou vyznačeny vodiče proudové smyčky procházející cívkou L1. Šipka udává kladný směr proudu $i_L$. Názorná ilustrace byla provedena v programu MicroCap verze 12.2.0.5.
 
-% \begin{figure}[!htbp]
-%     \centering
-%     \begingroup
-%     \definecolor{tpsAkt}{RGB}{0,96,132}
-%     \tikzset{
-%       tpsZ/.style={black,line width=0.7pt},
-%       tpsOn/.style={tpsAkt,line width=1.9pt},
-%     }
-%     % --- spinace: ctyri varianty bez jakekoli podminky ---
-%     % L = popisek vlevo, R = popisek vpravo, On = sepnuto, Off = rozepnuto
-%     \newcommand{\tpsPrivod}[2]{%
-%       \draw[tpsZ] (#1,#2) ++(0,-0.65) -- ++(0,0.41);
-%       \draw[tpsZ] (#1,#2) ++(0,0.24) -- ++(0,0.41);}
-%     \newcommand{\tpsKontakty}[2]{%
-%       \draw[tpsZ,fill=white] (#1,#2) ++(0,-0.24) circle[radius=0.058];
-%       \draw[tpsZ,fill=white] (#1,#2) ++(0,0.24) circle[radius=0.058];}
-%     % #1 x spinace, #2 y spinace, #3 x popisku, #4 popisek
-%     \newcommand{\tpsOnL}[4]{%
-%       \tpsPrivod{#1}{#2}\draw[tpsOn] (#1,#2) ++(0,-0.24) -- ++(0,0.48);
-%       \tpsKontakty{#1}{#2}\node[anchor=east,font=\small] at (#3,#2) {#4};}
-%     \newcommand{\tpsOffL}[4]{%
-%       \tpsPrivod{#1}{#2}\draw[tpsZ] (#1,#2) ++(0,-0.24) -- ++(0.36,0.42);
-%       \tpsKontakty{#1}{#2}\node[anchor=east,font=\small] at (#3,#2) {#4};}
-%     \newcommand{\tpsOnR}[4]{%
-%       \tpsPrivod{#1}{#2}\draw[tpsOn] (#1,#2) ++(0,-0.24) -- ++(0,0.48);
-%       \tpsKontakty{#1}{#2}\node[anchor=west,font=\small] at (#3,#2) {#4};}
-%     \newcommand{\tpsOffR}[4]{%
-%       \tpsPrivod{#1}{#2}\draw[tpsZ] (#1,#2) ++(0,-0.24) -- ++(-0.36,0.42);
-%       \tpsKontakty{#1}{#2}\node[anchor=west,font=\small] at (#3,#2) {#4};}
-%     % --- kostra panelu; #1 styl leve casti, #2 styl prave casti ---
-%     \newcommand{\tpsRam}[4]{%
-%       \node[anchor=west,font=\small\bfseries] at (0.1,3.45) {#3};
-%       \node[anchor=west,font=\small] at (0.1,-1.0) {#4};
-%       \draw[#1] (0.5,2.6) -- (1.9,2.6);
-%       \draw[#1] (0.5,0) -- (1.9,0);
-%       \draw[#2] (4.5,2.6) -- (7.05,2.6);
-%       \draw[#2] (4.5,0) -- (7.05,0);
-%       \draw[tpsOn] (1.9,0) -- (4.5,0);
-%       \draw[tpsOn] (1.9,1.3) -- (2.3,1.3)
-%         arc[start angle=180,end angle=0,radius=0.18]
-%         arc[start angle=180,end angle=0,radius=0.18]
-%         arc[start angle=180,end angle=0,radius=0.18]
-%         arc[start angle=180,end angle=0,radius=0.18]
-%         arc[start angle=180,end angle=0,radius=0.18] -- (4.5,1.3);
-%       \node[font=\small] at (3.2,0.92) {L1};
-%       \draw[-{Stealth[length=2mm]},tpsAkt,line width=0.9pt]
-%             (2.70,2.05) -- (3.90,2.05) node[midway,above,font=\small]{$i_L$};
-%       \draw[tpsZ] (1.1,2.6) -- (1.1,1.46);
-%       \draw[tpsZ] (1.1,1.14) -- (1.1,0);
-%       \draw[tpsZ] (0.84,1.46) -- (1.36,1.46);
-%       \draw[tpsZ] (0.84,1.14) -- (1.36,1.14);
-%       \node[anchor=east,font=\small] at (0.74,1.30) {$C_{\mathrm{IN}}$};
-%       \draw[tpsZ] (5.45,2.6) -- (5.45,1.46);
-%       \draw[tpsZ] (5.45,1.14) -- (5.45,0);
-%       \draw[tpsZ] (5.19,1.46) -- (5.71,1.46);
-%       \draw[tpsZ] (5.19,1.14) -- (5.71,1.14);
-%       \node[anchor=west,font=\small] at (5.81,1.30) {$C_{\mathrm{OUT}}$};
-%       \draw[tpsZ] (7.05,2.6) -- (7.05,1.72);
-%       \draw[tpsZ] (7.05,0.88) -- (7.05,0);
-%       \draw[tpsZ] (6.88,0.88) rectangle (7.22,1.72);
-%       \node[anchor=west,font=\small] at (7.32,1.30) {$R_{\mathrm{Z}}$};
-%       \draw[tpsZ,fill=white] (0.5,2.6) circle[radius=0.075];
-%       \draw[tpsZ,fill=white] (0.5,0) circle[radius=0.075];
-%       \draw[tpsZ] (3.2,0) ++(0,0) -- ++(0,-0.24);
-%       \draw[tpsZ] (2.92,0) ++(0,-0.24) -- ++(0.56,0);
-%       \draw[tpsZ] (3.02,0) ++(0,-0.35) -- ++(0.36,0);
-%       \draw[tpsZ] (3.12,0) ++(0,-0.46) -- ++(0.16,0);
-%       \node[anchor=south,font=\small] at (0.5,2.72) {VIN};
-%       \node[anchor=south,font=\small] at (5.00,2.70) {VOUT};
-%       \node[anchor=south east,font=\small] at (1.84,1.36) {A};
-%       \node[anchor=south west,font=\small] at (4.56,1.36) {B};
-%       \node[anchor=west,font=\small] at (3.56,-0.36) {PGND};
-%       \fill (1.9,1.3) circle[radius=0.058];
-%       \fill (1.9,0) circle[radius=0.058];
-%       \fill (4.5,1.3) circle[radius=0.058];
-%       \fill (4.5,0) circle[radius=0.058];
-%       \fill (1.1,2.6) circle[radius=0.058];
-%       \fill (1.1,0) circle[radius=0.058];
-%       \fill (5.45,2.6) circle[radius=0.058];
-%       \fill (5.45,0) circle[radius=0.058];}
-%     \resizebox{\linewidth}{!}{%
-%     \begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
-%       \begin{scope}[yshift=5.4cm]
-%         \tpsRam{tpsOn}{tpsOn}{(a) Snižující režim, první interval}%
-%                {$i_L$ roste, VIN napájí zátěž}
-%         \tpsOnL{1.9}{1.95}{1.62}{S1}\tpsOffL{1.9}{0.65}{1.62}{S2}
-%         \tpsOnR{4.5}{1.95}{4.78}{S3}\tpsOffR{4.5}{0.65}{4.78}{S4}
-%       \end{scope}
-%       \begin{scope}[xshift=9cm,yshift=5.4cm]
-%         \tpsRam{tpsZ}{tpsOn}{(b) Snižující režim, druhý interval}%
-%                {$i_L$ klesá, cívka napájí zátěž}
-%         \tpsOffL{1.9}{1.95}{1.62}{S1}\tpsOnL{1.9}{0.65}{1.62}{S2}
-%         \tpsOnR{4.5}{1.95}{4.78}{S3}\tpsOffR{4.5}{0.65}{4.78}{S4}
-%       \end{scope}
-%       \begin{scope}
-%         \tpsRam{tpsOn}{tpsZ}{(c) Zvyšující režim, první interval}%
-%                {$i_L$ roste, zátěž napájí $C_{\mathrm{OUT}}$}
-%         \tpsOnL{1.9}{1.95}{1.62}{S1}\tpsOffL{1.9}{0.65}{1.62}{S2}
-%         \tpsOffR{4.5}{1.95}{4.78}{S3}\tpsOnR{4.5}{0.65}{4.78}{S4}
-%       \end{scope}
-%       \begin{scope}[xshift=9cm]
-%         \tpsRam{tpsOn}{tpsOn}{(d) Zvyšující režim, druhý interval}%
-%                {$i_L$ klesá, energie jde do zátěže}
-%         \tpsOnL{1.9}{1.95}{1.62}{S1}\tpsOffL{1.9}{0.65}{1.62}{S2}
-%         \tpsOnR{4.5}{1.95}{4.78}{S3}\tpsOffR{4.5}{0.65}{4.78}{S4}
-%       \end{scope}
-%     \end{tikzpicture}}%
-%     \endgroup
-%     \caption[Spínání výkonové části měniče TPS63070]{Spínání výkonové části
-%     měniče TPS63070. Modře je vyznačena cesta proudu cívky $i_L$ v~daném
-%     intervalu. Spínače jsou nakresleny jako ideální, ve skutečnosti jde
-%     o~tranzistory MOSFET. Rezistor $R_{\mathrm{Z}}$ představuje zátěž.
-%     Ve~stavu~(c) je zátěž napájena pouze z~$C_{\mathrm{OUT}}$. Stavy~(a)
-%     a~(d) mají shodnou polohu spínačů, liší se smyslem změny proudu cívky.
-%     Zpracováno podle~\cite[obr.~5 a~kap.~8.4.1]{datasheet_tps63070}.}
-%     \label{obr_tps63070_spinani}
-% \end{figure}
+\begin{figure}[!htbp]
+    \centering
+
+    \includegraphics[width=0.48\linewidth]{obrazky/microcap_1_cropped.pdf}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{obrazky/microcap_2_cropped.pdf}
+
+    \medskip
+
+    \includegraphics[width=0.48\linewidth]{obrazky/microcap_3_cropped.pdf}
+    \hfill
+    \includegraphics[width=0.48\linewidth]{obrazky/microcap_4_cropped.pdf}
+
+    \caption[Spínání výkonové části měniče TPS63070]{
+    Spínání výkonové části měniče TPS63070, pracováno podle~\cite[obr.~5 a~kap.~8.2]{datasheet_tps63070}.}
+    \label{obr_tps63070_spinani}
+\end{figure}
+
+
 
 Pro napětí na ideální cívce o~indukčnosti $L$ platí
 \begin{equation}
@@ -408,30 +403,30 @@ Při kladném rostoucím proudu se energie magnetického pole zvyšuje, s jeho p
 
 \subsubsection{Snižující režim (\emph{buck})}
 
-Ve snižujícím režimu je vstupní napětí vyšší než výstupní ($U_{\mathrm{IN}}>U_{\mathrm{OUT}}$). Střídavě spínají tranzistory vstupního polomůstku S1 a~S2. Tranzistor S3 zůstává sepnutý a~S4 vypnutý.
+Ve snižujícím režimu je vstupní napětí vyšší než výstupní ($U_{\mathrm{in}}>U_{\mathrm{out}}$). Střídavě spínají tranzistory vstupního polomůstku S1 a~S2. Tranzistor S3 zůstává sepnutý a~S4 rozepnutý.
 
-\paragraph{První interval sniřujícího režimu} (obr.~\ref{obr_tps63070_spinani}a) S1 je sepnutý, S2 vypnutý. Proud teče ze vstupu VIN přes S1, cívku a~S3 do výstupní větve VOUT. Pro napětí uzlů platí $u_A=U_{\mathrm{IN}}$ a~$u_B=U_{\mathrm{OUT}}$. Napětí na cívce je proto
+\paragraph{První interval sniřujícího režimu} (obr.~\ref{obr_tps63070_spinani}a) S1 je sepnutý, S2 rozepnutý. Proud teče ze vstupu $U_{in}$ přes S1, cívku a~S3 do výstupní větve $U_{out}$. Pro napětí uzlů platí $u_A=U_{\mathrm{in}}$ a~$u_B=U_{\mathrm{out}}$. Napětí na cívce je proto
 \[
-    u_L=U_{\mathrm{IN}}-U_{\mathrm{OUT}}>0.
+    u_L=U_{\mathrm{in}}-U_{\mathrm{out}}>0.
 \] Proud cívkou roste a~energie jejího magnetického pole se zvyšuje.
 
 \paragraph{Druhý interval snižujícího režimu}
-Ve druhém intervalu (obr.~\ref{obr_tps63070_spinani}b) je S1 vypnutý a~S2 sepnutý. Uzel A je prostřednictvím S2 připojen k~PGND, uzel B ale zůstává připojen k~výstupu VOUT. Platí tedy $u_A=0$ a~$u_B=U_{\mathrm{OUT}}$, takže \[u_L=-U_{\mathrm{OUT}}<0. \] Proud cívkou nadále teče od uzlu A k~uzlu B, ale postupně klesá. Cívka v~tomto intervalu dodává část uložené energie přes S3 do výstupní větve. Proudový obvod se uzavírá přes zem a~sepnutý tranzistor S2 zpět k~uzlu A.
+Ve druhém intervalu (obr.~\ref{obr_tps63070_spinani}b) je S1 rozepnutý a~S2 sepnutý. Uzel A je prostřednictvím S2 připojen k~PGND, uzel B ale zůstává připojen k~výstupu $U_{out}$. Platí tedy $u_A=0$ a~$u_B=U_{\mathrm{out}}$, takže \[u_L=-U_{\mathrm{out}}<0. \] Proud cívkou nadále teče od uzlu A k~uzlu B, ale postupně klesá. Cívka v~tomto intervalu dodává část uložené energie přes S3 do výstupní větve. Proudový obvod se uzavírá přes zem a~sepnutý tranzistor S2 zpět k~uzlu A.
 
 
 \subsubsection{Zvyšující režim (\emph{boost})}
 \label{teorie_Boost_first_interval}
-Ve zvyšujícím režimu je vstupní napětí nižší než výstupní ($U_{\mathrm{IN}}<U_{\mathrm{OUT}}$). Tranzistor S1 zůstává sepnutý a~S2 vypnutý. Střídavě spínají tranzistory výstupního polomůstku S3 a~S4.
+Ve zvyšujícím režimu je vstupní napětí nižší než výstupní ($U_{\mathrm{in}}<U_{\mathrm{out}}$). Tranzistor S1 zůstává sepnutý a~S2 rozepnutý. Střídavě spínají tranzistory výstupního polomůstku S3 a~S4.
 
-\paragraph{První interval zvyšujícího režimu} (obr.~\ref{obr_tps63070_spinani}c), S4 sepnutý, S3 vypnutý. Proud jde ze vstupu VIN přes S1, cívku a~S4 do PGND. Protože $u_A=U_{\mathrm{IN}}$ a~$u_B=0$, platí
+\paragraph{První interval zvyšujícího režimu} (obr.~\ref{obr_tps63070_spinani}c), S4 sepnutý, S3 rozepnutý. Proud jde ze vstupu $U_{in}$ přes S1, cívku a~S4 do PGND. Protože $u_A=U_{\mathrm{in}}$ a~$u_B=0$, platí
 \[
-    u_L=U_{\mathrm{IN}}>0.
+    u_L=U_{\mathrm{in}}>0.
 \] Proud cívkou roste, energie jejího magnetického pole se zvyšuje. Zátěž během tohoto intervalu napájejí výstupní kondenzátory, protože vypnutý tranzistor S3 odděluje cívku od výstupu.
 
-\paragraph{Druhý interval zvyšujícího režimu} (obr.~\ref{obr_tps63070_spinani}d) S4 vypnutý, S3 sepnutý. Proud teče ze vstupu VIN přes S1, cívku a~S3 do výstupní větve VOUT. Pro napětí uzlů platí
-$u_A=U_{\mathrm{IN}}$ a~$u_B=U_{\mathrm{OUT}}$. Napětí na cívce je
+\paragraph{Druhý interval zvyšujícího režimu} (obr.~\ref{obr_tps63070_spinani}d) S4 rozepnutý, S3 sepnutý. Proud teče ze vstupu $U_{in}$ přes S1, cívku a~S3 do výstupní větve $U_{out}$. Pro napětí uzlů platí
+$u_A=U_{\mathrm{in}}$ a~$u_B=U_{\mathrm{out}}$. Napětí na cívce je
 \[
-    u_L=U_{\mathrm{IN}}-U_{\mathrm{OUT}}<0.
+    u_L=U_{\mathrm{in}}-U_{\mathrm{out}}<0.
 \] Proud cívkou klesá. Energii do výstupu v~tomto intervalu dodávají současně vstupní zdroj i~cívka.
 
 Na obr.~\ref{obr_tps63070_spinani}a a~\ref{obr_tps63070_spinani}d jsou tedy sepnuty stejné tranzistory S1 a~S3. O~tom, zda proud cívkou roste, nebo klesá, rozhoduje znaménko rozdílu vstupního a~výstupního napětí. Například při výstupním napětí 3,3~V a~vstupním napětí 4,4~V je na cívce napětí $+1{,}1$~V a~proud roste. Při poklesu vstupního napětí na 3,0~V je na cívce za stejného stavu spínačů napětí $-0{,}3$~V a~proud klesá. Jsou-li si vstupní a~výstupní napětí blízká, měnič kombinuje spínací cykly snižujícího a~zvyšujícího režimu ~\cite[kap.~8.4.1]{datasheet_tps63070}.
@@ -441,7 +436,7 @@ Na obr.~\ref{obr_tps63070_spinani}a a~\ref{obr_tps63070_spinani}d jsou tedy sepn
 
 Pro cívku L1 byl zvolen typ XFL4020-152MEC od výrobce Coilcraft. Její jmenovitá indukčnost 1,5~$\mu$H odpovídá typickému zapojení měniče podle datasheetu výrobce \cite[tab.~2 a~5]{datasheet_tps63070}.
 
-Mezi větev \texttt{sys\_power} a~zem jsou připojeny vstupní blokovací kondenzátory C6, C7 a~C8, každý o~kapacitě 10~$\mu$F. Jejich celková jmenovitá kapacita je 30~$\mu$F. Při rychlých změnách vstupního proudu dodávají měniči potřebný náboj a~omezují tak krátkodobé poklesy napětí na vstupu VIN.
+Mezi větev \texttt{sys\_power} a~zem jsou připojeny vstupní blokovací kondenzátory C6, C7 a~C8, každý o~kapacitě 10~$\mu$F. Jejich celková jmenovitá kapacita je 30~$\mu$F. Při rychlých změnách vstupního proudu dodávají měniči potřebný náboj a~omezují tak krátkodobé poklesy napětí na vstupu $U_{in}$.
 
 Na výstupu je zapojen kondenzátor C9 o~kapacitě 10~$\mu$F a~trojice kondenzátorů C10, C11 a~C12, každý o~kapacitě 22~$\mu$F. Součet jmenovitých kapacit těchto čtyř kondenzátorů je
 \begin{equation}
@@ -995,7 +990,18 @@ Vedle displeje jsou na čelní straně umístěna tlačítka SW2 až SW4 pro ovl
 
 Tato kapitola navrhuje uspořádání programového vybavení, které bude realizováno v navazující práci. Konkrétní knihovny a konfugurace periferií budou upřesněny při implementaci. 
 
-Navržené členění znázorňuje obr.~\ref{obrazek_architektura}. Vyšší vrstvy budou využívat rozhraní nižších vrstev. Aplikační logika nebude přímo přistupovat k~registrům periferií a~ovladače nebudou rozhodovat o~provozních režimech zařízení. Toto rozdělení by mělo omezit vzájemnou provázanost a~umožnit samostatné ověřování jednotlivých částí.
+\section{Požadavky na programové vybavení}
+\label{sekce_pozadavky_sw}
+
+
+Progamové vybavení bude muset zajistit tři různé druhy provozu. A to
+\begin{enumerate}
+    \item Samostatné přehrávání souborů z paměťové karty,
+    \item zařízení bude fungovat jako USB zvuková karta, 
+    \item a zároveň bude po připojení k počítači zpřístupňovat paměťovou kartu jako velkokapacitní úložiště.
+\end{enumerate}
+
+
 
 \begin{figure}[htbp]
 \centering
@@ -1083,15 +1089,14 @@ Navržené členění znázorňuje obr.~\ref{obrazek_architektura}. Vyšší vrs
        at (141,53) {Přenosy DMA: SDMMC1, SAI1};
 
 \end{tikzpicture}
-\caption[Vrstvová architektura programového vybavení]%
-        {Navržená vrstvová architektura programového vybavení. Volání
-         probíhají směrem dolů, odezva hardwaru směrem vzhůru
-         prostřednictvím přerušení. V horní řadě ovladačů jsou periferie
-         obsluhované knihovnou STM32 HAL, ve spodní řadě vlastní ovladače
-         součástek na desce. Obsluha přerušení a přenosy DMA procházejí
-         vrstvami napříč, a jsou proto zakresleny samostatně.}
+\caption{Vrstvová architektura programového vybavení}
 \label{obrazek_architektura}
 \end{figure}
+
+
+Navržené členění znázorňuje obr.~\ref{obrazek_architektura}. Vyšší vrstvy budou využívat rozhraní nižších vrstev. Aplikační logika nebude přímo přistupovat k~registrům periferií a~ovladače nebudou rozhodovat o~provozních režimech zařízení, rozdělení by mělo omezit vzájemnou provázanost a~umožnit samostatné ověřování jednotlivých částí (dekodér pro MP3 soubory tak bude možno otestovat nad daty uloženými v programové paměti i bez přítomnosti paměťové karty).
+
+Výjimkou jsou zde obsluhy přerušení a přenosy řadičem DMA, oba spojují hardware přímo s datovými strukturami. 
 %--------------------------------------------------------------------------
 %--------------------------------------------------------------------------
 %--------                            maly                           -------
@@ -1100,95 +1105,55 @@ Navržené členění znázorňuje obr.~\ref{obrazek_architektura}. Vyšší vrs
 %--------------------------------------------------------------------------
 %--------------------------------------------------------------------------
 
-\paragraph{Ovladače periferií}
-Základem by měly být ovladače STM32 HAL pro SDMMC1 ve čtyřbitovém režimu, SAI1 v režimu master vysílače, dále pak GPDMA1, SPI1, ADC4, USB OTG FS, obsluha hodin, vnější přerušení a vstupně-výstupní vývody. Inicializaci periferií bude provedeno pomocí nástroje STM32CubeMx. 
+\section{Ovladače periferií}
+Ovladače se mohou rozdělit do dvou skupin. První skupinou jsou periferie mikrokontroléru a budou obsluhovány knihovnou STM32 HAL (inicializační kód bude generován pomocí STM32CubeMX). Do této skupiny patří sériové azvukové rozhraní SAI1 v režimu master vysílače, řadič paměťové karty SDMMC1 ve čtyřbitovém režimu, řadiř pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí na akumulátoru, obvody hodin apod. 
 
-DOPSAT TOTOTOTOTOTOTOTOTTO
-% U PCM5102A se počítá s hardwarovým, pevně daným nasatavením vývodů FMT, FLT a DEMP a programovým ovládáním XSMT. Spolu s vývodem SHUTDOWN zesilovače TPA6111A2D
+Druhou skupinou jsou jednotlivé ovladače součástek na DSP. Většina nemá řídící sběrnici a ovládá se pouze hardwarovými, logickými úrovněmi na vývodech. Ovladače tak budou hlavně zapouzdřovat pořadí a časování operací, na kterých hlavně závisí správná funkčnost analogové části.
 
+Převodník PCM5102A bude programově řízen pouze přes vývod XSMT, výstup převodníku se pomocí něj ztišuje. Dalším příkladem je zesilkovač TPA6111A2D, ovládaný vývodem SHUTDOWN. BUde potřeba dodržet pořadí signálů. Při zaponutí bude nutné nejprve spustit hopdinové signály SAI rozhraní, poté se zruší ztišení převodníku a až nakonec se uvolní zesilovač. Při vypínání bude posloupnost opačná. 
 
-\paragraph{Middleware.} Pro přístup k souborům na kartě se zvačuje knihovna FatFs. Jelikož má rozhraní USB současně poskytovat zvukovou třídu UAC 1.0 rychlosti Full-Speed a zároveň třídu velkokapacitního úložiště MSC, nabízí se konkrétní modul \texttt{CompositeBuilder} knihovny STM32 USB Device~\cite{st_usb_device_mw}.
-
-Před zpřístupněním paměťové karty počítači přes USB MSC bude zapotřebí aby přehrávač uzavřel otevřené soubory a~dočasně odpojil souborový systém z~knihovny FatFs. Mikrokontrolér bude poté zajišťovat čtení a~zápis na kartu podle požadavků počítače, zatímco místní přehrávání z~karty bude pozastaveno. Tím se předejde současné správě souborového systému počítačem a~přehrávačem. Po ukončení režimu USB úložiště se souborový systém znovu připojí ke knihovně FatFs a~bude možné obnovit přehrávání z~karty.
-
-%--------------------------------------------------------------------------
-%--------------------------------------------------------------------------
-%--------                            maly                           -------
-%--------                      BLOK ODDELENI                        -------
-%--------                                                           -------
-%--------------------------------------------------------------------------
-%--------------------------------------------------------------------------
-- každá vrstva zyužívá váhradně vrstvy bezprostředně pod sebou
-
-- aplikační vrstva nemůže přistupovat k registům periferií, ovladače nemohou rozhodovat o tom, jak se zařízení bude chovat. 
-
-- omezení vzájemné provázanosti
-
-- umožnění samostatného testování/ověřování - dekodér lze otestovat nad daty načtenými z paměti bez přítomnosti SD karty, ovladač displeje lze oživit nezávisle na zbytku programu. 
-
-- jak pro přehrávání? - 2MB Flash pamět SMT32, krátký MP3 soubor se v C převede na pole, do programové paměti jde jako const uint8\_t ? 10 sekund skladby při 128 kbit/s = 160 kB, vejde se do 2 MB flash paměti. testovací main() bude volat dekodér s ukazatelem do flash paměti místo do bufferu (plněný z karty, obejde se tak karta).
-
-- ale zbytek je stejný, DMA, SAI, převodník i zesilovač jsou pořád v cestě. dekodér se dá vynechat pokud se nahraje čistý sinus a kontroluje se jestli vůbec tam zvuk je na výstupu
-
-- jak pro ukazování obrazu ? ovladač SH1106, obrazová paměť 1kB v RAM a nějaké funkce na odeslání (ne moc velké). testovací main() bude obsahovat jenom inicializaci hodin, SPI1 a inicializaci displeje, vyplnění displeje nápisem (např). ale žádné FatFs nebo usb nebo zvuk. obraz lze oživit rychleji než zbytek celého audiozařízení.
--- podmíněný překlad \#ifdef TEST\_DISP v main()
-
-2 výjimky - obsluha přerušení a přenosy DMA - protože spojují hardware s datovými strukturami ve vrstě služby, jsou zakresleny samostatně
-
----- ovladače periferií
-
-- ovladače se dělí na dvě skupiny, první jsou periferie mikrokontroléru ovládané/obsluhované knihovnou STM32 HAL, inicializační kód je pro ně generován pomocí SMT32CubeMx - takže řadič paměťové karty, SDMMC1 v 4-bit režimu, sériové audiorozhraní SAI1 pracující jaok řídící zařízení, řadič pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí akumulátoru, dále obnovy hodin, vstupně výstupní vývody...
-
-- druhou skupinou jsou vlastní ovladače součástek osazených na desce. Většina použitých obvodů nemá řídící sběrnice a řídí se pouze logickými úrovněmi na vývodech - high nebo low. úkoly? zapouzdření pořadí a časování operací na kterých závisí správná funkčnost především analogové časi
-
-- převodník PCM5102A je konfigurován statickými úrovněmi na FMT FLT a DEMP, programově se bude ovládat pouze vývod XSMT - tím se převodník utišuje, to už víme z textu
-
-- zesilovač TPA6111A2D se ovládá vývodem SHUTDOWN --> důležité bude pořadí těchto dvou signálů - 
-
-
-- ovladač dispeje = SH1106 adresuje zobrazovací paměť po stránkách o výšce 8 bodů - vnitřní paměť ješirší než pouřiyý panel - bude zapotřebí posunout počátek ve vodorovném směru - ale to je schováno do vresty služeb
-
---- Middleware -------
-- přistup k souborovému systému bude zajišťovat knihovna FatFs - jako součást STM32Cube - pracuje nad blokovým rozhraním karty - vyšší vrstvy proto mohou používat běžné souborové operace
-
-- ROZHRANÍ USB poskytuje 2 třídy současně - zvuková třída a třída velkokapacitního úložiště --> composite Device
-- knihovna SMT32 USB Device obsahuje modul \texttt{CompositeBuilder}, CubeMx ale konfiguraci složeného zařízení nepodporuje a soubory daných tříd se budou muset do programu připojit ručně
-
-- USB device UAC 1.0 rozhraní mikrokontroléru pracuje v plné rychlosti --> je podporována operačními systémy bez nutnosti instalovat specifické ovladače.
-
------ služby
-- pracují s daty, ale nerozhodují o chování zařízení jako celku
-
-- zpracování WAV souboru --> přečtení hlavičky RIFF, nalezení bloku fmt a odečtení vzorkovací frekvence, počtu kanálů a bitovou hloubku podle tabulky
-- u nekomprimovaného PCM se jedná o posloupnost vzorků - pouze se budou kopírovat do zvukového bufferu
-
-- MP3 dekódování vyžaduje samostatný dekodér, standardně se využívá dekodér HELIX, pracující v pevné řádové čásrce ----- nároky cca 20 kB RAM paměti pro vnitřní stavy, 8 kB pro výstupní buffer a 30 kB programovací paměti. výpočetní náročnost tedy 15 Mhz jádra cortex m4 pro stereofonní signál s datovým tokem 128 kbit/s. při zvoleném taktu 64 Mhz to tak zabíra více než 1/4 dostupného výkonu. 
-
-- správa zvukového bufferu - ten bude rozdělen na 2 poloviny - jednu vyřítá řadič DMA a druhou doplňuje dekodér. Velikost jedné poloviny bude volena tak, aby odpovídala jednomu kódovacímu rámci = 1152 vzorků na kanál. při 16 bit a 44,1 kHz vz f to odpovídá 26,1 ms pro jednu polovinu bufferu
-
-- obsluha tlačítek bue obsahovat softwarové odstranění zákmitů, tačítka nejsou vybavena obvodovým ošetřením. bude se rozlišovat krátký a dlouhý stisk. - jedno tlačítko tak bude moct mít dvě funkce\dots
-
-- měření napětí akumulátoru bude využívat převodník ADC4 s odporovým děličem. 
+Převodník PCM5102A si také odvozuje vnitřní hodiny z hodinového signálu, rozhraní SAI1 nesmí být při pozastaveném přehrávání zastaveno. Do zvukového bufferu bude potřeba zapisovat ticho, ale data stále přenášet. 
 
 
 
---- aplikační vrstva
-- rozhoduje o chovní zařízení - správa provozních režimů - podle stavu signálu VBUS\_DET bude rozhodovat mezi samostatným přehrávačem nebo mezi zažízením připojeného k počítači. 
 
-- bude obsahovat správu seznamu skladeb, stavovou logiku prehravani a obsluhu uzivatel. rozhrani, ale ani jeden blokk sm o sobe nebude pristupovat k periferiim
+\section{Middleware} 
+Pro přístup k souborům na kartě se zvařuje knihovna FatFs (součástí STM32Cube). Jelikož má rozhraní USB současně poskytovat zvukovou třídu UAC 1.0 rychlosti Full-Speed a zároveň třídu velkokapacitního úložiště MSC, nabízí se konkrétní modul \texttt{CompositeBuilder} knihovny STM32 USB Device~\cite{st_usb_device_mw}. Před zpřístupněním paměťové karty počítači přes USB MSC bude zapotřebí, aby přehrávač uzavřel otevřené soubory a~dočasně odpojil souborový systém z~knihovny FatFs. Mikrokontrolér bude poté zajišťovat čtení a~zápis na kartu podle požadavků počítače, zatímco místní přehrávání z~karty bude pozastaveno. Tím se předejde současné správě souborového systému počítačem a~přehrávačem. Po ukončení režimu USB úložiště se souborový systém znovu připojí ke knihovně FatFs a~bude možné obnovit přehrávání z~karty.
 
-------obsluha preruseni a prenosy DMA
 
-- zukova data se mezi periferiemi a pameti přenáší výhradně řadičem DMA
+\section{Služby}
 
-- řadič GPDMA1 bude pro výstup zvuku nakonfigurován v kruhovém režimu s vázaným seznamem - po dokončení jedné poloviny bufferu pokračuje bez zásahu programu na druhou polovinou bufferu a pak se vrací na začátek. 
+Vrstva služeb bude zajišťovat zpracování zvukových dat, správu vyrovnávacích pamětí, řízení hlasitosti a~obsluhu uživatelského rozhraní.
 
-- přenos dat SAI1 probíhá nepřetržitě i v případě pokud je jádro zaměstnáno jinou činností. 
+Zpracování WAV souboru bude spočívat v přečtení RIFF hlavičky, nalezení \blokfmt bloku a odečtení vzorkovacího kmitočtu, počtu kanálů a bitové hloubky. Jestliže půjde o nekomprimovaný signál PCM, poslouponost vzorků bude nařítána přímo z bloku \texttt{data} bez nutnosti dekódování. 
 
-- Přerušení od SAI pouze nastaví příznak že se uvolnila jedna polovina bufferu, dekódování probíhá v hlavní smyčce, ne v přerušení. 
+Dekódování MP3 souborů bude vyžadovat samostatný dekodér, pro tento účel lze využít dekodér Helix, optimalizovaný pro jádra ARM \cite{silabs_an1112}. Výstupem dekodéru bude posloupnost PCM vzorků. 
 
-- další přerušení jsou stisky jednotlivých tlačítek
+Pro plynulost přehrávání bude využito dvou biufferů. Vstupní kruhový buffer bude pro vyrovnání nepravidelností při čtení dat z paměťové karty, zvukový buffer bude rozdělen na dvě poloviny. Z jedné poloviny se budou vzorky přenášet do D/A převodníku, druhá polovina zatím bude doplňována novými vzorky. 
 
-- nebo změna stavu (detekce) paměťové karty, nebo událost na rozhraní USB - nebo ještě signál z obvodu vypínače
+D/A převodník PCM5102A neumožňuje řízení hlasitosti a sluhcátkový zesilovač má pevně nastavené zesílení (zeslabení), hlasitost proto bude řízena číslicově. Jednotlivé vzorky před zápisem do zvukového bufferu budou upraveny tak, aby nedošlo k ořezání na výstupu. 
 
-- budou mít nižší prioritu - opoždění o jednotky milisekund nemá vliv na reprodukci.
+Součástí této vrstvy bude také programové odstranění zákmitů tlařítek a rozlišení krátkého a dlouhého stisku. Napětí na akumulátoru bude měřeno pomocí převodníku ADC4 a odporového děliče.
+
+
+\section{Aplikaní vrstva}
+
+Tato vrstva bude rozhodovat o chování zařízení. Bude obsahovat správu seznamu skladeb, logiku přehrávání a bude obsluhovat uživatelksé rozhraní. Samy o sobě ale nebudou přistupovat k periferiím přímo. 
+
+Při režimu samostatného přehrávače budou zvukové soubory načítány z paměťové karty microSD, uživatel bude schopen pomocí tlačítek vybírat skladby, pozastavit a obnovit přehrávání nebo upravovat hlasitost. 
+
+Přitomnost napájecího napětí na rozhraní USB bude zjišťována pomocí signálu \texttt{VBUS\_DET}, po navázání komunikace s počítačem bude zařízení fungovat současně jako zvuková karta (UAC) a velkokapacitní úložiště (MSC). Počítač bude moct být zdrojem zvukových dat.  Před zpřístupněním paměťové karty počítači bude místní přehrávání pozastaveno, otevřené soubory uzavřeny a~souborový systém odpojen od knihovny FatFs, aby se zabránilo současnému přístupu počítače a mikrokontroléru k souborovému systému.  Přehrávání zvuku z~počítače bude přitom nadále možné. Po ukončení přístupu počítače ke kartě bude souborový systém opět připojen ke knihovně FatFs.
+
+Aplikační vrstva bude také zajišťovat řízené vypnutí zařízení. Po přijetí požadavku na vypnutí bude nejprve ztišen zvukový výstup, ukončeny datové přenosy a~uzavřeny otevřené soubory. Následně bude signál \texttt{LTC\_KILL} stažen do logické nuly, obvod LTC2954 takto vypne napájecí měnič. Obdobný postup bude použit při poklesu napětí akumulátoru pod stanovenou mez.
+
+
+\section{Tok zvukových dat a~časování}
+
+Při samostatném přehrávání budou zvuková data načítána z~paměťové karty. Po případném dekódování budou ukládána do zvukového bufferu. V~režimu zvukové karty budou vzorky přijímány z~počítače prostřednictvím rozhraní USB. V~obou případech bude přenos vzorků ze zvukového bufferu do rozhraní SAI1 zajišťovat řadič GPDMA1.
+
+Kruhový přenos bude realizován poocí zřetězeného seznamu (poslední položka odkazuje zpět na prnví), řadič DMA tak bude střídavě přenášet data z obou svých polovin bufferu bez nutnosti spouštění přenosu mikrokontrolérem.
+
+V režimu zvukové karty bude zapotřebí dbát na rozdíl mezi hodinovými signály počítače a mikrokontroléru, i při malé odchylce kmitočtů by mohlo způsobit přetečení zvukového bufferu. Zde se bude využívat asynchronní přenos zvukových dat, přičemž přehrávač bude počítač informovat o skutečné rychlosti odběru vzorků pomocí zpětné vazby \cite[kap.~3.3 a~3.7.2.2]{usb_audio10}. 
+
+
+
