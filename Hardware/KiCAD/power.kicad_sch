@@ -5,7 +5,7 @@
 	(uuid "fb7dfadb-1c75-4785-ba5f-9f4c14e3061c")
 	(paper "A3")
 	(title_block
-		(title "Portable Audio Player with USB Audio Interface")
+		(title "Power")
 		(date "2026-12-05")
 	)
 	(lib_symbols

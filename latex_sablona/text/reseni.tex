@@ -1,21 +1,20 @@
-\chapter{Digitální zpracování a reprodukce zvuku v embedded systémech}
+\chapter{Digitální zpracování a reprodukce zvuku v\,embedded systémech}
 
 \section{A/D a D/A převodníky}
 
-Jakmile je docíleno převodu zvukové energie na energii elektrickou, dalším krokem může být převod z~analogové do digitální podoby, který zajišťuje \ac{ADC}. Opačný převod, tedy z~digitální podoby zpět do analogové, zajišťuje \ac{DAC}. Při rekonstrukci signálu z digitální do analogové podoby je důležité, aby signál splňoval Nyquistovu--Shannonovu vzorkovací podmínku. Ta hovoří o tom, že nejvyšší obsažená frekvence v původním pásmově omezeném signálu vynásobená dvěma by měla být menší než vzorkovací frekvence, protože ve spektru navzorkovaného signálu se kromě původního spektra nacházejí i jeho kopie posunuté o celočíselné násobky vzorkovací frekvence.
+Jakmile je docíleno převodu zvukové energie na energii elektrickou, dalším krokem může být převod z\,analogové do digitální podoby, který zajišťuje \ac{ADC}. Opačný převod, tedy z\,digitální podoby zpět do analogové, zajišťuje \ac{DAC}. Při rekonstrukci signálu z digitální do analogové podoby je důležité, aby signál splňoval Nyquistovu--Shannonovu vzorkovací podmínku. Ta hovoří o tom, že nejvyšší obsažená frekvence v původním pásmově omezeném signálu vynásobená dvěma by měla být menší než vzorkovací frekvence, protože ve spektru navzorkovaného signálu se kromě původního spektra nacházejí i jeho kopie posunuté o celočíselné násobky vzorkovací frekvence.
 Podmínku lze vyjádřit vztahem
 \begin{equation}
-    f_{vz} > 2f_{\max},
+    f_{\mathrm{vz}} > 2f_{\max},
     \label{rovnice_nyquist}
 \end{equation}
-kde $f_{vz}$ je vzorkovací frekvence a $f_{\max}$ je nejvyšší frekvence původního signálu.
-Při dodržení Nyquistova–-Shannonova teorému se kopie nepřekrývají, lze tak spektrum oddělit rekonstrukčním filtrem dolní propust a ze vzorků původní signál obnovit. Při nedodržení vzniká aliasing, který ani D/A převod ani rekonstrukční filtr nemohou odstranit \cite[s.~96--99]{smekal2023}. 
+kde $f_{\mathrm{vz}}$ je vzorkovací frekvence a $f_{\max}$ je nejvyšší frekvence původního signálu.
+Při dodržení Nyquistovy--Shannonovy vzorkovací podmínky se kopie nepřekrývají, lze tak spektrum oddělit rekonstrukčním filtrem dolní propust a ze vzorků původní signál obnovit. Při nedodržení vzniká aliasing, který ani D/A převod, ani rekonstrukční filtr nemohou odstranit \cite[s.\,96--99]{smekal2023}. 
 Filtry dolní propusti nejsou ideální, mají konečnou strmost, a takřka žádné praktické využití nebude vzorkovat přesně na dvojnásobku nejvyššího kmitočtu, ale s určitou rezervou. Pro reprodukci hudby s šířkou pásma 20\,kHz se tak běžně využívá vzorkovací kmitočet 44,1\,kHz, nikoliv teoretických 40\,kHz \cite{katz2005embedded}.
 
 
-Pojem kodek (\emph{codec}, zkratka z~\emph{coder--decoder}) se v~oblasti digitálního zvuku užívá ve dvou odlišných významech. V~programové rovině označuje algoritmus, převádějící posloupnost vzorků do komprimované reprezentace a~zpět. Takovým kodekem je například \ac{MP3}. V~rovině obvodové se jako audio kodek označuje integrovaný obvod obsahující  \ac{ADC} i~\ac{DAC} v~jediném hardwarovém pouzdře, tedy vstupní i~výstupní převodní cestu.
-%  Zařízení navržené v této práci je využito pouze pro reprodukci a ne nahrávání, proto v něm není použit audio kodek, ale pouze samostatný D/A převodník. 
-\footnote{V~oborové praxi se jako \uv{kodek} ale nezřídka označuje jakýkoli převodní obvod připojený na sběrnici I\textsuperscript{2}S, obsahovat analogový vstup tak ani nemusí.}
+Pojem kodek (\emph{codec}, zkratka z\,\emph{coder--decoder}) se v\,oblasti digitálního zvuku užívá ve dvou odlišných významech. V\,programové rovině označuje algoritmus, převádějící posloupnost vzorků do komprimované reprezentace a\,zpět. Takovým kodekem je například \ac{MP3}. V\,rovině obvodové se jako audio kodek označuje integrovaný obvod obsahující  \ac{ADC} i\,\ac{DAC} v\,jediném hardwarovém pouzdře, tedy vstupní i\,výstupní převodní cestu.
+\footnote{V\,oborové praxi se jako \uv{kodek} ale nezřídka označuje jakýkoli převodní obvod připojený na sběrnici I\textsuperscript{2}S, obsahovat analogový vstup tak ani nemusí.}
 
 
 %--------------------------------------------------------------------------
@@ -30,7 +29,7 @@ Pojem kodek (\emph{codec}, zkratka z~\emph{coder--decoder}) se v~oblasti digitá
 \section{Kvantování a kvantizační chyba}
 \label{section_kvantovani}
 
-Vzorkování v čase samo o sobě do signálu chybu nevnáší, jestliže je splněna podmínka \eqref{rovnice_nyquist}. Avšak dalším krokem zpracování analogového signálu do digitální podoby je kvantování amplitudy, neboli přiřazení jedné konečné diskrétní hodnoty spojité hodnotě vzorku. Princip je pro rozlišení dvou bitů naznačen na obrázku~\ref{obr:kvantovani_princip}. Prázdné kroužky vyznačují skutečné hodnoty vzorků spojitého signálu, plné body jim přiřazené kvantizační úrovně. Svislá vzdálenost mezi nimi je kvantizační chyba.
+Vzorkování v čase samo o sobě do signálu chybu nevnáší, jestliže je splněna podmínka \eqref{rovnice_nyquist}. Avšak dalším krokem zpracování analogového signálu do digitální podoby je kvantování amplitudy, neboli přiřazení jedné konečné diskrétní hodnoty spojité hodnotě vzorku. Princip je pro rozlišení dvou bitů naznačen na obrázku\,\ref{obr:kvantovani_princip}. Prázdné kroužky vyznačují skutečné hodnoty vzorků spojitého signálu, plné body jim přiřazené kvantizační úrovně. Svislá vzdálenost mezi nimi je kvantizační chyba.
 
 \begin{figure}[htbp]
     \centering
@@ -57,19 +56,18 @@ Vzorkování v čase samo o sobě do signálu chybu nevnáší, jestliže je spl
             \draw[red,thick,fill=white] (\xx,\vv) circle (1.6pt);
         }
     \end{tikzpicture}
-    \caption{Kvantování signálu do čtyř úrovní (rozlišení 2~bity).}
+    \caption{Kvantování signálu do čtyř úrovní (rozlišení 2\,bity)}
     \label{obr:kvantovani_princip}
 \end{figure}
 
-Tento krok je nevratný a do zpracovaného signálu přináší kvantizační chybu. Kvantovaný signál lze zapsat jako součet vstupního signálu a~kvantizační chyby, $u_\mathrm{q}(t) = u(t) + e(t)$, přičemž průběh chyby $e(t)$ má charakter pilové funkce vstupního signálu~\cite{kadlec2003}. Tento průběh je pro signál z~obrázku~\ref{obr:kvantovani_princip} vykreslen na obrázku~\ref{obazek_kvantizacni_chyba}. Je-li přiřazená kvantizační úroveň vyšší než okamžitá hodnota původního signálu, je kvantizační chyba kladná, v~opačném případě záporná.
+Tento kroku přiná je nevratný a do zpracovaného signálší kvantizační chybu. Kvantovaný signál lze zapsat jako součet vstupního signálu a\,kvantizační chyby, $u_\mathrm{q}(t) = u(t) + e(t)$, přičemž průběh chyby $e(t)$ má charakter pilové funkce vstupního signálu\,\cite{kadlec2003}. Tento průběh je pro signál z\,obrázku\,\ref{obr:kvantovani_princip} vykreslen na obrázku\,\ref{obazek_kvantizacni_chyba}, kde kvantovaný signál je opět $u_\mathrm{q}(t)$, chyba nepřekročí $\pm q/2$ a modré body odpovídají okamžikům vzorkování. Je-li přiřazená kvantizační úroveň vyšší než okamžitá hodnota původního signálu, je kvantizační chyba kladná, v\,opačném případě záporná.
 
-Kvantizační úrovně jsou u~rovnoměrného kvantování, které se používá v~lineární pulzně kódové modulaci, od~sebe vzdáleny o~konstantní kvantizační krok $q$. Pro převodník s~rozlišením $N$ bitů a~vstupním rozsahem $U_\mathrm{FS}$ (z~anglického \emph{full scale}) platí
+Kvantizační úrovně jsou u\,rovnoměrného kvantování, které se používá v\,lineární pulzně kódové modulaci, od\,sebe vzdáleny o\,konstantní kvantizační krok $q$. Pro převodník s\,rozlišením $N$ bitů a\,vstupním rozsahem $U_\mathrm{FS}$ (z\,anglického \emph{full scale}) platí
 \begin{equation}
     q = \frac{U_\mathrm{FS}}{2^{N}} .
     \label{rovnice_kvantizacni_krok}
 \end{equation}
 
-Průběh kvantizační chyby  $e(t) = u_\mathrm{q}(t) - u(t)$ signálu z~obrázku~\ref{obr:kvantovani_princip}, je znázorněn na průběhu \ref{obazek_kvantizacni_chyba}. Kvantovaný signál je $u_\mathrm{q}(t)$. Chyba nepřekročí $\pm q/2$. Modré body odpovídají okamžikům vzorkování.
 
 \begin{figure}[htbp]
     \centering
@@ -100,22 +98,22 @@ Průběh kvantizační chyby  $e(t) = u_\mathrm{q}(t) - u(t)$ signálu z~obrázk
 \end{figure}
 
 \newpage
-Uvedená mez $\pm q/2$ platí pouze tehdy, nepřekročí-li vstupní signál rozsah převodníku. Vzorkům ležícím nad tímto rozsahem je přiřazena nejvyšší dostupná kvantizační úroveň, takže rozdíl mezi přiřazenou a skutečnou hodnotou již není omezen polovinou kvantizačního kroku a~roste s~mírou přebuzení. Signál je tvrdě omezen a omezení se následně projeví jako nelineární zkreslení.
+Uvedená mez $\pm q/2$ platí pouze tehdy, nepřekročí-li vstupní signál rozsah převodníku. Vzorkům ležícím nad tímto rozsahem je přiřazena nejvyšší dostupná kvantizační úroveň, takže rozdíl mezi přiřazenou a skutečnou hodnotou již není omezen polovinou kvantizačního kroku a\,roste s\,mírou přebuzení. Signál je tvrdě omezen a omezení se následně projeví jako nelineární zkreslení.
 
-Při dostatečně jemném kvantování a dostatečně proměnlivém vstupním signálu lze kvantizační chybu považovat za náhodnou veličinu, která je se vstupním signálem přibližně nekorelovaná. Předpokládá se rovnoměrné rozdělení hodnot chyby v~intervalu $\langle -q/2;\,q/2 \rangle$. Kvantizační chybu lze za těchto podmínek modelovat jako aditivní šum, označovaný jako kvantizační šum. Jeho střední hodnota je nulová a jeho výkon je dán rozptylem rovnoměrného rozdělení~\cite{smith2007}
+Při dostatečně jemném kvantování a dostatečně proměnlivém vstupním signálu lze kvantizační chybu považovat za náhodnou veličinu, která je se vstupním signálem přibližně nekorelovaná. Předpokládá se rovnoměrné rozdělení hodnot chyby v\,intervalu $\langle -q/2;\,q/2 \rangle$. Kvantizační chybu lze za těchto podmínek modelovat jako aditivní šum, označovaný jako kvantizační šum. Jeho střední hodnota je nulová a jeho výkon je dán rozptylem rovnoměrného rozdělení\,\cite{smith2007}
 \begin{equation}
-    P_q = \frac{q^2}{12} .
+    P_\mathrm{q} = \frac{q^2}{12} .
     \label{rovnice_vykon_kvant_sumu}
 \end{equation}
 
-Zvýšením bitové hloubky při zachování stejného vstupního rozsahu se zmenšuje kvantizační krok, a tím i výkon kvantizačního šumu. Odstup signálu od kvantizačního šumu lze vyjádřit jako poměr výkonu užitečného signálu $P_s$ a výkonu kvantizačního šumu $P_q$. Pro ideální převodník s rozlišením $N$ bitů a harmonický signál využívající celý vstupní rozsah převodníku platí~\cite{ad_mt001}
+Zvýšením bitové hloubky při zachování stejného vstupního rozsahu se zmenšuje kvantizační krok, a tím i výkon kvantizačního šumu. Odstup signálu od kvantizačního šumu lze vyjádřit jako poměr výkonu užitečného signálu $P_\mathrm{s}$ a výkonu kvantizačního šumu $P_\mathrm{q}$. Pro ideální převodník s rozlišením $N$ bitů a harmonický signál využívající celý vstupní rozsah převodníku platí\,\cite{ad_mt001}
 \begin{equation}
-    \mathrm{SNR} = 10 \log_{10}\frac{P_s}{P_q}
+    \mathrm{SNR} = 10 \log_{10}\frac{P_\mathrm{s}}{P_\mathrm{q}}
     = 6{,}02\,N + 1{,}76 \quad [\mathrm{dB}],
     \label{rovnice_snr_kvantovani}
 \end{equation} kde $N$ je počet bitů na jeden vzorek. Zvýšení bitové hloubky o jeden bit tedy vede ke zlepšení teoretického odstupu signálu od šumu přibližně o 6\,dB.
 
-Uvedený vztah platí pro celé kmitočtové pásmo od stejnosměrné složky do $f_{vz}/2$. Při konstantním kvantizačním kroku se celkový výkon kvantizačního šumu zvýšením vzorkovacího kmitočtu nemění. Při předpokladu bílého kvantizačního šumu se však jeho výkon rozloží do širšího kmitočtového pásma, čímž se sníží výkon šumu v užitečném pásmu signálu~\cite{ad_mt001}. Tohoto principu využívá převzorkování, popsané v následující kapitole.
+Uvedený vztah platí pro celé kmitočtové pásmo od stejnosměrné složky do $f_{\mathrm{vz}}/2$. Při konstantním kvantizačním kroku se celkový výkon kvantizačního šumu zvýšením vzorkovacího kmitočtu nemění. Při předpokladu bílého kvantizačního šumu se však jeho výkon rozloží do širšího kmitočtového pásma, čímž se sníží výkon šumu v užitečném pásmu signálu\,\cite{ad_mt001}. Tohoto principu využívá převzorkování, popsané v následující kapitole.
 
 %--------------------------------------------------------------------------
 %--------------------------------------------------------------------------
@@ -130,41 +128,41 @@ Uvedený vztah platí pro celé kmitočtové pásmo od stejnosměrné složky do
 \newpage
 \section{Převzorkování a tvarování kvantizačního šumu}
 
-D/A převodníky lze rozdělit na dvě kategorie: převodníky pracující na Nyquistově vzorkovacím kmitočtu a~převodníky s~převzorkováním. Převodníky z~první kategorie pracují v~poměru 1:1 mezi vstupními a~výstupními vzorky a~každý vzorek zpracovávají samostatně, bez ohledu na předchozí vzorky; jsou tedy bezpamětné~\cite{temes_dsm}. Pro vstupní digitální slovo s~bity $b_1$ až $b_N$ je výstupní napětí
+D/A převodníky lze rozdělit na dvě kategorie: převodníky pracující na Nyquistově vzorkovacím kmitočtu a\,převodníky s\,převzorkováním. Převodníky z\,první kategorie pracují v\,poměru 1:1 mezi vstupními a\,výstupními vzorky a\,každý vzorek zpracovávají samostatně, bez ohledu na předchozí vzorky; jsou tedy bezpamětné\,\cite{temes_dsm}. Pro vstupní digitální slovo s\,bity $b_1$ až $b_{N}$ je výstupní napětí
 \begin{equation}
     U_{\mathrm{out}} = U_{\mathrm{ref}} \left( b_1 2^{-1} + b_2 2^{-2}
-    + \cdots + b_N 2^{-N} \right),
+    + \cdots + b_{N} 2^{-N} \right),
     \label{rovnice_dac_vystup}
 \end{equation}
-kde $U_{\mathrm{ref}}$ je referenční napětí nezávislé na předchozím slově. Vzorkovací kmitočet $f_{vz}$ může u~tohoto typu převodníků klesnout teoreticky až na hranici danou Nyquistovým kritériem, tedy na dvojnásobek šířky pásma signálu~\cite{andreani_dsm}.
+kde $U_{\mathrm{ref}}$ je referenční napětí nezávislé na předchozím slově. Vzorkovací kmitočet $f_{\mathrm{vz}}$ může u\,tohoto typu převodníků klesnout teoreticky až na hranici danou Nyquistovým kritériem, tedy na dvojnásobek šířky pásma signálu\,\cite{andreani_dsm}.
 
-Technologický rozptyl parametrů analogových součástek (anglicky \textit{component matching, match\-ing ac\-cu\-ra\-cy}, vyjadřující jak přesně jsou si podobné součástky stejného typu a~jmenovité hodnoty) omezuje v~praxi dosažitelnou shodu přibližně na 0,02~\%, čímž je \ac{ENOB} Nyquistových převodníků omezen asi na 12~bitů~\cite{andreani_dsm}. Zvukové aplikace přitom vyžadují nejméně 18~bitů~\cite{andreani_dsm}, jiné zdroje uvádějí potřebu 20 až 24~bitů~\cite[kap.~5.5]{liu2006}. Vyššího rozlišení dokážou dosáhnout integrační převodníky, ty ale potřebují až $2^N$ hodinových cyklů na jeden vzorek, a~jsou proto pro zpracování zvukového signálu příliš pomalé~\cite{andreani_dsm}.
+Technologický rozptyl parametrů analogových součástek (anglicky \textit{component matching, match\-ing ac\-cu\-ra\-cy}, vyjadřující jak přesně jsou si podobné součástky stejného typu a\,jmenovité hodnoty) omezuje v\,praxi dosažitelnou shodu přibližně na 0,02\,\%, čímž je \ac{ENOB} Nyquistových převodníků omezen asi na 12\,bitů\,\cite{andreani_dsm}. Zvukové aplikace přitom vyžadují nejméně 18\,bitů\,\cite{andreani_dsm}, jiné zdroje uvádějí potřebu 20 až 24\,bitů\,\cite[kap.\,5.5]{liu2006}. Vyššího rozlišení dokážou dosáhnout integrační převodníky, ty ale potřebují až $2^N$ hodinových cyklů na jeden vzorek, a\,jsou proto pro zpracování zvukového signálu příliš pomalé\,\cite{andreani_dsm}.
 
-Převzorkovací převodníky naproti tomu dosahují \acs{ENOB} přes 20~bitů bez nutnosti zvláštní kalibrace~\cite[kap.~5.5]{liu2006}. Využívají vzorkovací kmitočet mnohonásobně vyšší, než vyžaduje Nyquistovo kritérium, a~výstup generují na základě předchozích hodnot, obsahují tedy paměťové prvky~\cite{temes_dsm}.
+Převzorkovací převodníky naproti tomu dosahují \acs{ENOB} přes 20\,bitů bez nutnosti zvláštní kalibrace\,\cite[kap.\,5.5]{liu2006}. Využívají vzorkovací kmitočet mnohonásobně vyšší, než vyžaduje Nyquistovo kritérium, a\,výstup generují na základě předchozích hodnot, obsahují tedy paměťové prvky\,\cite{temes_dsm}.
 
 Je-li signál vzorkován kmitočtem vyšším, než vyžaduje Nyquistovo kritérium, zavádí se činitel převzorkování
 \begin{equation}
-    \mathrm{OSR} = \frac{f_{vz}}{2B},
+    \mathrm{OSR} = \frac{f_{\mathrm{vz}}}{2B},
     \label{rovnice_osr}
 \end{equation}
-kde $B$ je šířka pásma užitečného signálu. Celkový výkon kvantizačního šumu se nemění, ale rozprostře se do pásma do~$f_{vz}/2$, takže v~užitečném pásmu zůstane jen jeho $1/\mathrm{OSR}$. Odstup signálu od~šumu v~užitečném pásmu se tím zlepší na
+kde $B$ je šířka pásma užitečného signálu. Celkový výkon kvantizačního šumu se nemění, ale rozprostře se do pásma do\,$f_{\mathrm{vz}}/2$, takže v\,užitečném pásmu zůstane jen jeho $1/\mathrm{OSR}$. Odstup signálu od\,šumu v\,užitečném pásmu se tím zlepší na
 \begin{equation}
     \mathrm{SNR} = 6{,}02\,N + 1{,}76 + 10\log_{10}\mathrm{OSR} \quad [\mathrm{dB}],
     \label{rovnice_snr_osr}
 \end{equation}
-což odpovídá zlepšení přibližně o~3~dB na každé zdvojnásobení vzorkovacího kmitočtu~\cite{ad_mt001}. Zbývající šum nad~horní hranicí užitečného pásma odstraní rekonstrukční filtr.
+což odpovídá zlepšení přibližně o\,3\,dB na každé zdvojnásobení vzorkovacího kmitočtu\,\cite{ad_mt001}. Zbývající šum nad\,horní hranicí užitečného pásma odstraní rekonstrukční filtr.
 
-Pro zvýšení efektivního rozlišení o jeden bit je potřeba čtyřnásobně zvýšit vzorkovací kmitočet, převodníky delta-sigma využívají proto také tvarování kvantizačního šumu. Pomocí zpětné vazby je šum na nižších kmitočtech potlačen a jeho výkon je přesunut do oblasti vysokých kmitočtů. Tam je pak lze potlačit filtrem.
+Pro zvýšení efektivního rozlišení o jeden bit je potřeba čtyřnásobně zvýšit vzorkovací kmitočet, převodníky delta-sigma využívají proto také tvarování kvantizačního šumu. Pomocí zpětné vazby je šum na nižších kmitočtech potlačen a jeho výkon je přesunut do oblasti vysokých kmitočtů. Tam jej pak lze potlačit filtrem.
 Při zdvojnásobení činitele převzorkování se tak (pro ideální modulátor) zlepší odstup signálu od šumu v užitečném pásmu o přibližně 9\,dB. U modulátoru druhého řádu se zlepšuje až o 15\,dB \cite{aziz1996}.
 
-Pomocí kombinace převzorkování a tvarování šumu lze dosáhnout vysokého rozlišení i při použití kvantizátoru s malým počtem úrovní. Zvolený převodník PCM5102A v této práci využívá zmíněný delta-sigma modulátor a jeho interpolační filtr umožňuje až osminásobné zvýšení vzorkovacího kmitočtu \cite[kap.~9.3.4.1]{datasheet_pcm5102a}.
+Pomocí kombinace převzorkování a tvarování šumu lze dosáhnout vysokého rozlišení i při použití kvantizátoru s malým počtem úrovní. Převodník PCM5102A v této práci využívá zmíněný delta-sigma modulátor a jeho interpolační filtr umožňuje až osminásobné zvýšení vzorkovacího kmitočtu \cite[kap.\,9.3.4.1]{datasheet_pcm5102a}.
 
-% Samotné převzorkování je však málo účinné. Zlepšení o~3~dB odpovídá pouze polovině bitu, takže zisk jednoho bitu vyžaduje čtyřnásobný vzorkovací kmitočet~\cite{aziz1996}. Převodníky delta-sigma proto převzorkování doplňují o~tvarování kvantizačního šumu. Kvantizátor je vložen do~zpětnovazební smyčky s~integrátorem podle obrázku~\ref{obr:delta_sigma}; na~vstup integrátoru je přiváděn rozdíl vstupního signálu a~analogové verze výstupu. Pro modulátor prvního řádu platí
+% Samotné převzorkování je však málo účinné. Zlepšení o\,3\,dB odpovídá pouze polovině bitu, takže zisk jednoho bitu vyžaduje čtyřnásobný vzorkovací kmitočet\,\cite{aziz1996}. Převodníky delta-sigma proto převzorkování doplňují o\,tvarování kvantizačního šumu. Kvantizátor je vložen do\,zpětnovazební smyčky s\,integrátorem podle obrázku\,\ref{obr:delta_sigma}; na\,vstup integrátoru je přiváděn rozdíl vstupního signálu a\,analogové verze výstupu. Pro modulátor prvního řádu platí
 % \begin{equation}
 %     Y(z) = z^{-1} X(z) + \left(1 - z^{-1}\right) E(z),
 %     \label{rovnice_ntf}
 % \end{equation}
-% kde $E(z)$ je obraz kvantizační chyby~\cite{aziz1996}. Užitečný signál tedy prochází pouze zpožděný o~jednu periodu vzorkování, zatímco na~kvantizační chybu působí přenos $1-z^{-1}$, který ji na~nízkých kmitočtech potlačuje a~přesouvá k~vyšším kmitočtům. Odstup signálu od~šumu v~užitečném pásmu se proto u~modulátoru prvního řádu zlepší o~9~dB a~u~modulátoru druhého řádu o~15~dB na~každé zdvojnásobení činitele převzorkování, což odpovídá zisku 1,5~bitu, respektive 2,5~bitu rozlišení~\cite{aziz1996}.
+% kde $E(z)$ je obraz kvantizační chyby\,\cite{aziz1996}. Užitečný signál tedy prochází pouze zpožděný o\,jednu periodu vzorkování, zatímco na\,kvantizační chybu působí přenos $1-z^{-1}$, který ji na\,nízkých kmitočtech potlačuje a\,přesouvá k\,vyšším kmitočtům. Odstup signálu od\,šumu v\,užitečném pásmu se proto u\,modulátoru prvního řádu zlepší o\,9\,dB a\,u\,modulátoru druhého řádu o\,15\,dB na\,každé zdvojnásobení činitele převzorkování, což odpovídá zisku 1,5\,bitu, respektive 2,5\,bitu rozlišení\,\cite{aziz1996}.
 
 % \begin{figure}[htbp]
 %     \centering
@@ -195,13 +193,13 @@ Pomocí kombinace převzorkování a tvarování šumu lze dosáhnout vysokého 
 %         \draw[->] (3.9,-1.7) -- (1.5,-1.7) -- (1.5,-0.24);
 %     \end{tikzpicture}
 %     \caption{Modulátor delta-sigma prvního řádu. Na vstup integrátoru je
-%         přiváděn rozdíl vstupního signálu a~analogové verze výstupu, kvantizační
+%         přiváděn rozdíl vstupního signálu a\,analogové verze výstupu, kvantizační
 %         chyba se při analýze modeluje jako aditivní šum. Zpracováno podle
 %         \cite{aziz1996}.}
 %     \label{obr:delta_sigma}
 % \end{figure}
 
-% Takto tvarovaný šum leží mimo pásmo užitečného signálu a~odstraní jej výstupní filtr. Právě tento princip umožňuje dosáhnout rozlišení přes 20~bitů s~kvantizátorem o~malém počtu úrovní. Převodník PCM5102A použitý v~této práci je tohoto typu, jeho interpolační filtr pracuje s~osminásobným převzorkováním.
+% Takto tvarovaný šum leží mimo pásmo užitečného signálu a\,odstraní jej výstupní filtr. Právě tento princip umožňuje dosáhnout rozlišení přes 20\,bitů s\,kvantizátorem o\,malém počtu úrovní. Převodník PCM5102A použitý v\,této práci je tohoto typu, jeho interpolační filtr pracuje s\,osminásobným převzorkováním.
 
 
 %--------------------------------------------------------------------------
@@ -218,25 +216,25 @@ Pomocí kombinace převzorkování a tvarování šumu lze dosáhnout vysokého 
 Audio převodníky, ať už analogově-digitální nebo digitálně analogové, se k mikrokontroléru připojují sériovou synchronní sběrnicí. Nejrozšířenější je I\textsuperscript{2}S (\emph{Inter-IC Sound}), která byla definovaná firmou Philips v roce 1986 \cite{i2s_spec}. Sběrnice je jednosměrná. Řídicí zařízení (master) generuje hodinové signály, v zapojení práce se jedná o mikrokontrolér. Převodník data přijímá bez potvrzování nazpět. Sběrnici tvoří tři vodiče:
 
 \begin{itemize}
-    \item \textbf{SCK} (\emph{bit clock}, též BCLK) --- hodinový signál odměřující jednotlivé bity; v~datasheetu převodníku PCM5102A je označován jako BCK, neboť název SCK je tam vyhrazen pro vstup systémových hodin,
-    \item \textbf{WS} (\emph{word select}, též LRCK) --- v převodníku označován jako LRCK, signál, jehož úroveň určuje, kterému kanálu náleží právě přenášený vzorek; jeho kmitočet je roven vzorkovacímu kmitočtu $f_{vz}$,
-    \item \textbf{SD} (\emph{serial data}) --- vlastní datový signál, u použitého převodníku pak označován jako DIN.
+    \item \textbf{SCK} (\emph{bit clock}, též BCLK) -- hodinový signál odměřující jednotlivé bity; v\,datasheetu převodníku PCM5102A je označován jako BCK, neboť název SCK je tam vyhrazen pro vstup systémových hodin,
+    \item \textbf{WS} (\emph{word select}, též LRCK) -- v převodníku označován jako LRCK, signál, jehož úroveň určuje, kterému kanálu náleží právě přenášený vzorek; jeho kmitočet je roven vzorkovacímu kmitočtu $f_{\mathrm{vz}}$,
+    \item \textbf{SD} (\emph{serial data}) -- vlastní datový signál, u použitého převodníku pak označován jako DIN.
 \end{itemize}
 
-Vzorky jsou přenášeny po jednotlivých bitech, nejvýznamnějším bitem (MSB) napřed, s posunem o jednu periodu hodin SCK za změnou úrovně signálu WS\cite{i2s_spec}. Kmitočet bitových hodin je dán vztahem  
+Vzorky jsou přenášeny po jednotlivých bitech, nejvýznamnějším bitem (MSB) napřed, s posunem o jednu periodu hodin SCK za změnou úrovně signálu WS \cite{i2s_spec}. Kmitočet bitových hodin je dán vztahem  
 \begin{equation}
-    f_{\mathrm{SCK}} = 2 N f_{vz} ,
+    f_{\mathrm{SCK}} = 2 N f_{\mathrm{vz}} ,
     \label{eq:bclk}
 \end{equation}
-kde $N$ je počet bitů pro jeden kanál a~činitel 2 vyjadřuje dva kanály stereofonního signálu. Pro $f_{vz} = 44{,}1$~kHz a~32bitové časové úseky tak vychází $f_{\mathrm{SCK}} = 2{,}8224$~MHz.
+kde $N$ je počet bitů pro jeden kanál a\,činitel 2 vyjadřuje dva kanály stereofonního signálu. Pro $f_{\mathrm{vz}} = 44{,}1$\,kHz a\,32bitové časové úseky tak vychází $f_{\mathrm{SCK}} = 2{,}8224$\,MHz.
 
 Některé D/A převodníky vyžadují čtvrtý signál MCLK, Master clock, z něhož odvozují hodiny pro vnitřní interpolační filtr a modulátor. V této práci obvod PCM5102A MCLK signál nepotřebuje, obsahuje vlastní fázový závěs, potřebné hodiny si tak odvodí ze signálu BCK (SCK) a LRCK (WS). Zapojení proto umožňuje třívodičové zapojení a snižuje tak možné rušení které by vznikalo na desce plošných spojů. 
 
-Varianty standardu I\textsuperscript{2}S se liší zarovnáním vzorku v rámci časového úseku a polaritou signálu WS. Patří k nim formáty zarovnané vlevo a vpravo, režim PCM/DSP a vícekanálový režim \ac{TDM}. V práci je použit převodník PCM5102A, nakonfigurovaný hardwarově a podporuje vedle základního standardu I\textsuperscript{2}S formát zarovnaný vlevo. Nastavení formátu je více rozepsáno v sekci \ref{pcm_volba_pracovniho_rezimu} .
+Varianty standardu I\textsuperscript{2}S se liší zarovnáním vzorku v rámci časového úseku a polaritou signálu WS. Patří k nim formáty zarovnané vlevo a vpravo, režim PCM/DSP a vícekanálový režim \ac{TDM}. V práci je použit převodník PCM5102A, nakonfigurovaný hardwarově a podporuje vedle základního standardu I\textsuperscript{2}S formát zarovnaný vlevo. Nastavení formátu je více rozepsáno v podkapitole o volbě provozního režimu \ref{pcm_volba_pracovniho_rezimu}.
 
 
 \subsection{Periferie SAI}
-Mikrokontrolér na svojí straně obsluhuje sběrnici I\textsuperscript{2}S periferií SAI (periferie podporuje i jiné, výše zmíněné formáty). SAI periferie je tvořena dvěma nezávislými podbloky A a B, každý z nich má vlastní generátor hodin, stejně tak jako každý z nich má vlastní vyrovnávací paměť typu FIFO, rozhraní DMA a přerušovací linku. Oba samostatné podbloky lze samostatně nakonfigurovat jako vysílač nebo přijímač \cite[kap.~69.1]{rm0456_st}.
+Mikrokontrolér na svojí straně obsluhuje sběrnici I\textsuperscript{2}S periferií SAI (periferie podporuje i jiné, výše zmíněné formáty). SAI periferie je tvořena dvěma nezávislými podbloky A a B, každý z nich má vlastní generátor hodin, stejně tak jako každý z\,nich má vlastní vyrovnávací paměť typu FIFO, rozhraní DMA a přerušovací linku. Oba samostatné podbloky lze samostatně nakonfigurovat jako vysílač nebo přijímač\,\cite[kap.\,69.1]{rm0456_st}.
 
 
 
@@ -251,10 +249,10 @@ Mikrokontrolér na svojí straně obsluhuje sběrnici I\textsuperscript{2}S peri
 
 \section{Pulzně kódovaná modulace}
 
-Nejjednodušší digitální reprezentací zvukového signálu je \ac{PCM}. Pro každou periodu vzorkování je okamžitá hodnota analogového signálu (amplituda) zakódována jako jedna digitální úroveň. Základními parametry PCM jsou vzorkovací kmitočet a bitová hloubka vzorku. U~zvukových záznamů na CD se používá vzorkovací kmitočet 44,1~kHz, u~záznamů s~vyšším rozlišením se lze setkat s~hodnotami až 192~kHz. Kvantování, kterým při kódování úrovně vzniká kvantizační šum, je popsáno v~sekci~\ref{section_kvantovani}.
+Nejjednodušší digitální reprezentací zvukového signálu je \ac{PCM}. Pro každou periodu vzorkování je okamžitá hodnota analogového signálu (amplituda) zakódována jako jedna digitální úroveň. Základními parametry PCM jsou vzorkovací kmitočet a bitová hloubka vzorku. U zvukových záznamů na CD se používá vzorkovací kmitočet 44,1\,kHz, u\,záznamů s\,vyšším rozlišením se lze setkat s\,hodnotami až 192\,kHz. Kvantování, kterým při kódování úrovně vzniká kvantizační šum, je popsáno v\,sekci\,\ref{section_kvantovani}.
 
 
-Celočíselné vzorky lineárního \acs{PCM} se ve formátu WAV při bitové hloubce vyšší než osm bitů ukládají ve dvojkovém doplňku, při nižších rozlišeních včetně osmibitového se používá posunutý binární kód~\cite{kabal_wave}. Ve dvojkovém doplňku má nejvýznamnější bit zápornou váhu a zároveň určuje znaménko vzorku. U šestnáctibitového vzorku odpovídá nulové amplitudě hodnota nula a rozsah hodnot je od $-32\,768$ do $+32\,767$. Příklady zápisu jednotlivých hodnot jsou uvedeny v~tabulce~\ref{tabulka_dvojkovy_doplnek}.
+Celočíselné vzorky lineárního \acs{PCM} se ve formátu WAV při bitové hloubce vyšší než osm bitů ukládají ve dvojkovém doplňku, při nižších rozlišeních včetně osmibitového se používá posunutý binární kód\,\cite{kabal_wave}. Ve dvojkovém doplňku má nejvýznamnější bit zápornou váhu a zároveň určuje znaménko vzorku. U šestnáctibitového vzorku odpovídá nulové amplitudě hodnota nula a rozsah hodnot je od $-32\,768$ do\,$+32\,767$. Příklady zápisu jednotlivých hodnot jsou uvedeny v\,tabulce\,\ref{tabulka_dvojkovy_doplnek}.
 
 \begin{table}[htbp]
     \centering
@@ -273,11 +271,11 @@ Celočíselné vzorky lineárního \acs{PCM} se ve formátu WAV při bitové hlo
     \end{tabular}
 \end{table}
 
-V posunutém binárním kódu se k hodnotě vzorku se znaménkem přičítá polovina počtu kvantizačních úrovní. Osmibitový vzorek je tak reprezentován číslem bez znaménka v rozsahu 0 až 255, přičemž nulové amplitudě odpovídá hodnota 128. Binární zápis se od dvojkového doplňku liší pouze negací nejvýznamnějšího bitu, jak ukazuje tabulka~\ref{tabulka_posunuty_kod}.
+V posunutém binárním kódu se k hodnotě vzorku se znaménkem přičítá polovina počtu kvantizačních úrovní. Osmibitový vzorek je tak reprezentován číslem bez znaménka v rozsahu 0 až 255, přičemž nulové amplitudě odpovídá hodnota 128. Binární zápis se od dvojkového doplňku liší pouze negací nejvýznamnějšího bitu, jak ukazuje tabulka\,\ref{tabulka_posunuty_kod}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Zápis osmibitového vzorku v posunutém binárním kódu a~jeho
+    \caption{Zápis osmibitového vzorku v posunutém binárním kódu a\,jeho
         srovnání se dvojkovým doplňkem}
     \label{tabulka_posunuty_kod}
     \begin{tabular}{rcll}
@@ -293,15 +291,15 @@ V posunutém binárním kódu se k hodnotě vzorku se znaménkem přičítá pol
     \end{tabular}
 \end{table}
 
-Rozlišení způsobu zápisu vzorků je důležité při načítání zvukových souborů mikrokontrolérem. Po~sběrnici I\textsuperscript{2}S, popsané v~sekci~\ref{rozhrani_da_prevodniku}, jsou totiž vzorky přenášeny ve~dvojkovém doplňku, nejvýznamnějším bitem napřed. Při zpracování osmibitového PCM z~formátu WAV je proto nutné před předáním vzorků D/A převodníku provést převod z~posunutého binárního kódu.
+Rozlišení způsobu zápisu vzorků je důležité při načítání zvukových souborů mikrokontrolérem. Po\,sběrnici I\textsuperscript{2}S, popsané v\,sekci\,\ref{rozhrani_da_prevodniku}, jsou totiž vzorky přenášeny ve\,dvojkovém doplňku, nejvýznamnějším bitem napřed. Při zpracování osmibitového PCM z\,formátu WAV je proto nutné před předáním vzorků D/A převodníku provést převod z\,posunutého binárního kódu.
 
-Datový tok nekomprimovaného PCM závisí na~vzorkovacím kmitočtu, bitové hloubce a~počtu zvukových kanálů. Pokud je vzorkovací kmitočet 44,1~kHz a~bitová hloubka 16~bitů, připadá na~jeden kanál datový tok 705,6~kbit/s. Stereofonní signál obsahuje dva kanály, datový tok je tedy 1411,2~kbit/s (176,4~kB/s)~\cite[s.~181]{katz2005embedded}.
+Datový tok nekomprimovaného PCM závisí na\,vzorkovacím kmitočtu, bitové hloubce a\,počtu zvukových kanálů. Pokud je vzorkovací kmitočet 44,1\,kHz a\,bitová hloubka 16\,bitů, připadá na\,jeden kanál datový tok 705,6\,kbit/s. Stereofonní signál obsahuje dva kanály, datový tok je tedy 1411,2\,kbit/s (176,4\,kB/s)\,\cite[s.\,181]{katz2005embedded}.
 
-Stereofonní záznam o~vzorkovacím kmitočtu 44,1~kHz, bitové hloubce 16~bitů a~délce tří minut bude mít následující požadavky na~úložiště
+Stereofonní záznam o\,vzorkovacím kmitočtu 44,1\,kHz, bitové hloubce 16\,bitů a\,délce tří minut bude mít následující požadavky na\,úložiště
 \begin{equation}
     V = \frac{44\,100 \cdot 16 \cdot 2 \cdot 180}{8}
-    = 31\,752\,000~\mathrm{B}
-    = 31{,}752~\mathrm{MB}.
+    = 31\,752\,000\,\mathrm{B}
+    = 31{,}752\,\mathrm{MB}.
     \label{rovnice_velikost_pcm}
 \end{equation}
 
@@ -318,15 +316,18 @@ Stereofonní záznam o~vzorkovacím kmitočtu 44,1~kHz, bitové hloubce 16~bitů
 
 
 \section{Formáty zvukových souborů}
-Jestliže jsou zvukové soubory již k dispozici, je potřeba zajistit jejich správné načtení a interpretaci. Existují nekomprimované a komprimované zvukové soubory. U nekomprimovaného PCM jsou uloženy hodnoty jednotlivých vzorků bez jakékoliv komprese. Při jejich zpracování a následném přehrávání je zapotřebí získat informace o jejich formátu, vyhledat zvuková data a následně je zpracovat podle zjištěných parametrů. Komprimované audio záznamy vyžadují navíc dekódování, kdy se z komprimované reprezentace dat získá posloupnost jednotlivých zvukových vzorků. Komprese může být bezztrátová nebo ztrátová.
+Jestliže jsou zvukové soubory již k dispozici, je potřeba zajistit jejich správné načtení a interpretaci. Existují nekomprimované a komprimované zvukové soubory. U\,nekomprimovaného PCM jsou uloženy hodnoty jednotlivých vzorků bez jakékoliv komprese. Při jejich zpracování a následném přehrávání je zapotřebí získat informace o jejich formátu, vyhledat zvuková data a následně je zpracovat podle zjištěných parametrů. Komprimované audio záznamy vyžadují navíc dekódování, kdy se z komprimované reprezentace dat získá posloupnost jednotlivých zvukových vzorků. Komprese může být bezztrátová nebo ztrátová.
 
-\subsection{Nekomprimovaný formát souboru WAV}
+\subsection{Nekomprimovaná data PCM vsouboru WAV}
+Formát WAV se běžně používá k~ukládání nekomprimovaných dat PCM, umožňuje však i~jiné způsoby kódování. K~popisu formátu zvukových dat slouží struktura \texttt{WAVEFORMATEX}. Udává způsob kódování (\texttt{wFormatTag}), počet kanálů (\texttt{nChannels}) a~vzorkovací kmitočet (\texttt{nSamplesPerSec}). Další pole udávají průměrný bajtový tok (\texttt{nAvgBytesPerSec}), blokové zarovnání (\texttt{nBlockAlign}) a~počet bitů na vzorek (\texttt{wBitsPerSample}).
 
-Zvukový formát WAV běžně obsahuje nekomprimované PCM, může obsahovat ale i~jiné způsoby kódování. Popis zvukového formátu používaný ve~struktuře \texttt{WAVEFORMATEX} zahrnuje identifikaci kódování (\texttt{wFormatTag}), počet kanálů (\texttt{nChannels}), vzorkovací kmitočet jednotlivých kanálů (\texttt{nSamplesPerSec}), průměrný bajtový tok (\texttt{nAvgBytesPerSec}), blokové zarovnání (\texttt{nBlockAlign}) a~počet bitů na~vzorek (\texttt{wBitsPerSample}). Pro celočíselné PCM označuje kódování konstanta \texttt{WAVE\_FORMAT\_PCM} s~hodnotou \texttt{0x0001}; blokové zarovnání pak odpovídá velikosti vzorkovacího rámce~\cite{microsoft_waveformatex}. Tatáž pole obsahuje i~blok \blokfmt popsaný dále, v~následujících tabulkách jsou však uvedena pod názvy užívanými ve~specifikaci formátu WAV.
+Pro celočíselné PCM označuje kódování konstanta \texttt{WAVE\_FORMAT\_PCM} s\,hodnotou \texttt{0x0001}. Blokové zarovnání pak odpovídá velikosti vzorkovacího rámce\,\cite{microsoft_waveformatex}. Stejná pole obsahuje i\,blok \blokfmt popsaný dále, v\,následujících tabulkách jsou však uvedena pod názvy užívanými ve\,specifikaci formátu WAV.
 
-Formát WAV (\textit{Waveform Audio File Format}) je založen na~kontejnerovém formátu RIFF (\textit{Resource Interchange File Format}). Soubor ve~formátu RIFF se skládá z~jednotlivých bloků označovaných jako \textit{chunks}. Každý blok je identifikován čtyřznakovým identifikátorem FOURCC (\textit{Four-Character Code}). Identifikátor má vždy právě čtyři bajty; kratší zkratka se zprava doplňuje mezerami. Blok popisující formát dat se proto neoznačuje jako \texttt{fmt}, ale jako \blokfmt, kde čtvrtým bajtem je mezera o~kódu \texttt{0x20}. Identifikátory \texttt{RIFF}, \texttt{WAVE} a~\texttt{data} jsou čtyřznakové samy o~sobě a~doplňovat se nemusejí.
 
-V~případě běžného nekomprimovaného PCM WAV souboru se struktura skládá z~hlavičky RIFF a~následných bloků \blokfmt a~\texttt{data}. Následující tabulky popisují základní variantu nekomprimovaného PCM WAV souboru s~16bajtovou datovou částí bloku \blokfmt a~bez dalších vložených bloků. Offsety jsou uváděny od~začátku souboru. V~této variantě začínají vlastní zvuková data na~offsetu 44~B. Reálné soubory ovšem často obsahují i~další bloky s~popisnými údaji, umístěné před datovým blokem nebo za~ním, takže pevná velikost hlavičky 44~B obecně neplatí a~spoléhat se na~ni není bezpečné~\cite{kabal_wave}. Jednotlivé bloky je proto nutné vyhledávat podle jejich identifikátoru a~deklarované velikosti, nikoli číst z~pevných pozic. Základní struktura hlavičky RIFF je uvedena v~tabulce~\ref{tabulka_wav_riff_header}.
+
+Formát WAV (\textit{Waveform Audio File Format}) je založen na\,kontejnerovém formátu RIFF (\textit{Resource Interchange File Format}). Soubor ve\,formátu RIFF se skládá z\,jednotlivých bloků označovaných jako \textit{chunks}. Každý blok je identifikován čtyřznakovým identifikátorem FOURCC (\textit{Four-Character Code}). Identifikátor má vždy právě čtyři bajty; kratší zkratka se zprava doplňuje mezerami. Blok popisující formát dat se proto neoznačuje jako \texttt{fmt}, ale jako \blokfmt, kde čtvrtým bajtem je mezera o\,kódu \texttt{0x20}. Identifikátory \texttt{RIFF}, \texttt{WAVE} a\,\texttt{data} jsou čtyřznakové samy o\,sobě a\,doplňovat se nemusejí.
+
+V\,případě běžného nekomprimovaného PCM WAV souboru se struktura skládá z\,hlavičky RIFF a\,následných bloků \blokfmt a\,\texttt{data}. Následující tabulky popisují základní variantu nekomprimovaného PCM WAV souboru s\,16bajtovou datovou částí bloku \blokfmt a\,bez dalších vložených bloků. Offsety jsou uváděny od\,začátku souboru. V\,této variantě začínají vlastní zvuková data na\,offsetu 44\,B. Reálné soubory ovšem často obsahují i\,další bloky s\,popisnými údaji, umístěné před datovým blokem nebo za\,ním, takže pevná velikost hlavičky 44\,B obecně neplatí a\,spoléhat se na\,ni není bezpečné\,\cite{kabal_wave}. Jednotlivé bloky je proto nutné vyhledávat podle jejich identifikátoru a\,deklarované velikosti, nikoli číst z\,pevných pozic. Základní struktura hlavičky RIFF je uvedena v\,tabulce\,\ref{tabulka_wav_riff_header}.
 
 \begin{table}[ht]
     \centering
@@ -343,22 +344,22 @@ V~případě běžného nekomprimovaného PCM WAV souboru se struktura skládá 
     \end{tabular}
 \end{table}
 
-Pole \texttt{ChunkID} obsahuje posloupnost znaků \texttt{RIFF}, odpovídající bajtům \texttt{52 49 46 46}. Pole \texttt{ChunkSize} udává velikost zbývající části RIFF bloku, tedy v~případě základního WAV souboru velikost celého souboru zmenšenou o~8 bajtů. Pole \texttt{Format} obsahuje identifikátor \texttt{WAVE}.
+Pole \texttt{ChunkID} obsahuje posloupnost znaků \texttt{RIFF}, odpovídající bajtům \mbox{\texttt{52 49 46 46}}. Pole \texttt{ChunkSize} udává velikost zbývající části RIFF bloku, tedy v\,případě základního WAV souboru velikost celého souboru zmenšenou o\,8 bajtů. Pole \texttt{Format} obsahuje identifikátor \texttt{WAVE}.
 
-Za hlavičkou RIFF následuje blok \blokfmt, popisující formát uložených zvukových dat. Jeho struktura pro nekomprimovaný PCM signál je uvedena v~tabulce~\ref{tabulka_wav_fmt}.
+Za hlavičkou RIFF následuje blok \blokfmt, popisující formát uložených zvukových dat. Jeho struktura pro nekomprimovaný PCM signál je uvedena v\,tabulce\,\ref{tabulka_wav_fmt}.
 \begin{table}[ht]
     \centering
     \caption{Struktura bloku \blokfmt pro PCM WAV}
     \label{tabulka_wav_fmt}
-    \begin{tabular}{lccp{7cm}}
+    \begin{tabular}{lccp{6cm}}
         \toprule
         \textbf{Pole} & \textbf{Offset [B]} & \textbf{Velikost [B]} & \textbf{Význam} \\
         \midrule
         \texttt{Subchunk1ID}   & 12 & 4 & ASCII řetězec \blokfmt \\
-        \texttt{Subchunk1Size} & 16 & 4 & Velikost datové části bloku; v~popisované základní variantě 16~B \\
+        \texttt{Subchunk1Size} & 16 & 4 & Velikost datové části bloku; v\,popisované základní variantě 16\,B \\
         \texttt{AudioFormat}   & 20 & 2 & Formát zvukových dat; hodnota 1 označuje PCM \\
         \texttt{NumChannels}   & 22 & 2 & Počet zvukových kanálů; 1 pro mono, 2 pro stereo \\
-        \texttt{SampleRate}    & 24 & 4 & Vzorkovací kmitočet v~Hz, například 48\,000 Hz \\
+        \texttt{SampleRate}    & 24 & 4 & Vzorkovací kmitočet v\,Hz, například 48\,000\,Hz \\
         \texttt{ByteRate}      & 28 & 4 & Počet bajtů za sekundu \\
         \texttt{BlockAlign}    & 32 & 2 & Počet bajtů jednoho vzorkovacího rámce \\
         \texttt{BitsPerSample} & 34 & 2 & Bitová hloubka jednoho vzorku \\
@@ -379,15 +380,15 @@ Podobně lze velikost jednoho vzorkovacího rámce vyjádřit jako
     \label{rovnice_wav_blockalign}
 \end{equation}
 
-Vzorkovací rámec zde představuje vzorky všech kanálů náležející ke stejnému okamžiku vzorkování. Například u 16bitového stereofonního signálu má jeden rámec velikost 4 B.
+Vzorkovací rámec zde představuje vzorky všech kanálů náležející ke stejnému okamžiku vzorkování. Například u 16bitového stereofonního signálu má jeden rámec velikost 4\,B.
 
-Za blokem \blokfmt se v~základní podobě PCM WAV souboru nachází blok \texttt{data}, který obsahuje vlastní zvuková data. Jeho struktura je uvedena v~tabulce~\ref{tabulka_wav_data}.
+Za blokem \blokfmt se v\,základní podobě PCM WAV souboru nachází blok \texttt{data}, který obsahuje vlastní zvuková data. Jeho struktura je uvedena v\,tabulce\,\ref{tabulka_wav_data}.
 
 \begin{table}[ht]
     \centering
     \caption{Struktura bloku \texttt{data}}
-    \label{tab:wav_data}
-    \begin{tabular}{lccp{7cm}}
+    \label{tabulka_wav_data}
+    \begin{tabular}{lccp{6cm}}
         \toprule
         \textbf{Pole} & \textbf{Offset [B]} & \textbf{Velikost [B]} & \textbf{Význam} \\
         \midrule
@@ -406,9 +407,9 @@ Velikost datové části lze pro PCM signál vyjádřit jako
 \end{equation}
 kde $N_\mathrm{samples}$ představuje počet vzorků jednoho kanálu.
 
-Vícebajtové číselné hodnoty jsou ve~standardním WAV souboru ukládány v~pořadí \textit{little-endian}~\cite{kabal_wave}. Například 32bitová hodnota \texttt{0x12345678} je tedy v~souboru uložena jako posloupnost bajtů \texttt{78 56 34 12}. Čtyřznakové identifikátory, například \texttt{RIFF}, \texttt{WAVE}, \blokfmt nebo \texttt{data}, jsou naproti tomu posloupností znaků ASCII a~ukládají se v~pořadí, v~jakém se čtou \cite{wav_internet_archive}.
+Vícebajtové číselné hodnoty jsou ve\,standardním WAV souboru ukládány v\,pořadí \textit{little-endian}\,\cite{kabal_wave}. Například 32bitová hodnota \texttt{0x12345678} je tedy v\,souboru uložena jako posloupnost bajtů \texttt{78 56 34 12}. Čtyřznakové identifikátory, např. \texttt{RIFF}, \texttt{WAVE}, \blokfmt nebo \texttt{data}, jsou naproti tomu posloupností znaků ASCII a\,ukládají se v\,pořadí, v\,jakém se čtou \cite{wav_internet_archive}.
 
-Implementací načítání souborů WAV na~mikrokontroléru se bude zabývat navazující práce.
+Implementací načítání souborů WAV na\,mikrokontroléru se bude zabývat navazující práce.
 
 %--------------------------------------------------------------------------
 %--------------------------------------------------------------------------
@@ -423,11 +424,11 @@ Implementací načítání souborů WAV na~mikrokontroléru se bude zabývat nav
 
 \subsection{Komprimovaný formát souboru MP3}
 
-Na rozdíl od formátu WAV neukládá soubor formátu MP3 jednotlivé vzorky, ale jejich komprimovanou spektrální reprezentaci. Významného zmenšení bitové rychlosti se dosahuje potlačením dat redundantních, tedy nadbytečných, a dat irelevantních, tedy zbytečných, sluchem nevnímaných. Příkladem redundance může být stereofonní signál se shodnou informací v obou kanálech. Irelevance vychází z vlastností lidského vnímání zvuku, zejména z maskování slabších signálů silnějšími. Protože je kvantizační šum maskován vyšší úrovní užitečného signálu, je zbytečné přenášet i silné akustické signály stále stejným velkým počtem kvantizačních stupňů. V příslušných kmitočtových pásmech se proto počet kvantizačních stupňů zmenšuje \cite[sn.~3]{aud_prednaska9}. 
+Na rozdíl od formátu WAV neukládá soubor formátu MP3 jednotlivé vzorky, ale jejich komprimovanou spektrální reprezentaci. Významného zmenšení bitové rychlosti se dosahuje potlačením dat redundantních, tedy nadbytečných, a dat irelevantních, tedy zbytečných, sluchem nevnímaných. Příkladem redundance může být stereofonní signál se shodnou informací v obou kanálech. Irelevance vychází z vlastností lidského vnímání zvuku, zejména z maskování slabších signálů silnějšími. Protože je kvantizační šum maskován vyšší úrovní užitečného signálu, je zbytečné přenášet i\,silné akustické signály stále stejným velkým počtem kvantizačních stupňů. V příslušných kmitočtových pásmech se proto počet kvantizačních stupňů zmenšuje \cite[sn.\,3]{aud_prednaska9}. 
 
-Při běžném poslechu jakéhokoliv zvuku není lidským uchem vnímán jeden sinusový tón, ale směs různých kmitočtů, a to tónové i netónové složky. Jestliže zvuky znějí současně, může silnější zvuk potlačit slabší, přestože nemají stejný kmitočet. Situace je znázorněna na obrázku ~\ref{fig:maskovani}. Křivky udávající hladinu akustického tlaku, od které je slyšitelný zvuk maskován silnějším úzkopásmovým šumem, se nazývaji křivky současné slyšitelnosti \cite[sn.~4]{aud_prednaska9}. Maskování se uplatňuje v rámci pásem, která se nazývají kritická. Šířka jednoho kritického pásma závisí na kmitočtu. Na nižších kmitočtech jsou pásma užší. Tři čtvrtiny všech pásem se nacházejí do kmitočtu 5\,kHz. Podle Zwickera je definováno 24 pásem do 15\,kHz, a 25 pásem do 20\,kHz. Vzálenost mezi jednotlivými kritickými pásmy (jejich šířka) se označuje jako bark \cite[sn.~4]{aud_prednaska9}.
+Při běžném poslechu jakéhokoliv zvuku není lidským uchem vnímán jeden sinusový tón, ale směs různých kmitočtů, a to tónové i netónové složky. Jestliže zvuky znějí současně, může silnější zvuk potlačit slabší, přestože nemají stejný kmitočet. Situace je znázorněna na obrázku \,\ref{fig:maskovani}. Křivky udávající hladinu akustického tlaku, od které je slyšitelný zvuk maskován silnějším úzkopásmovým šumem, se nazývají křivky současné slyšitelnosti \cite[sn.\,4]{aud_prednaska9}. Maskování se uplatňuje v rámci pásem, která se nazývají kritická. Šířka jednoho kritického pásma závisí na kmitočtu. Na nižších kmitočtech jsou pásma užší. Tři čtvrtiny všech pásem se nacházejí do kmitočtu 5\,kHz. Podle Zwickera je definováno 24 pásem do 15\,kHz, a 25 pásem do 20\,kHz. Vzdálenost mezi jednotlivými kritickými pásmy (jejich šířka) se označuje jako bark \cite[sn.\,4]{aud_prednaska9}.
 
-Vedle maskování současně znějících tónů se uplatňuje i maskování temporální, které se dělí na premasking a postmasking. Při postmaskingu je maskován krátkodobý signál přicházející až po ukončení maskujícího zvuku; maskování je účinné přibližně do 10~ms, poté slábne a po 200~ms zcela zaniká. Při premaskingu je naopak maskován krátký zvukový impuls, po němž do 5~ms následuje déle trvající maskující signál. Základem temporálního maskování je předpoklad, že sluchový orgán vnímá zvuk jako jeho integraci v~čase \cite[sn.~6]{aud_prednaska9}.
+Vedle maskování současně znějících tónů se uplatňuje i maskování temporální, které se dělí na premasking a postmasking. Při postmaskingu je maskován krátkodobý signál přicházející až po ukončení maskujícího zvuku; maskování je účinné přibližně do 10\,ms, poté slábne a po 200\,ms zcela zaniká. Při premaskingu je naopak maskován krátký zvukový impuls, po němž do 5\,ms následuje déle trvající maskující signál. Základem temporálního maskování je předpoklad, že sluchový orgán vnímá zvuk jako jeho integraci v\,čase \cite[sn.\,6]{aud_prednaska9}.
 
 \begin{figure}[htbp]
     \centering
@@ -472,7 +473,7 @@ Vedle maskování současně znějících tónů se uplatňuje i maskování tem
 
         % --- popisky ---
         \node[anchor=west,font=\small,fill=white,inner sep=1.5pt]
-            at (axis cs:0.0335,74) {práh slyšitelnosti v~tichu};
+            at (axis cs:0.0335,74) {práh slyšitelnosti v\,tichu};
         \node[anchor=south,font=\small,fill=white,inner sep=1.5pt]
             at (axis cs:0.25,61) {maskovací tón};
         \node[anchor=west,font=\small,fill=white,inner sep=1.5pt]
@@ -484,24 +485,24 @@ Vedle maskování současně znějících tónů se uplatňuje i maskování tem
 
         \end{semilogxaxis}
     \end{tikzpicture}
-    \caption[Maskování v~kritickém kmitočtovém pásmu]
-        {Maskovací tón zvyšuje práh slyšitelnosti ve svém okolí a~maskuje
+    \caption[Maskování v\,kritickém kmitočtovém pásmu]
+        {Maskovací tón zvyšuje práh slyšitelnosti ve svém okolí a\,maskuje
          sousední slabší zvuk, který tak zůstává neslyšitelný. Průběh prahu
-         slyšitelnosti v~tichu vypočten podle Terhardtovy aproximace, uvedené v~\cite{terhardt1979},
+         slyšitelnosti v\,tichu vypočten podle Terhardtovy aproximace, uvedené v\,\cite{terhardt1979},
         maskovací práh je zakreslen schematicky.
-        Zpracováno podle \cite[sn.~4]{aud_prednaska9}.}
+        Zpracováno podle \cite[sn.\,4]{aud_prednaska9}.}
     \label{fig:maskovani}
 \end{figure}
 
 
-Kodér MPEG-1 Audio Layer~III, označovaný také jako \ac{MP3}, zpracovává signál po~rámcích o~1152 vzorcích na~kanál. Každý rámec je dále rozdělen na~dva dílčí bloky (angl. \textit{granules}) po~576 vzorcích na~kanál. Signál je nejprve pomocí banky filtrů rozdělen do~32 dílčích kmitočtových pásem. Samotné rozdělení na~32 pásem by však pro dostatečně jemné spektrální rozlišení nestačilo, a~proto je za~banku filtrů v~kaskádě zařazena transformace \ac{MDCT}. Ta v~režimu dlouhých bloků vytváří v~každém pásmu 18 spektrálních koeficientů, dohromady tedy 576 koeficientů na~jeden dílčí blok.
-Jeden rámec odpovídá při vzorkovacím kmitočtu 48,kHz době 24,ms. U~rychle se měnících signálů je však výhodnější jemnější časové rozlišení. Podle charakteru vstupního signálu lze proto jedno dlouhé transformační okno nahradit třemi krátkými okny, z~nichž každé poskytuje 6 spektrálních koeficientů v~každém pásmu. Spektrální koeficienty jsou následně nelineárně kvantovány s~ohledem na~maskovací prahy stanovené psychoakustickým modelem, procházejí Huffmanovým kódováním a~jsou formátovány do~datových rámců~\cite[sn.~21]{aud_prednaska9}.
+Kodér MPEG-1 Audio Layer\,III, označovaný také jako \ac{MP3}, zpracovává signál po\,rámcích o\,1152 vzorcích na\,kanál. Každý rámec je dále rozdělen na\,dva dílčí bloky (angl. \textit{granules}) po\,576 vzorcích na\,kanál. Signál je nejprve pomocí banky filtrů rozdělen do\,32 dílčích kmitočtových pásem. Samotné rozdělení na\,32 pásem by však pro dostatečně jemné spektrální rozlišení nestačilo, a\,proto je za\,banku filtrů v\,kaskádě zařazena transformace \ac{MDCT}. Ta v\,režimu dlouhých bloků vytváří v\,každém pásmu 18 spektrálních koeficientů, dohromady tedy 576 koeficientů na\,jeden dílčí blok.
+Jeden rámec odpovídá při vzorkovacím kmitočtu 48\,kHz době 24\,ms. U\,rychle se měnících signálů je však výhodnější jemnější časové rozlišení. Podle charakteru vstupního signálu lze proto jedno dlouhé transformační okno nahradit třemi krátkými okny, z\,nichž každé poskytuje šest spektrálních koeficientů v\,každém pásmu. Spektrální koeficienty jsou následně nelineárně kvantovány s\,ohledem na\,maskovací prahy stanovené psychoakustickým modelem, procházejí Huffmanovým kódováním a\,jsou formátovány do\,datových rámců\,\cite[sn.\,21]{aud_prednaska9}.
 
 
 Soubory MP3 na rozdíl od souborů WAV nemají definovanou žádnou globální hlavičku ani kontejnerovou strukturu, ale data jsou ukládána posloupností samostatných bloků označovaných jako rámce (\textit{frames}). Každý rámec má vlastní čtyřbajtovou hlavičku uvozenou synchronizačním vzorem jedenácti jedničkových bitů, a komprimovaná data \cite{mpeghdr}. 
 
-Formát MP3 sám o~sobě neobsahuje mechanismus pro ukládání popisných dat, jako je například název skladby či jméno interpreta. Pro tento účel vznikla až později neformální specifikace ID3. Starší verze ID3v1 tvoří 128 bajtů na konci souboru, novější ID3v2 je naopak umístěna na jeho začátku \cite{id3_org}.
-Podrobnějším rozborem dekódování formátu MP3 a~jeho implementací na mikrokontroléru se bude zabývat navazující práce.
+Formát MP3 sám o\,sobě neobsahuje mechanismus pro ukládání popisných dat, jako je například název skladby či jméno interpreta. Pro tento účel vznikla až později neformální specifikace ID3. Starší verze ID3v1 tvoří 128 bajtů na konci souboru, novější ID3v2 je naopak umístěna na jeho začátku \cite{id3_org}.
+Podrobnějším rozborem dekódování formátu MP3 a\,jeho implementací na mikrokontroléru se bude zabývat navazující práce.
 
 % ------------------------------------------------
 % ------------------------------------------------
@@ -539,42 +540,42 @@ Podrobnějším rozborem dekódování formátu MP3 a~jeho implementací na mikr
 
 % \begin{table}[htbp]
 %     \centering
-%     \caption{Požadavky na zařízení a~jejich důsledky pro návrh}
+%     \caption{Požadavky na zařízení a\,jejich důsledky pro návrh}
 %     \label{tabulka_pozadavky_navrh}
 %     \small
 %     \begin{tabular}{p{5.6cm}p{6.6cm}}
 %         \toprule
 %         \textbf{Požadavek} & \textbf{Důsledek pro návrh} \\
 %         \midrule
-%         % Přehrávání souborů WAV a~\ac{MP3} z~karty microSD
-%         % & dostatek paměti RAM pro dekodér a~vyrovnávací paměti, řadič
+%         % Přehrávání souborů WAV a\,\ac{MP3} z\,karty microSD
+%         % & dostatek paměti RAM pro dekodér a\,vyrovnávací paměti, řadič
 %         %   \ac{SDMMC}, souborový systém \ac{FAT} \\
 %         % \addlinespace
 %         Reprodukce do sluchátek
-%         & samostatný D/A převodník a~sluchátkový zesilovač schopný
-%           vybudit zátěž 16 až 300~$\Omega$ \\
+%         & samostatný D/A převodník a\,sluchátkový zesilovač schopný
+%           vybudit zátěž 16 až 300\,$\Omega$ \\
 %         \addlinespace
 
 %         Provoz jako USB zvuková karta
 %         & rozhraní USB, podpora třídy \ac{UAC} \\
 %         \addlinespace
 
-%         Ppřístup k~paměťové kartě z~počítače
-%         & podpora třídy \ac{MSC} a~složeného zařízení, dostatek koncových bodů \\
+%         Ppřístup k\,paměťové kartě z\,počítače
+%         & podpora třídy \ac{MSC} a\,složeného zařízení, dostatek koncových bodů \\
 %         \addlinespace
 
 %         Základní uživatelské rozhraní
 %         & displej a tlačítka pro ovládání přehrávání a hlasitosti \\
 %         \addlinespace
-%         Provoz z~akumulátoru i~nabíjení konektorem
-%         & nabíjecí obvod s~řízením napájecí cesty, měnič typu buck-boost
-%           pokrývající rozsah napětí článku 3,0 až 4,2~V \\
+%         Provoz z\,akumulátoru i\,nabíjení konektorem
+%         & nabíjecí obvod s\,řízením napájecí cesty, měnič typu buck-boost
+%           pokrývající rozsah napětí článku 3,0 až 4,2\,V \\
 %         Kapesní rozměry
-%         & součástky v~pouzdrech pro povrchovou montáž, čtyřvrstvá
+%         & součástky v\,pouzdrech pro povrchovou montáž, čtyřvrstvá
 %           deska \\
 %         % \addlinespace
-%         % Prototyp vyrobitelný a~oživitelný ve škole
-%         % & pouzdra s~vývody po obvodu nebo s~dostupnými ploškami,
+%         % Prototyp vyrobitelný a\,oživitelný ve škole
+%         % & pouzdra s\,vývody po obvodu nebo s\,dostupnými ploškami,
 %         %   ladicí rozhraní na desce \\
 %         \bottomrule
 %     \end{tabular}
@@ -596,7 +597,7 @@ Podrobnějším rozborem dekódování formátu MP3 a~jeho implementací na mikr
 %--------------------------------------------------------------------------
 
 \section{Volba mikrokontroléru}
-Zadání stanovuje použití mikrokontroléru STM32, konkrétní obvod byl vybírán podle dostupných periferií, výpočetního výkonu, kapacity pamětí a požadavků na úsporný provoz. Zvažovány byly obvody STM32G474, STM32F446VET6 a STM32U575VI. Jejich základní parametry shrnuje tabulka~\ref{tabulka_volba_mcu}.
+Zadání stanovuje použití mikrokontroléru STM32, konkrétní obvod byl vybírán podle dostupných periferií, výpočetního výkonu, kapacity pamětí a požadavků na úsporný provoz. Zvažovány byly obvody STM32G474, STM32F446VET6 a\,STM32U575VI. Jejich základní parametry shrnuje tabulka\,\ref{tabulka_volba_mcu}.
 
 \begin{table}[htbp]
     \centering
@@ -619,14 +620,12 @@ Zadání stanovuje použití mikrokontroléru STM32, konkrétní obvod byl vybí
 \end{table}
 
 
-STM32G474 nebyl zvolen kvůli chybějícímu rozhraní SDIO/SDMMC. Paměťovou kartu by bylo možné připojit prostřednictvím \ac{SPI}, v návrhu však bylo upřednostněno nativní rozhraní pro paměťové karty~\cite{ds_stm32g474}.
+STM32G474 nebyl zvolen kvůli chybějícímu rozhraní SDIO/SDMMC. Paměťovou kartu by bylo možné připojit prostřednictvím \ac{SPI}, v návrhu však bylo upřednostněno nativní rozhraní pro paměťové karty\,\cite{ds_stm32g474}.
 
-Obvod STM32F446VET6 požadavky na~periferie splňuje, avšak rozhodující nevýhodou je velikost paměti RAM. Do~128~kB SRAM~\cite{ds_stm32f446} se musí současně vejít pracovní paměť dekodéru MP3, výstupní vyrovnávací paměť vzorků obsluhovaná řadičem \ac{DMA}, blokové vyrovnávací paměti paměťové karty a~vyrovnávací paměti obou funkcí rozhraní USB. Druhým důvodem je spotřeba. Řada F4 je výrobcem řazena mezi vysoce výkonné obvody~\cite{ds_stm32f446} což je u~zařízení napájeného z~akumulátoru rozhodující.
+Obvod STM32F446VET6 požadavky na\,periferie splňuje, avšak rozhodující nevýhodou je velikost paměti RAM. Do\,128\,kB SRAM\,\cite{ds_stm32f446} se musí současně vejít pracovní paměť dekodéru MP3, výstupní vyrovnávací paměť vzorků obsluhovaná řadičem \ac{DMA}, blokové vyrovnávací paměti paměťové karty a\,vyrovnávací paměti obou funkcí rozhraní USB. Druhým důvodem je spotřeba. Řada F4 je výrobcem řazena mezi vysoce výkonné obvody\,\cite{ds_stm32f446} což je u\,zařízení napájeného z\,akumulátoru rozhodující.
 
-STM32F446VET6 požadavky na komunikační periferie splňuje, jeho 128~kB systémové SRAM však poskytuje menší rezervu pro pracovní paměť dekodéru MP3 a vyrovnávací paměti zvukových dat, paměťové karty a USB~\cite{ds_stm32f446}. Dalším kritériem výběru byla podpora úsporného provozu při napájení z akumulátoru.
-
-Zvolen byl STM32U575VI, který nabízí větší kapacitu pamětí a požadovaná rozhraní SAI, SDMMC a USB OTG FS. Patří do nízkopříkonové řady STM32U5 a podporuje napájení jádra prostřednictvím integrovaného spínaného měniče~\cite{ds_stm32u575}. Tato kombinace poskytuje větší rezervu pro implementaci přehrávače.
-Z pouzder LQFP144 a LQFP100 bylo zvoleno menší LQFP100, které poskytuje potřebný počet vývodů při rozměrech těla 14$\times$14~mm oproti 20$\times$20~mm u LQFP144. Konkrétní objednací označení je STM32U575VIT6Q a přípona Q označuje variantu s vývody pro použití integrovaného spínaného měniče~\cite{ds_stm32u575}.
+Zvolen byl STM32U575VI, který nabízí větší kapacitu pamětí a požadovaná rozhraní SAI, SDMMC a USB OTG FS. Patří do nízkopříkonové řady STM32U5 a podporuje napájení jádra prostřednictvím integrovaného spínaného měniče\,\cite{ds_stm32u575}. Tato kombinace poskytuje větší rezervu pro implementaci přehrávače.
+Z pouzder LQFP144 a LQFP100 bylo zvoleno menší LQFP100, které poskytuje potřebný počet vývodů při rozměrech těla 14$\times$14\,mm oproti 20$\times$20\,mm u LQFP144. Konkrétní objednací označení je STM32U575VIT6Q a přípona Q označuje variantu s vývody pro použití integrovaného spínaného měniče\,\cite{ds_stm32u575}.
 
 \begin{figure}[htbp]
     \centering
@@ -643,9 +642,9 @@ Z pouzder LQFP144 a LQFP100 bylo zvoleno menší LQFP100, které poskytuje potř
 %--------------------------------------------------------------------------
 %--------------------------------------------------------------------------
 \section{Volba D/A převodníku}
-Pro realizaci byl zvolen externí stereofonní D/A převodník PCM5102A s rozhraním I$^2$S a napájením 3,3\,V. Vnitřní D/A převodník mikrokontroléru STM32U575VIT6Q má rozlišení 12~bitů, a neumožňuje tak zachovat plné rozlišení 16bitových zdrojových dat~\cite{ds_stm32u575}.
+Pro realizaci byl zvolen externí stereofonní D/A převodník PCM5102A s rozhraním I$^2$S a napájením 3,3\,V. Vnitřní D/A převodník mikrokontroléru STM32U575VIT6Q má rozlišení 12\,bitů, a neumožňuje tak zachovat plné rozlišení 16bitových zdrojových dat\,\cite{ds_stm32u575}.
 
-Výhodou PCM5102A je vnitřní fázový závěs (PLL), který odvozuje potřebné hodiny ze signálu BCK a umožňuje provoz bez externího signálu MCLK. Konfigurace pomocí vývodů odstraňuje potřebu softwarového nastavování přes řídicí sběrnici. Nábojová pumpa umožňuje vytvářet analogový výstupní signál se střední úrovní kolem země, takže samotný převodník nevyžaduje výstupní vazební kondenzátory. Výrobce uvádí typický dynamický rozsah 112\,dB s váhováním A a výstupní napětí 2,1\,V efektivních při plném vybuzení (0\,dBFS)~\cite{datasheet_pcm5102a}.
+Výhodou PCM5102A je vnitřní fázový závěs (PLL), který odvozuje potřebné hodiny ze signálu BCK a umožňuje provoz bez externího signálu MCLK. Konfigurace pomocí vývodů odstraňuje potřebu softwarového nastavování přes řídicí sběrnici. Nábojová pumpa umožňuje vytvářet analogový výstupní signál se střední úrovní kolem země, takže samotný převodník nevyžaduje výstupní vazební kondenzátory. Výrobce uvádí typický dynamický rozsah 112\,dB s váhováním A a výstupní napětí 2,1\,V efektivních při plném vybuzení (0\,dBFS)\,\cite{datasheet_pcm5102a}.
 
 PCM5102A neobsahuje programovatelnou regulaci hlasitosti, proto bude provedena digitálně v mikrokontroléru útlumem vzorků PCM. Její implementace bude předmětem navazující práce.
 
@@ -667,11 +666,11 @@ PCM5102A neobsahuje programovatelnou regulaci hlasitosti, proto bude provedena d
 \newpage
 \section{Volba sluchátkového zesilovače}
 
-Výstupní úroveň převodníku PCM5102A je určen pro zátěž s impedancí alespoň 1\,k$\Omega$, není proto vhodný pro pčímé buzení sluchátek o impedanci 32\,$\Omega$~\cite{datasheet_pcm5102a}, proto mezi něj a sluchátkový konektor byl zařazen stereofonní zesilovač zajišťující potřebné přizpůsobení výstupní úrovně. 
+Výstup převodníku PCM5102A je určen pro zátěž s impedancí alespoň 1\,k$\Omega$, není proto vhodný pro přímé buzení sluchátek o impedanci 32\,$\Omega$\,\cite{datasheet_pcm5102a}, proto mezi něj a sluchátkový konektor byl zařazen stereofonní zesilovač zajišťující potřebné přizpůsobení výstupní úrovně. 
 
-Byl zvolen obvod TPA6111A2D v pouzdře SOIC-8, podporující napájení 3,3\,V, nastavení zesílení pomocí externích rezistorů a snížení spotřeby pomocí vývodu SHUTDOWN. Při napájení 3,3\,V a zátěži 32\,$\Omega$ výrobce uvádí typický výstupní výkon 35\,mW na kanál při teplotě 25\,$^\circ$C, kmitočtu 1\,kHz a THD nejvýše 0,1\,\%~\cite[kap.~7.9]{datasheet_tpa6111a2}. 
+Byl zvolen obvod TPA6111A2D v pouzdře SOIC-8, podporující napájení 3,3\,V, nastavení zesílení pomocí externích rezistorů a snížení spotřeby pomocí vývodu SHUTDOWN. Při napájení 3,3\,V a zátěži 32\,$\Omega$ výrobce uvádí typický výstupní výkon 35\,mW na kanál při teplotě 25\,\textdegree, kmitočtu 1\,kHz a THD nejvýše 0,1\,\%\,\cite[kap.\,7.9]{datasheet_tpa6111a2}. 
 
-Při napájení 3,3\,V je na výstupech zesilovače i bez zvukového signálu klidové napětí přibližně 1,65\,V. Při přehrávání zvuku výstupní napětí kolísá kolem této hodnoty. Přímé připojení sluchátek by proto způsobilo průchod stejnosměrného proudu jejich cívkami i v tichu. Mezi výstupy zesilovače a sluchátka jsou proto zapotřebí sériové vazební kondenzátory oddělující stejnosměrnou složku a umožňují přenos střídavého zvukového signálu~\cite[kap.~10.2.2.5]{datasheet_tpa6111a2}.
+Při napájení 3,3\,V je na výstupech zesilovače i bez zvukového signálu klidové napětí přibližně 1,65\,V. Při přehrávání zvuku výstupní napětí kolísá kolem této hodnoty. Přímé připojení sluchátek by proto způsobilo průchod stejnosměrného proudu jejich cívkami i v tichu. Mezi výstupy zesilovače a sluchátka jsou proto zapotřebí sériové vazební kondenzátory oddělující stejnosměrnou složku a umožňují přenos střídavého zvukového signálu\,\cite[kap.\,10.2.2.5]{datasheet_tpa6111a2}.
 
 \begin{figure}[htbp]
     \centering
@@ -689,13 +688,13 @@ Při napájení 3,3\,V je na výstupech zesilovače i bez zvukového signálu kl
 %--------------------------------------------------------------------------
 \section{Volba paměťového média}
 
-Zadání vyžaduje paměťovou kartu. Byla zvolena microSD s konektorem typu push-psuh pro jednoduchý přístup i vyjmutí. 
+Zadání vyžaduje paměťovou kartu. Byla zvolena microSD s konektorem typu push-push pro jednoduchý přístup i vyjmutí. 
 
 \section{Volba displeje}
 
-Pro zobrazování názvu skladby, stavu akumulátoru a dalších provozních údajů byl zvolen monochromatický OLED modul s úhlopříčkou 1,3 palce, rozlišením 128$\times$64 bodů a rozhraním SPI. Podle návodu prodejce využívá řadič SH1106~\cite{navod_displej_sh1106}.
+Pro zobrazování názvu skladby, stavu akumulátoru a dalších provozních údajů byl zvolen monochromatický OLED modul s úhlopříčkou 1,3 palce, rozlišením 128$\times$64 bodů a rozhraním SPI. Podle návodu prodejce využívá řadič SH1106\,\cite{navod_displej_sh1106}.
 
-Řadič podporuje zobrazovací matici až 132$\times$64 bodů a obsahuje obrazovou paměť SRAM o kapacitě 132$\times$64 bitů~\cite[s.~1 a~14]{datasheet_sh1106}. Při programové obsluze je proto nutné respektovat mapování paměti na viditelnou plochu konkrétního modulu. K dispozici nebyl rozměrový výkres zakoupenéh modulu, proto bylo vlastní pouzdro pro DPS vytvořeno podle měření zakoupeného vzorku.
+Řadič podporuje zobrazovací matici až 132$\times$64 bodů a obsahuje obrazovou paměť SRAM o kapacitě 132$\times$64 bitů\,\cite[s.\,1 a\,14]{datasheet_sh1106}. Při programové obsluze je proto nutné respektovat mapování paměti na viditelnou plochu konkrétního modulu. K dispozici nebyl rozměrový výkres zakoupeného modulu, proto bylo vlastní pouzdro pro DPS vytvořeno podle měření zakoupeného vzorku.
 
 \begin{figure}[htbp]
     \centering
@@ -714,14 +713,14 @@ Pro zobrazování názvu skladby, stavu akumulátoru a dalších provozních úd
 
 \section{Volba napájecího systému}
 
-\paragraph{Nabíjecí obvod.}
-Pro jeden článek Li-ion s řízením napájecí cesty byl zvolen lineární nabíječ BQ24074, umožňující současně napájet zařízení a nabíjet akumulátor. Obvod poskytuje nastavitelný nabíjecí proud až 1,5\,A, omezení vstupního proudu a vstup pro sledování teploty akumulátoru pomocí NTC termistoru~\cite{datasheet_bq24074}.
+\subsection{Nabíjecí obvod}
+Pro jeden článek Li-ion s řízením napájecí cesty byl zvolen lineární nabíječ BQ24074, umožňující současně napájet zařízení a nabíjet akumulátor. Obvod poskytuje nastavitelný nabíjecí proud až 1,5\,A, omezení vstupního proudu a vstup pro sledování teploty akumulátoru pomocí NTC termistoru\,\cite{datasheet_bq24074}.
 
-\paragraph{Měnič.}
-Napětí je třeba stabilizovat a proto byl zvolen synchronní měnič TPS63070 typu buck-boost, umožňující napětí snižovat i zvyšovat. Nabízí úsporný režim a možnost vynutit PWM s jmenovitým spínacím kmitočtem 2,4\,MHz i při malém zatížení~\cite{datasheet_tps63070}.
+\subsection{Měnič}
+Napětí je třeba stabilizovat a proto byl zvolen synchronní měnič TPS63070 typu buck-boost, umožňující napětí snižovat i zvyšovat. Nabízí úsporný režim a možnost vynutit PWM s jmenovitým spínacím kmitočtem 2,4\,MHz i při malém zatížení\,\cite{datasheet_tps63070}.
 
-\paragraph{Řízení zapínání.}
-Zapínání a vypínání celého zařízení tlačítkem zajišťuje LTC2954. Umožňuje předat požadavek na vypnutí mikrokontroléru i vynutit vypnutí dlouhým stiskem tlačítka. Řadič je napájen z větve před měničem, zůstává tedy aktivní i po jeho vypnutí, přičemž jeho typický vlastní odběr činí 6\,\textmu A~\cite{datasheet_ltc2954}.
+\subsection{Řízení zapínání}
+Zapínání a vypínání celého zařízení tlačítkem zajišťuje LTC2954. Umožňuje předat požadavek na vypnutí mikrokontroléru i vynutit vypnutí dlouhým stiskem tlačítka. Řadič je napájen z větve před měničem, zůstává tedy aktivní i po jeho vypnutí, přičemž jeho typický vlastní odběr činí 6\,\textmu A\,\cite{datasheet_ltc2954}.
 
 
 

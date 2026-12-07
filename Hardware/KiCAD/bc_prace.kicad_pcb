@@ -103,7 +103,6 @@
 		)
 		(capping no)
 		(filling no)
-		(zone_defaults)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -4958,6 +4957,12 @@
 		(path "/45aec157-4f4d-4aa3-8b3f-1a09ba082fae/c40552b2-47c6-4a6d-bc9a-da7018ef58f0")
 		(sheetname "/Power/")
 		(sheetfile "power.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "12_13" "15" "14" "1" "11" "9" "7_8" "2" "5" "6" "3" "10" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
@@ -7049,6 +7054,12 @@
 		(path "/7e6655f2-2cf2-4ff4-894a-0a7b2398d4df/1201446a-0b47-47eb-92e4-53c621dbc0f2")
 		(sheetname "/MCU/")
 		(sheetfile "mcu.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(zone_connect 1)
 		(attr exclude_from_bom allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -14836,7 +14847,7 @@
 				)
 			)
 		)
-		(property "MPN" "DW01A+G"
+		(property "MPN" "DW01A-G"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -14849,7 +14860,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "FORTUNE"
+		(property "Manufacturer" "Fortune Semiconductor"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -17840,7 +17851,7 @@
 				)
 			)
 		)
-		(property "MPN" "FC-135R 32.768KA-AC"
+		(property "MPN" "FC-135R 32.7680KA-AC"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -20575,7 +20586,7 @@
 				(pins "1" "2" "3" "4" "5" "6" "7")
 			)
 		)
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -18.7 16.5)
@@ -35309,7 +35320,7 @@
 				(pins "1" "2" "3")
 			)
 		)
-		(attr through_hole exclude_from_pos_files exclude_from_bom)
+		(attr through_hole exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.36 2.11)

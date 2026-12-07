@@ -7,8 +7,8 @@ Shape Version=11.00
 Screen=3440,1440
 MCAPVersion=12.2.0.5
 Key ID=Demo
-NLCnt=38
-TXCnt=4
+NLCnt=41
+TXCnt=5
 
 [shapedef]
 Name=Animated SPST Switch
@@ -150,7 +150,7 @@ Name=Resistor
 Definition=Resistor
 Shape=Resistor
 Mask=6401
-Used=178
+Used=179
 memo=Resistor
 Label Offset=18,6,8,11
 PinCnt=2
@@ -181,7 +181,7 @@ PinCnt=1
 Pin="PinA",0,0,-3,-7
 
 [Circuit]
-Window Placement=2,3, -1,-1, -8,-31, 0,0,2841,813
+Window Placement=2,3, -1,-1, -8,-31, 104,104,2949,902
 Default Object=Color=#000080
 Default Object Font=Height=-15,FStyle=0,Color=#000080,Name=Arial
 Default Object Apply Border To Text=No
@@ -265,7 +265,7 @@ Px=432,208
 Rot=3
 
 [Attr]
-ON=-40,-25,PART
+ON=-26,-42,PART
 V=S3
 Style=8192
 
@@ -571,6 +571,24 @@ Color=#000000
 [Wire]
 Pxs=512,144,512,208
 
+[Object]
+Object=Line
+CBorder=#000080
+Px=392,208,384,216
+GridSnap=True
+
+[Object]
+Object=Line
+CBorder=#000080
+Px=392,208,384,200
+GridSnap=True
+
+[Object]
+Object=Line
+CBorder=#000080
+Px=328,208,392,208
+GridSnap=True
+
 [Grid Text]
 Text="a) snižující režim, první interval"
 Px=256,128
@@ -605,6 +623,14 @@ JustifyH=Left
 JustifyV=Bottom
 CBorder=None
 
+[Grid Text]
+Text="i_L"
+Px=352,200
+GridSnap=True
+JustifyH=Left
+JustifyV=Bottom
+CBorder=None
+
 [Schematic]
 CurrentSection 0=0
 CurrentSection 1=0
@@ -613,7 +639,7 @@ CurrentSection 3=0
 Splitter.xs=0
 Splitter.ys=0
 TextQuad=4099
-Scale=0.66666666666666663
+Scale=0.25
 GridUser=10
 ShapeGroups="Euro","Main","Polarity","Main1","Main11","Electrolytic","GroundArrow","DeMorgan"
 CalcRMS=False
@@ -801,8 +827,9 @@ PrinterScale=1
 Scale 0=1
 Scale 1=1
 Scale 2=1
-Scale 3=0.66666666666666663
-Px=633,367
+SB 3=167,94
+Scale 3=0.25
+Px=575,227
 WinBackGround Color=#FFFFFF
 Select Color=#FF0000
 Anchor Color=#000000
