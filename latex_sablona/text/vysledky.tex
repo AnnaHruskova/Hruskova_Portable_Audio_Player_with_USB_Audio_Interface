@@ -32,12 +32,12 @@ kde $f_{vz}$ je vzorkovací kmitočet, $N$ počet bitů na vzorek jednoho kanál
 
 
 Vývody CC1 a CC2 jsou jednotlivě prostřednictvím rezistorů R14 a R15 o hodnotě 5,1~k$\Omega$ připojeny k zemi, připojení obou vývodů umožňuje rozpoznat zařízení jako příjemce napájení v obou orientacích zasunutí konektoru do zásuvky. Pro ochranu vývodů CC1 a CC2 je použit obvod U9 ze schématu typu TPD2E2U06DRL. Datová dvojice D+ a~D$-$ je vytvořena propojením kontaktů A6 a~B6 pro D+ a~kontaktů A7 a~B7 pro D$-$, opět umožňující obousměrné připojení konektoru \cite{espressif_usb_c}.
-Datové vodiče jsou proti \ac{ESD} chráněny obvodem USBLC6-2SC6 označeným ve schématu jako U2. Ochranné obvody jsou nezbytné pro omezení napěťových špiček a proud výboje je tak odváděn ochrannou cestou k zemi. Díky malé parazitní kapacitě ochranných obvodů je omezeno kapacitní zatížení signálových vedení, a~tím  i~zpomalování přechodů mezi logickými úrovněmi \cite{datasheet_usblc6_2, datasheet_tpd2e2u06}.
+Datové vodiče jsou proti elektrostatickému výboji (\acsu{ESD}) chráněny obvodem USBLC6-2SC6 označeným ve schématu jako U2. Ochranné obvody jsou nezbytné pro omezení napěťových špiček a proud výboje je tak odváděn ochrannou cestou k zemi. Díky malé parazitní kapacitě ochranných obvodů je omezeno kapacitní zatížení signálových vedení, a~tím  i~zpomalování přechodů mezi logickými úrovněmi \cite{datasheet_usblc6_2, datasheet_tpd2e2u06}.
 Použití vnějších ochranných obvodů USB rozhraní doporučuje STMicroelectronics v~aplikační poznámce AN4879. Pro účinnou ochranu mají být umístěny co nejblíže zásuvce a~připojeny krátkou cestou k~zemní ploše \cite{st_an4879}. 
 % R14 a~R15, oba s~hodnotou 5,1~k$\Omega$, připojují samostatně piny CC1 a~CC2 k~zemi. Podle těchto rezistorů zdroj rozpozná připojené zařízení jako příjemce napájení. Dva piny CC, každý s~vlastním rezistorem, umožňují rozpoznání zařízení při obou orientacích zasunutí konektoru. D+ a~D$-$ tvoří diferenciální datovou dvojici USB 2.0. Vývody A6 a~B6 jsou propojeny jako D+, vývody A7 a~B7 jako D$-$. Toto propojení zajišťuje datové připojení při obou orientacích zasunutí konektoru \cite{espressif_usb_c}.      % U2 chrání datové vodiče a~U9 chrání vodiče CC1 a~CC2 před elektrostatickými výboji, které mohou vznikat při manipulaci s~konektorem. Ochranné součástky omezují napěťové špičky a~odvádějí proud výboje do ochranných cest.     % Stínění konektoru je k~zemi připojeno rezistorem R1 o hodnot2 0~$\Omega$ . Osazení nulového rezistoru místo přímého spoje umožňuje stínění od~zemní plochy oddělit, pokud by se při měření ukázalo, že přes ně pronikají rušivé proudy; tato úprava se provede výměnou jediné součástky bez zásahu do desky.     % což je úroveň bezpečně vyhodnocená jako logická jednička a~zároveň nepřekračuje napájecí napětí vývodu mikrokontroléru. Děličem přitom protéká proud 62,5~\textmu A, ovšem pouze v~okamžiku, kdy je \ac{USB} připojeno. Na klidový odběr z~akumulátoru tedy nemá vliv.
 
 Stínění zásuvky J1 je se zemní plochou spojeno přes rezistor R1 o hodnotě 0~$\Omega$. V případě potřeby úpravy stínění může být toto spojení přerušeno ručním odpájením či neosazením R1, bez nutnosti upravovat spoje na desce plošných spojů. 
-Pro detekci přítomnosti napětí VBUS je využit signál \texttt{VBUS\_DET}, přivedený na vývod \ac{GPIO} mikrokontroléru PA9, který bude pro tento účel nastaven jako běžný digitální vstup~\cite[kap.~2.6.1]{st_an4879}.
+Pro detekci přítomnosti napětí VBUS je využit signál \texttt{VBUS\_DET}, přivedený na vstupně výstupní vývod \acsu{GPIO} mikrokontroléru PA9, který bude pro tento účel nastaven jako běžný digitální vstup~\cite[kap.~2.6.1]{st_an4879}.
 
 Signál je tvořen odporovým děličem tvořeným rezistory R33 = 33~k$\Omega$ a~R34 = 47~k$\Omega$, zapojeným mezi VBUS a~zem. Při vstupním napětí 5~V napětí na výstupu děliče 
 \begin{equation}     
@@ -66,7 +66,7 @@ a je odebírán ze vstupu USB po dobu přítomnosti napětí VBUS. Při napájen
 %--------------------------------------------------------------------------
 \subsection{Lineární nabíječ akumulátoru s řízením napájecí cesty }
 
-Nabíjení jednoho článku \ac{LiIon} nebo \ac{LiPo} je zajišťováno lineárním nabíječem U3 typu BQ24074. Obvod umožňuje současné napájení zařízení i nabíjet akumulátor, umožňuje nastavit nabíjecí proud až 1,5\,A a~volbu vstupního proudového omezení \cite{datasheet_bq24074}. 
+Nabíjení jednoho lithium-ionového (\acs{LiIon}) nebo lithium-polymerového (\acsu{LiPo}) článku je zajišťováno lineárním nabíječem U3 typu BQ24074. Obvod umožňuje současné napájení zařízení i nabíjet akumulátor, umožňuje nastavit nabíjecí proud až 1,5\,A a~volbu vstupního proudového omezení \cite{datasheet_bq24074}. 
 
 Pro přehrávač byl zvolen akumulátor Akyga AKY0099 (obr.~\ref{obrazek_baterie_akyga}) se jmenovitým napětím 3,7~V a~kapacitou 1600~mAh. Pro standardní nabíjení uvádí výrobce proud 320~mA (0,2~C)~\cite[kap.~4.4]{datasheet_aky0099}.
 % K~propojení dvoupólového konektoru akumulátoru s~třípólovým konektorem J2 na desce je navržena kabelová redukce.
@@ -252,7 +252,7 @@ Oba výstupy jsou přivedeny k~mikrokontroléru. Výstup $\overline{\mathrm{CHG}
 
 \subsection{Ochrana akumulátoru}
 
-Zvolený akumulátor obsahuje vlastní ochranný modul PCM (\emph{Protection Circuit Module}) zajišťující ochranu před přebitím, nadměrným vybitím a~nadproudem \cite{datasheet_aky0099}. Pro možnost použití akumulátoru bez vlastního ochranného modulu je na desce přehrávače navržena také ochrana tvořená obvodem U12 typu DW01A a~dvojicí tranzistorů MOSFET v~součástce Q1 typu FS8205A. Obvod DW01A sleduje napětí akumulátoru a~vyhodnocuje nadproudové stavy. Prostřednictvím tranzistorů Q1 může přerušit nabíjení nebo vybíjení akumulátoru \cite{datasheet_dw01a,datasheet_fs8205a}. Pro možnost přemostění ochrany na desce je paralelně k~tranzistorům Q1 navržena pozice pro rezistor R45 o~hodnotě 0~$\Omega$. V~základním provedení přehrávače není tento rezistor osazen. V~proudové cestě akumulátoru jsou tak zapojeny obě ochrany v~sérii.
+Zvolený akumulátor obsahuje vlastní ochranný modul (\emph{Protection Circuit Module}) zajišťující ochranu před přebitím, nadměrným vybitím a~nadproudem \cite{datasheet_aky0099}. Pro možnost použití akumulátoru bez vlastního ochranného modulu je na desce přehrávače navržena také ochrana tvořená obvodem U12 typu DW01A a~dvojicí tranzistorů \acsu{MOSFET} v~součástce Q1 typu FS8205A. Obvod DW01A sleduje napětí akumulátoru a~vyhodnocuje nadproudové stavy. Prostřednictvím tranzistorů Q1 může přerušit nabíjení nebo vybíjení akumulátoru \cite{datasheet_dw01a,datasheet_fs8205a}. Pro možnost přemostění ochrany na desce je paralelně k~tranzistorům Q1 navržena pozice pro rezistor R45 o~hodnotě 0~$\Omega$. V~základním provedení přehrávače není tento rezistor osazen. V~proudové cestě akumulátoru jsou tak zapojeny obě ochrany v~sérii.
 
 \subsubsection{Sledování teploty akumulátoru}
 
@@ -358,7 +358,7 @@ Na výstup nabíjecího obvodu BQ24074 navazuje spínaný měnič U4 typu TPS630
 
 Při dostatečném napájení z USB je napětí větve \texttt{sys\_power} regulováno přibližně na 4,4 V. Po odpojení USB je tato větev napájena z akumulátoru a její napětí závisí na stavu jeho nabití a úbytcích v napájecí cestě. Vstupní napětí měniče může být vyšší i nižší než požadované výstupní napětí 3,3 V. Z tohoto důvodu je použit měnič schopný napětí snižovat i zvyšovat.
 
-TPS63070 je synchronní neinvertující měnič typu buck-boost. V režimu PWM pracuje s typickým spínacím kmitočtem 2,4 MHz. Při povoleném úsporném režimu může při malém zatížení přecházet do režimu s pulzně frekvenční modulací (PFM).
+TPS63070 je synchronní neinvertující měnič typu buck-boost. V režimu PWM pracuje s typickým spínacím kmitočtem 2,4 MHz. Při povoleném úsporném režimu může při malém zatížení přecházet do režimu s~pulzně frekvenční modulací (\acsu{PFM}).
 
 \subsubsection{Princip činnosti}
 Výkonovou část měniče tvoří tranzistory MOSFET s~kanálem N uspořádané do dvou polomůstků. Mezi jejich středy je připojena vnější cívka L1 o~indukčnosti 1,5~\textmu H. V~režimu PWM určuje napěťová regulační smyčka požadovanou střední hodnotu proudu cívkou. Vnitřní proudová smyčka podle ní upravuje spínání tranzistorů~\cite[kap.~8.1 a~8.4.1]{datasheet_tps63070}.
@@ -478,7 +478,7 @@ Zapínání a~vypínání měniče je zajištěno prostřednictvím vstupu EN, k
 
 % ------------------------------------------------
 % ------------------------------------------------
-\subsection{Řízení zapínání a vypínání přehrávače pomocí LTC2954ITS8-1}
+\subsection{Řízení zapínání a vypínání pomocí\,LTC2954ITS8-1}
 \label{teorie_LTC2954ITS8-1}
 Obvod U10 typu LTC2954ITS8-1, dále jen LTC, je napájen pomocí větve \texttt{sys\_power}. Dostává tedy napájení, přestože jsou ostatní části přehrávače, měnič i mikrokontrolér, vypnuté. Díky tomuto zapojení je schopen sledovat stav tlačítka SW1 a po dostatečně dlouhém stisknutí prostřednictvím výstupu EN povolí činnost měniče TPS63070.
 
@@ -550,12 +550,12 @@ Kondenzátor C14 na vstupu VIN je blokovací, potlačuje vysokofrekvenční ruš
 Mikrokontrolér U1 typu STM32U575VIT6Q je osazen v~pouzdře LQFP-100 o~rozměrech 14$\times$14~mm s~roztečí vývodů 0,5~mm. Schéma zapojení je uvedeno v příloze \ref{priloha_B_schema} na třetím listu. Mikrokontrolér má několik napájecích vývodů, všechny jsou připojeny k~větvi +3,3\,V. Každý napájecí vývod má vlastní blokovací kondenzátor o~hodnotě 100~nF umístěný co nejblíže vývodu a~k~nim jsou doplněny kondenzátory 10~\textmu F jako místní zásobníky náboje. Analogové napájení blokují kondenzátory C55 = 1~\textmu F a~C56 = 100~nF, napájení zálohované domény kondenzátor C51 = 100~nF.
 
 \subsection{Vnitřní spínaný zdroj napájení jádra}
-Zvolený mikrokontrolér umožňuje napájet jádro buď vnitřním lineárním stabilizátorem, nebo vnitřním snižujícím spínaným zdrojem \cite{datasheet_stm32u575}, přičemž druhá možnost je úspornější. Vyžaduje vnější cívku L2 s~indukčností 2,2~\textmu H připojenou mezi vývod VLXSMPS a~vývody VDD11, u~nichž jsou osazeny kondenzátory C57 a~C58, oba o~hodnotě 2,2~\textmu F. Smyčka spínaného zdroje je malá a~leží celá v~okolí mikrokontroléru, přesto je potřeba ji při návrhu desky považovat za zdroj rušení.
+Zvolený mikrokontrolér umožňuje napájet jádro buď vnitřním lineárním stabilizátorem, nebo vnitřním snižujícím spínaným zdrojem \cite{ds_stm32u575}, přičemž druhá možnost je úspornější. Vyžaduje vnější cívku L2 s~indukčností 2,2~\textmu H připojenou mezi vývod VLXSMPS a~vývody VDD11, u~nichž jsou osazeny kondenzátory C57 a~C58, oba o~hodnotě 2,2~\textmu F. Smyčka spínaného zdroje je malá a~leží celá v~okolí mikrokontroléru, přesto je potřeba ji při návrhu desky považovat za zdroj rušení.
 
 \subsection{Zdroje hodinových signálů}
 
 
-Pro správnou funkci přehrávače je potřeba zajistit hodinové signály pro jádro mikrokontroléru a~jeho periferie, rozhraní \ac{USB} a~přenos zvukových dat do D/A převodníku. Každá z~těchto částí má odlišné požadavky na kmitočet hodinového signálu. Mikrokontrolér STM32U575 obsahuje tři nastavitelné fázové závěsy (PLL), společně s~děličkami tak umožňují odvodit požadované kmitočty z~jediného zdroje~\cite{datasheet_stm32u575}. Tím je v~navrženém zapojení oscilátor \ac{HSE} s~krystalem o~kmitočtu 16~MHz, připojený k~vývodům PH0 a~PH1. Jeho trojnásobkem lze získat kmitočet 48~MHz potřebný pro rozhraní USB. Kondenzátory C66 a~C67 o~hodnotě 15~pF jsou zatěžovací. Krystal Y2 o~kmitočtu 32,768~kHz připojený k~vývodům PC14 a~PC15 slouží jako \ac{LSE} pro hodiny reálného času. Ty umožňují sledovat datum a~čas i~v~úsporných režimech mikrokontroléru a~jejich údaje lze využít například při vytváření časových značek ukládaných souborů. Kondenzátory C68 a~ C69 jsou opět zatěžovací, o hodnotě 10~pF.
+Pro správnou funkci přehrávače je potřeba zajistit hodinové signály pro jádro mikrokontroléru a~jeho periferie, rozhraní \acs{USB} a~přenos zvukových dat do D/A převodníku. Každá z~těchto částí má odlišné požadavky na kmitočet hodinového signálu. Mikrokontrolér STM32U575 obsahuje tři nastavitelné fázové závěsy (\acs{PLL}), společně s~děličkami tak umožňují odvodit požadované kmitočty z~jediného zdroje~\cite{ds_stm32u575}. Tím je v~navrženém zapojení vnější vysokofrekvenční oscilátor \acsu{HSE} s~krystalem o~kmitočtu 16~MHz, připojený k~vývodům PH0 a~PH1. Jeho trojnásobkem lze získat kmitočet 48~MHz potřebný pro rozhraní USB. Kondenzátory C66 a~C67 o~hodnotě 15~pF jsou zatěžovací. Krystal Y2 o~kmitočtu 32,768~kHz připojený k~vývodům PC14 a~PC15 slouží jako vnější nízkofrekvenční oscilátor \acsu{LSE} pro hodiny reálného času. Ty umožňují sledovat datum a~čas i~v~úsporných režimech mikrokontroléru a~jejich údaje lze využít například při vytváření časových značek ukládaných souborů. Kondenzátory C68 a~ C69 jsou opět zatěžovací, o hodnotě 10~pF.
 
 \subsection{Reset, zavaděč a~ladicí rozhraní}
 
@@ -564,7 +564,7 @@ Vývod NRST je blokován kondenzátorem C53 o~hodnotě 100~nF proti zemi a~souč
 Vývod PH3 u~řady STM32U5 plní funkci BOOT0, je vyveden na pájecí propojku JP1 umožňující jeho spojení s~napájecím napětím a~vstup do systémového zavaděče. V~běžném stavu je úroveň definována rezistorem R31 = 10~k$\Omega$ proti zemi, program se spouští z~paměti Flash. 
 %Pájecí propojka byla zvolena místo tlačítka nebo jumperu, protože se používá výjimečně a~nezabírá tak místo na čelní straně desky.
 
-Ladicí rozhraní je vyvedeno na konektor J6 typu ST STDC14 s~roztečí 1,27~mm, určený pro programátor ST-LINK. Konektor obsahuje signály rozhraní \ac{SWD}, tedy SWDIO a~SWCLK, výstup trasování SWO, signál NRST a~napájení. Navíc jsou na konektor vyvedeny signály \texttt{VCP\_RX} a~\texttt{VCP\_TX} z~vývodů PD9 a~PD8, které tvoří virtuální sériový port (\acs{VCP}\acused{VCP}). Ten umožní během oživování a~vývoje firmware vypisovat diagnostické údaje, aniž by bylo potřeba osazovat další konektor nebo obětovat rozhraní \ac{USB}.
+Ladicí rozhraní je vyvedeno na konektor J6 typu ST STDC14 s~roztečí 1,27~mm, určený pro programátor ST-LINK. Konektor obsahuje signály sériového ladicího rozhraní \acsu{SWD}, tedy SWDIO a~SWCLK, výstup trasování SWO, signál NRST a~napájení. Navíc jsou na konektor vyvedeny signály \texttt{VCP\_RX} a~\texttt{VCP\_TX} z~vývodů PD9 a~PD8, které tvoří virtuální sériový port (\acs{VCP}\acused{VCP}). Ten umožní během oživování a~vývoje firmware vypisovat diagnostické údaje, aniž by bylo potřeba osazovat další konektor nebo obětovat rozhraní \acs{USB}.
 
 \subsection{Přiřazení vývodů}
 
@@ -604,9 +604,9 @@ Přiřazení vývodů mikrokontroléru k~jednotlivým signálům je uvedeno v p�
 
 Stereofonní digitálně analogový převodník PCM5102A, ve schématu a návrhu označován jako U5, je architektury delta-sigma s integrovaným linkovým budičem (výstupní zesilovač posilující signál na linkovou úroveň). 
 
-Převodník je schopen přijímat 16bitová, 24bitová i 32bitová data ve formátu I\textsuperscript{2}S nebo left-justified (oproti I\textsuperscript{2}S u left-justified začíná \ac{MSB} hned prvním taktem po hraně). PCM5102A pracuje se vzorkovacími frekvencemi od 8\,kHz až do 384\,kHz, výrobce uvádí odstup signálu od šumu a~dynamický rozsah 112\,dB (A-vážené, metodika EIAJ) a činitel harmonického zkreslení včetně šumu $-93$\,dB při úrovni $-1$\,dBFS \cite[kap.~6 a~7.5]{datasheet_pcm5102a}.
+Převodník je schopen přijímat 16bitová, 24bitová i 32bitová data ve formátu \acs{I2S} nebo left-justified (oproti \acs{I2S} u~left-justified začíná \acs{MSB} hned prvním taktem po hraně). PCM5102A pracuje se vzorkovacími frekvencemi od 8\,kHz až do 384\,kHz, výrobce uvádí odstup signálu od šumu a~dynamický rozsah 112\,dB (A-vážené, metodika EIAJ) a činitel harmonického zkreslení včetně šumu $-93$\,dB při úrovni $-1$\,dBFS \cite[kap.~6 a~7.5]{datasheet_pcm5102a}.
 
-Převodník je hardwarově řízený, neobsahuje vnitřní konfigurační registry ani řídicí sběrnici I\textsuperscript{2}C nebo SPI, po které by se zmíněné registry nastavovaly \cite[kap.~9.4]{datasheet_pcm5102a}. Konfigurace se tedy provádí úrovněmi na vývodech FMT, FLT a DEMP, které jsou pevně dány už během návrhu DPS. Mikrokontrolér nemusí tak inicializovat převodník po zapnutí, stačí jediné jednosměrné datové rozhraní. Protože neobsahuje registry, nedokáže digitálně regulovat hlasitost. Regulace hlasitosti bude zajištěna ve firmware mikrokontroléru pomocí útlumu PCM vzorků.
+Převodník je hardwarově řízený, neobsahuje vnitřní konfigurační registry ani řídicí sběrnici \acsu{I2C} nebo \acs{SPI}, po které by se zmíněné registry nastavovaly \cite[kap.~9.4]{datasheet_pcm5102a}. Konfigurace se tedy provádí úrovněmi na vývodech FMT, FLT a DEMP, které jsou pevně dány už během návrhu DPS. Mikrokontrolér nemusí tak inicializovat převodník po zapnutí, stačí jediné jednosměrné datové rozhraní. Protože neobsahuje registry, nedokáže digitálně regulovat hlasitost. Regulace hlasitosti bude zajištěna ve firmware mikrokontroléru pomocí útlumu PCM vzorků.
 
 
 \subsubsection{Řízení ztišení výstupu - vývod XSMT}
@@ -638,7 +638,7 @@ Jak už z textu vyplývá, mikrokontrolér ovládá vývod XSMT signálem \textt
 
 Vývod FMT volí formát datového rozhraní. Nízká úroveň odpovídá formátu I\textsuperscript{2}S, vysoká úroveň formátu left-justified. Komunikace mezi převodníkem PCM5102A a mikrokontrolérem je realizována pomocí periferie SAI, která formát I\textsuperscript{2}S podporuje, a proto bylo zvoleno trvalé připojení na zem.
 
-Vývod FLT volí typ interpolačního filtru osminásobného převzorkování. Vysoká úroveň odpovídá filtru \ac{IIR} s nízkou latencí 3,5\,$t_S$, nízká úroveň filtru \ac{FIR} s normální latencí. Latence není při přehrávání zvukových souborů kritická, proto byl zvolen filtr FIR s~normální latencí. 
+Vývod FLT volí typ interpolačního filtru osminásobného převzorkování. Vysoká úroveň odpovídá filtru s~nekonečnou impulzní odezvou \acsu{IIR} s~nízkou latencí 3,5\,$t_S$, nízká úroveň filtru s~konečnou impulzní odezvou \acsu{FIR} s~normální latencí. Latence není při přehrávání zvukových souborů kritická, proto byl zvolen filtr \acs{FIR} s~normální latencí. 
 % Oba filtry mají shodné hranice propustného
 % i nepropustného pásma, filtr FIR však dosahuje o~8\,dB vyššího potlačení
 % v nepropustném pásmu, a to $-60$\,dB proti $-52$\,dB u filtru IIR
@@ -870,7 +870,7 @@ Vývod SHUTDOWN (5) je ovládán mikrokontrolérem skrze signál \texttt{AMP\_SH
 
 \section{Paměťová část}
 \label{section_pametova_cast}
-V sekci úložiště je využit DM3AMT-ST-PEJM5 konektor typu push-push; vložení i vysunutí microSD karty se provádí stisknutím, konektor brání samovolnému vypadnutí. Výrobce Hirose uvádí i ochranu proti obrácenému zasunutí karty \cite{datasheet_hirose_dm3}. 
+V sekci úložiště je využit DM3AT-SF-PEJM5 konektor typu push-push; vložení i vysunutí microSD karty se provádí stisknutím, konektor brání samovolnému vypadnutí. Výrobce Hirose uvádí i ochranu proti obrácenému zasunutí karty \cite{datasheet_hirose_dm3}. 
 
 Piny \texttt{DET\_B}  a \texttt{DET\_A} nejsou elektricky spojeny s kartou, pouze tvoří vývody mechanického spínače. Spínač sepne, jestliže je karta plně zasunuta a mikrokontrolér ze signálu \texttt{SD\_DET} určí přítomnost karty a zahájí její čtení nebo případně další manipulaci s daty. Bez karty je spínač rozepnutý, přes pull-up rezistor R21 neteče žádný proud a nevzniká zde ani úbytek napětí. GPIO mikrokontroléru čte ze signálu \texttt{SD\_DET} logickou 1. Jakmile je karta zasunuta, spínač uzel spojí se zemí, GPIO čte logickou nulu a přes R21 teče proud a přibližně 70 \textmu A podle \eqref{sd_karta_vypocet_proudu}. 
 \begin{equation}
@@ -901,7 +901,7 @@ $I = 300$\,mA a $\Delta t = 1$\,ms by podle vztahu~\eqref{sd_karta_pokles_napeti
 \end{equation}
 což je vzhledem k povolenému rozsahu napájecího napětí karty 2,7 až 3,6\,V přijatelné.
 
-Slot microSD karty je uživatelsky přístupný konektor, jde tedy o typické vstupní místo elektrostatického výboje (ESD). ST uvádí, že právě nejčastějšími vstupními body pro ESD jsou konektory, proto jsou osazeny U7 a U8, oba USBLC6-4SC6, oba chránící čtyři vodiče (součástka je dostupná pouze ve čtyřkanálovém provedení, jeden kanál zůstává proto nezapojený). Dále uvádí, že ochrana má být co nejblíže k očekávanému místu výboje a má ležet přímo na signálové a zemní cestě, aby proud protekl ochranou a ne mikrokontrolérem \cite{an5612_st}. Dvojice součástek v pouzdře SOT23-6L navíc umožňuje umístit ochranu blíže k chráněným vodičům, než by dovolilo jediné pouzdro s osmi kanály. Součástka byla zvolena kvůli své vlastní nízké kapacitě 3\,pF typicky a 4\,pF maximálně \cite{datasheet_usblc6}. Samotná karta smí mít nejvýše 10\,pF a celková kapacita vodiče sběrnice je omezena na 250\,pF, respektive 100\,pF \cite[s.~3-8, tab.~3-5]{manual_sandisk_sd}. Každý vodič je připojen dvojicí diod k napájecí a zemnící větvi. Vývod \texttt{VBUS} je proto připojen na napájecí napětí 3,3\,V a kondenzátor C41 zajišťuje nízkou impedanci této větve pro svedený výbojový proud \cite{datasheet_usblc6}.
+Slot microSD karty je uživatelsky přístupný konektor, jde tedy o~typické vstupní místo elektrostatického výboje (\acs{ESD}). ST uvádí, že právě nejčastějšími vstupními body pro ESD jsou konektory, proto jsou osazeny U7 a U8, oba USBLC6-4SC6, oba chránící čtyři vodiče (součástka je dostupná pouze ve čtyřkanálovém provedení, jeden kanál zůstává proto nezapojený). Dále uvádí, že ochrana má být co nejblíže k očekávanému místu výboje a má ležet přímo na signálové a zemní cestě, aby proud protekl ochranou a ne mikrokontrolérem \cite{an5612_st}. Dvojice součástek v pouzdře SOT23-6L navíc umožňuje umístit ochranu blíže k chráněným vodičům, než by dovolilo jediné pouzdro s osmi kanály. Součástka byla zvolena kvůli své vlastní nízké kapacitě 3\,pF typicky a 4\,pF maximálně \cite{datasheet_usblc6}. Samotná karta smí mít nejvýše 10\,pF a celková kapacita vodiče sběrnice je omezena na 250\,pF, respektive 100\,pF \cite[s.~3-8, tab.~3-5]{manual_sandisk_sd}. Každý vodič je připojen dvojicí diod k napájecí a zemnící větvi. Vývod \texttt{VBUS} je proto připojen na napájecí napětí 3,3\,V a kondenzátor C41 zajišťuje nízkou impedanci této větve pro svedený výbojový proud \cite{datasheet_usblc6}.
 
 
 \section{Část uživatelského rozhraní}
@@ -947,7 +947,7 @@ Výrobce displeje nezveřejňuje rozměrovou dokumentaci, rozteč vývodů, polo
 \section{Uspořádání desky a~výrobní podklady}
 Deska plošných spojů byla navržena v~programu KiCad verze 10.0 jako čtyřvrstvá. Má rozměry $90 \times 60$~mm a~rohy zaoblené s~poloměrem 4~mm. První vnitřní vrstva (\texttt{In1.Cu}) slouží převážně jako zemní plocha, druhá (\texttt{In2.Cu}) k~rozvodu napájecího napětí 3,3~V. Šířka spojů se pohybuje od 0,2 do 0,6~mm. Oba datové vodiče rozhraní USB mají šířku 0,25~mm.
 
-Napájecí část je umístěna u~hrany s~konektorem USB-C, D/A převodník a sluchátkový zesilovač se nachází na protilehlé hraně (obr.~\ref{obrazek_3d_deska}). Mikrokontrolér se nachází mezi nimi. Cílem rozmístění je minimalizovat přenos rušení z~napájecí části do analogových obvodů.Vedle displeje jsou na čelní straně umístěna tlačítka SW2 až SW4 pro ovládání přehrávání. Napájení a~hlasitost se ovládají z~boku. V~bočních stěnách pouzdra se počítá také s~otvory pro konektor USB-C, sluchátkový konektor a~kartu microSD. Mezi horní a~první vnitřní vrstvou je navrženo 37~slepých prokovů s~průměrem vrtání 0,1~mm a~průměrem plošky 0,25~mm. Tyto prokovy slouží k~propojení se zemní plochou. Jejich výroba vyžaduje technologii HDI a~úpravu skladby vrstev podle technologických možností výrobce JLCPCB \cite{jlcpcb_hdi}.
+Napájecí část je umístěna u~hrany s~konektorem USB-C, D/A převodník a sluchátkový zesilovač se nachází na protilehlé hraně (obr.~\ref{obrazek_3d_deska}). Mikrokontrolér se nachází mezi nimi. Cílem rozmístění je minimalizovat přenos rušení z~napájecí části do analogových obvodů.Vedle displeje jsou na čelní straně umístěna tlačítka SW2 až SW4 pro ovládání přehrávání. Napájení a~hlasitost se ovládají z~boku. V~bočních stěnách pouzdra se počítá také s~otvory pro konektor USB-C, sluchátkový konektor a~kartu microSD. Mezi horní a~první vnitřní vrstvou je navrženo 37~slepých prokovů s~průměrem vrtání 0,1~mm a~průměrem plošky 0,25~mm. Tyto prokovy slouží k~propojení se zemní plochou. Jejich výroba vyžaduje technologii propojení s~vysokou hustotou \acsu{HDI} a~úpravu skladby vrstev podle technologických možností výrobce JLCPCB \cite{jlcpcb_hdi}.
 
 \begin{figure}[!htbp]
     \centering
@@ -1112,7 +1112,7 @@ Výjimkou jsou zde obsluhy přerušení a přenosy řadičem DMA, oba spojují h
 %--------------------------------------------------------------------------
 
 \section{Ovladače periferií}
-Ovladače se mohou rozdělit do dvou skupin. První skupinou jsou periferie mikrokontroléru a budou obsluhovány knihovnou STM32 HAL (inicializační kód bude generován pomocí STM32CubeMX). Do této skupiny patří sériové zvukové rozhraní SAI1 v režimu master vysílače, řadič paměťové karty SDMMC1 ve čtyřbitovém režimu, řadič pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí na akumulátoru, obvody hodin apod. 
+Ovladače se mohou rozdělit do dvou skupin. První skupinou jsou periferie mikrokontroléru a budou obsluhovány knihovnou STM32 \acsu{HAL} (inicializační kód bude generován pomocí STM32CubeMX). Do této skupiny patří sériové zvukové rozhraní SAI1 v režimu master vysílače, řadič paměťové karty SDMMC1 ve čtyřbitovém režimu, řadič pro přímý přístup do paměti GPDMA1, rozhraní SPI1 pro displej, převodník ADC4 pro měření napětí na akumulátoru, obvody hodin apod. 
 
 Druhou skupinou jsou jednotlivé ovladače součástek na DPS. Většina nemá řídicí sběrnici a ovládá se pouze hardwarovými, logickými úrovněmi na vývodech. Ovladače tak budou hlavně zapouzdřovat pořadí a časování operací, na kterých hlavně závisí správná funkčnost analogové části.
 
@@ -1124,7 +1124,7 @@ Převodník PCM5102A si také odvozuje vnitřní hodiny z hodinového signálu, 
 
 
 \section{Middleware} 
-Pro přístup k souborům na kartě se zvažuje knihovna FatFs (součástí STM32Cube). Jelikož má rozhraní USB současně poskytovat zvukovou třídu UAC 1.0 rychlosti Full-Speed a zároveň třídu velkokapacitního úložiště MSC, nabízí se konkrétní modul \texttt{CompositeBuilder} knihovny STM32 USB Device~\cite{st_usb_device_mw}. Před zpřístupněním paměťové karty počítači přes USB MSC bude zapotřebí, aby přehrávač uzavřel otevřené soubory a~dočasně odpojil souborový systém z~knihovny FatFs. Mikrokontrolér bude poté zajišťovat čtení a~zápis na kartu podle požadavků počítače, zatímco místní přehrávání z~karty bude pozastaveno. Tím se předejde současné správě souborového systému počítačem a~přehrávačem. Po ukončení režimu USB úložiště se souborový systém znovu připojí ke knihovně FatFs a~bude možné obnovit přehrávání z~karty.
+Pro přístup k souborům na kartě se zvažuje knihovna FatFs (součástí STM32Cube). Jelikož má rozhraní \acs{USB} současně poskytovat zvukovou třídu \acsu{UAC} 1.0 rychlosti Full-Speed a~zároveň třídu velkokapacitního úložiště \acsu{MSC}, nabízí se konkrétní modul \texttt{CompositeBuilder} knihovny STM32 USB Device~\cite{st_usb_device_mw}. Před zpřístupněním paměťové karty počítači přes USB MSC bude zapotřebí, aby přehrávač uzavřel otevřené soubory a~dočasně odpojil souborový systém z~knihovny FatFs. Mikrokontrolér bude poté zajišťovat čtení a~zápis na kartu podle požadavků počítače, zatímco místní přehrávání z~karty bude pozastaveno. Tím se předejde současné správě souborového systému počítačem a~přehrávačem. Po ukončení režimu USB úložiště se souborový systém znovu připojí ke knihovně FatFs a~bude možné obnovit přehrávání z~karty.
 
 
 \section{Služby}
@@ -1148,7 +1148,7 @@ Tato vrstva bude rozhodovat o chování zařízení. Bude obsahovat správu sezn
 
 Při režimu samostatného přehrávače budou zvukové soubory načítány z paměťové karty microSD, uživatel bude schopen pomocí tlačítek vybírat skladby, pozastavit a obnovit přehrávání nebo upravovat hlasitost. 
 
-Přítomnost napájecího napětí na rozhraní USB bude zjišťována pomocí signálu \texttt{VBUS\_DET}, po navázání komunikace s počítačem bude zařízení fungovat současně jako zvuková karta (UAC) a velkokapacitní úložiště (MSC). Počítač bude moct být zdrojem zvukových dat.  Před zpřístupněním paměťové karty počítači bude místní přehrávání pozastaveno, otevřené soubory uzavřeny a~souborový systém odpojen od knihovny FatFs, aby se zabránilo současnému přístupu počítače a mikrokontroléru k souborovému systému.  Přehrávání zvuku z~počítače bude přitom nadále možné. Po ukončení přístupu počítače ke kartě bude souborový systém opět připojen ke knihovně FatFs.
+Přítomnost napájecího napětí na rozhraní USB bude zjišťována pomocí signálu \texttt{VBUS\_DET}, po navázání komunikace s počítačem bude zařízení fungovat současně jako zvuková karta (\acs{UAC}) a~velkokapacitní úložiště (\acs{MSC}). Počítač bude moct být zdrojem zvukových dat.  Před zpřístupněním paměťové karty počítači bude místní přehrávání pozastaveno, otevřené soubory uzavřeny a~souborový systém odpojen od knihovny FatFs, aby se zabránilo současnému přístupu počítače a mikrokontroléru k souborovému systému.  Přehrávání zvuku z~počítače bude přitom nadále možné. Po ukončení přístupu počítače ke kartě bude souborový systém opět připojen ke knihovně FatFs.
 
 Aplikační vrstva bude také zajišťovat řízené vypnutí zařízení. Po přijetí požadavku na vypnutí bude nejprve ztišen zvukový výstup, ukončeny datové přenosy a~uzavřeny otevřené soubory. Následně bude signál \texttt{LTC\_KILL} stažen do logické nuly, obvod LTC2954 takto vypne napájecí měnič. Obdobný postup bude použit při poklesu napětí akumulátoru pod stanovenou mez.
 

@@ -3,23 +3,9 @@
 \addcontentsline{toc}{chapter}{Závěr}
 
 
-Výsledkem semestrální práce je návrh přenosného audio přehrávače
-s~mikrokontrolérem STM32U575VIT6Q. Na základě rozboru principů
-číslicového zpracování zvuku a~struktury souborů WAV a~MP3 byl
-navržen způsob zpracování zvukových dat od jejich načtení z~paměťové
-karty microSD až po reprodukci ve sluchátkách.
+Výsledkem semestrální práce je návrh přenosného audio přehrávače s~mikrokontrolérem STM32U575VIT6Q. Na základě rozboru principů číslicového zpracování zvuku a~struktury souborů WAV a~MP3 byl navržen způsob zpracování zvukových dat od jejich načtení z~paměťové karty microSD až po reprodukci ve sluchátkách.
 
-Pro přehrávání z~paměťové karty i~pro reprodukci zvuku z~počítače
-je navržen společný výstupní řetězec. V~obou případech bude
-mikrokontrolér předávat vzorky PCM prostřednictvím rozhraní
-I\textsuperscript{2}S do D/A převodníku PCM5102A, na který navazuje
-sluchátkový zesilovač TPA6111A2D.
-
-Návrh programového vybavení počítá s~tím, že po připojení
-k~počítači bude přehrávač současně sloužit jako zvuková karta
-a~velkokapacitní úložiště. Po dobu, kdy bude souborový systém
-paměťové karty spravovat počítač, se přehrávání z~karty pozastaví.
-Reprodukce zvuku z~počítače bude přitom nadále možná.
+Pro přehrávání z~paměťové karty i~pro reprodukci zvuku z~počítače je navržen společný výstupní řetězec. V~obou případech bude mikrokontrolér předávat vzorky PCM prostřednictvím rozhraní \acs{I2S} do D/A převodníku PCM5102A, na který navazuje sluchátkový zesilovač TPA6111A2D. Návrh programového vybavení počítá s~tím, že po připojení k~počítači bude přehrávač současně sloužit jako zvuková karta a~velkokapacitní úložiště.
 
 V~programu KiCad bylo zpracováno schéma zapojení a~navržena čtyřvrstvá deska plošných spojů o~rozměrech $90 \times 60$~mm. Přehrávač je navržen pro napájení z~akumulátoru nebo z~USB. Při napájení z~USB lze akumulátor současně nabíjet. Mechanický návrh řeší upevnění desky a~displeje v~pouzdře, rozmístění ovládacích prvků a~uložení akumulátoru pod deskou. Projekt včetně podkladů pro výrobu a~osazení desky je součástí elektronické přílohy. Před výrobou desky bude nutné přizpůsobit tloušťk dielektrika mezi horní a~první vnitřní vrstvo technologickým požadavkům výrobce na zhotoven slepých prokovů.
 
