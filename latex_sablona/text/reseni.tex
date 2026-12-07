@@ -310,7 +310,7 @@ Stereofonní záznam o\,vzorkovacím kmitočtu 44,1\,kHz, bitové hloubce 16\,bi
 %--------                      BLOK ODDELENI                        -------
 %--------                                                           -------
 %--------------------------------------------------------------------------
-%--------------------------------------------------------------------------
+%-------------------------------------------------------vsouboru WAV-------------------
 
 
 
@@ -318,7 +318,7 @@ Stereofonní záznam o\,vzorkovacím kmitočtu 44,1\,kHz, bitové hloubce 16\,bi
 \section{Formáty zvukových souborů}
 Jestliže jsou zvukové soubory již k dispozici, je potřeba zajistit jejich správné načtení a interpretaci. Existují nekomprimované a komprimované zvukové soubory. U\,nekomprimovaného PCM jsou uloženy hodnoty jednotlivých vzorků bez jakékoliv komprese. Při jejich zpracování a následném přehrávání je zapotřebí získat informace o jejich formátu, vyhledat zvuková data a následně je zpracovat podle zjištěných parametrů. Komprimované audio záznamy vyžadují navíc dekódování, kdy se z komprimované reprezentace dat získá posloupnost jednotlivých zvukových vzorků. Komprese může být bezztrátová nebo ztrátová.
 
-\subsection{Nekomprimovaná data PCM vsouboru WAV}
+\subsection{Nekomprimovaná data PCM v souboru WAV}
 Formát WAV se běžně používá k~ukládání nekomprimovaných dat PCM, umožňuje však i~jiné způsoby kódování. K~popisu formátu zvukových dat slouží struktura \texttt{WAVEFORMATEX}. Udává způsob kódování (\texttt{wFormatTag}), počet kanálů (\texttt{nChannels}) a~vzorkovací kmitočet (\texttt{nSamplesPerSec}). Další pole udávají průměrný bajtový tok (\texttt{nAvgBytesPerSec}), blokové zarovnání (\texttt{nBlockAlign}) a~počet bitů na vzorek (\texttt{wBitsPerSample}).
 
 Pro celočíselné PCM označuje kódování konstanta \texttt{WAVE\_FORMAT\_PCM} s\,hodnotou \texttt{0x0001}. Blokové zarovnání pak odpovídá velikosti vzorkovacího rámce. Stejná pole obsahuje i\,blok \blokfmt popsaný dále, v\,následujících tabulkách jsou však uvedena pod názvy užívanými ve\,specifikaci formátu WAV.
