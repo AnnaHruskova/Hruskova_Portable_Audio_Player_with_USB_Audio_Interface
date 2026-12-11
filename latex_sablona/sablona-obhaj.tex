@@ -97,95 +97,127 @@
 					\item Propojení bloků
 					\item Napájení
 				\end{itemize}
-			\item Elektrický návrh a mechanický návrh zařízení
+			\item Elektrický a mechanický návrh zařízení
 				\begin{itemize}
 					\item Schéma zapojení
 					\item Deska plošných spojů
 					\item Výrobní podklady
 				\end{itemize}
-
 	\end{itemize}
 \end{frame}
 
 
-%%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Klíčové nástroje}
-
-	% prostředí 'alertblock', které slouží pro zdůraznění informace
-	\begin{alertblock}{Pro práci je klíčový Eulerův vzorec}
-		$$\eul^{\jmag x}=\cos x + \jmag\sin x$$
-	\end{alertblock}
-
-	\vspace{4ex}
-	Eulerova identita je speciálním případem tohoto vzorce, jestliže dosadíme $x=\uppi$\,:
-
-	% prostředí 'block', které slouží jako informativní
-	\begin{block}{Eulerova identita}
-		$$\eul^{\jmag \uppi}=\cos \uppi + \jmag\sin \uppi,$$\\
-		odkud vyplývá
-		$$\eul^{\jmag \uppi}+1=0.$$
-	\end{block}
-\end{frame} 
+\begin{frame}
+	\frametitle{Seznámení s problematikou}
+	\begin{itemize}
+		\item Tři provozní režimy v jednom zařízení
+		\begin{itemize}
+			\item Samostatný přehrávač souborů z microSD karty
+			\item USB zuvková karta (UAC)
+			\item Velkokapacitní úložiště (MSC)
+		\end{itemize}
+		\item Napájení z akumulátoru
+	\end{itemize}
+\end{frame}
 
 
-%%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Plošný spoj}
+
+\begin{frame}
+  \frametitle{Systémová architektura}
+  \begin{figure}
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{pdf/blok_schema_obhajoba.pdf}
+  \end{figure}
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{Deska plošných spojů}
+  \begin{figure}
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{obrazky/3D.png}
+  \end{figure}
+\end{frame}
+
+
+
+
+
+
+
+
+
+% %%%%%%%%%%%%%
+% \begin{frame} 
+% 	\frametitle{Plošný spoj}
 	
-	\begin{columns}[T] 								% prostředí sloupce s umístěním nahoře
-		\begin{column}{0.4\textwidth}		% první sloupec
-			Obrázek znázorňuje model:\\[2ex]
-			%
-			\begin{itemize}
-				\item Deska
-				\item Součástky
-				\item Signály
-				\item Napájení
-			\end{itemize}
-		\end{column}
-		%
-		\begin{column}{0.6\textwidth}		% druhý sloupec
-			\begin{figure}%	
-				\centering
-				\vspace{1cm}	              % horizontální mezera
-				\includegraphics[width=0.8\columnwidth]{obrazky/soucastky}
-				%lze vložit popisek, ale povetšinou je to v prezentaci zbytečné
-				%\caption{Popisek obrázku}%
-				%\label{obr:ukazka}
-			\end{figure}
-		\end{column}
-	\end{columns}											% ukončení prostředí sloupce
-\end{frame}
+% 	\begin{columns}[T] 								% prostředí sloupce s umístěním nahoře
+% 		\begin{column}{0.4\textwidth}		% první sloupec
+% 			Obrázek znázorňuje model:\\[2ex]
+% 			%
+% 			\begin{itemize}
+% 				\item Deska
+% 				\item Součástky
+% 				\item Signály
+% 				\item Napájení
+% 			\end{itemize}
+% 		\end{column}
+% 		%
+% 		\begin{column}{0.6\textwidth}		% druhý sloupec
+% 			\begin{figure}%	
+% 				\centering
+% 				\vspace{1cm}	              % horizontální mezera
+% 				\includegraphics[width=0.8\columnwidth]{obrazky/soucastky}
+% 				%lze vložit popisek, ale povetšinou je to v prezentaci zbytečné
+% 				%\caption{Popisek obrázku}%
+% 				%\label{obr:ukazka}
+% 			\end{figure}
+% 		\end{column}
+% 	\end{columns}											% ukončení prostředí sloupce
+% \end{frame}
 
 
-%%%%%%%%%%%%%
+% %%%%%%%%%%%%%
+% \begin{frame} 
+% 	\frametitle{Výsledky}
+% 	\vspace{1cm}
+% 	\begin{table}[]
+% 		\centering
+% 		\caption{Výsledky měření mobilních sítí}
+% 		\label{tab:tabulka}
+% 			\begin{tabular}{lcc}
+% 				\toprule
+% 					Technologie  & Rychlost stahování [kB/s] & Rychlost nahrávání [kB/s] \\
+% 				\midrule
+% 					GPRS (2,5G)	& 7,2 	& 3,6\\
+% 					UMTS 3G     & 48 		& 48\\
+% 					HSPA (3,5G)	&	1\,706	&	720\\
+% 					LTE (4G) 		& 40\,750 & 10\,750\\
+% 				\bottomrule                                       
+% 			\end{tabular}
+% 	\end{table}
+% \end{frame}
+
+
 \begin{frame} 
-	\frametitle{Výsledky}
-	\vspace{1cm}
-	\begin{table}[]
-		\centering
-		\caption{Výsledky měření mobilních sítí}
-		\label{tab:tabulka}
-			\begin{tabular}{lcc}
-				\toprule
-					Technologie  & Rychlost stahování [kB/s] & Rychlost nahrávání [kB/s] \\
-				\midrule
-					GPRS (2,5G)	& 7,2 	& 3,6\\
-					UMTS 3G     & 48 		& 48\\
-					HSPA (3,5G)	&	1\,706	&	720\\
-					LTE (4G) 		& 40\,750 & 10\,750\\
-				\bottomrule                                       
-			\end{tabular}
-	\end{table}
+	% nadpis snímku
+	\frametitle{Cíle navazující práce}
+	\begin{itemize}
+			\item Práce v STM32CubeMX
+				\begin{itemize}
+					\item Nastavení \dots
+				\end{itemize}
+			\item Oživení desky
+			\item Práce v STM32CubeIDE -- vývoj firmware pro displej... 
+	\end{itemize}
 \end{frame}
 
 
-%%%%%%%%%%%%%
-\begin{frame} 
-	\frametitle{Závěr}
-	\dots
-\end{frame}
+% %%%%%%%%%%%%%
+% \begin{frame} 
+% 	\frametitle{Závěr}
+% 	\dots
+% \end{frame}
 
 
 % podekovani
@@ -198,11 +230,5 @@
 \end{frame}
 
 % otázky oponenta
-\frame{
-\frametitle{Otázky oponenta}
-	\emph{Jaká je souvislost Vašeho vzorce (1.2) s~Maxwellovými rovnicemi v~integrálním tvaru?}\\[2ex]
-	%
-	Již staří Římané\,\dots
-}
 
 \end{document}
